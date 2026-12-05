@@ -41,17 +41,45 @@
       <p class="intro" id="intro">Preview a palette, then apply it to the apps in this stack.</p>
       <noscript>Enable JavaScript to preview and apply themes.</noscript>
 
-      <form id="picker">
-        <div class="layout">
-          <div class="gallery">
+      <div class="workspace">
+        <nav class="app-nav" aria-label="Swatcharr navigation">
+          <button
+            type="button"
+            id="nav-toggle"
+            aria-label="Collapse navigation"
+            aria-expanded="true"
+            aria-controls="page-links"
+          >
+            <span aria-hidden="true">☰</span><span class="nav-label">Navigation</span>
+          </button>
+          <div id="page-links">
+            <a href="#themes" aria-label="Themes" aria-current="page">
+              <span aria-hidden="true">▦</span><span class="nav-label">Themes</span>
+            </a>
+            <a href="#addons" aria-label="Add-ons">
+              <span aria-hidden="true">✦</span><span class="nav-label">Add-ons</span>
+            </a>
+          </div>
+        </nav>
+        <form id="picker" class="layout">
+          <section class="gallery" id="themes-page" aria-labelledby="themes-heading">
             <fieldset id="themes" disabled>
-              <legend>Themes</legend>
+              <legend id="themes-heading">Themes</legend>
               <p class="hint">
                 Select a swatch to preview it. Theme.park banners open app screenshots.
               </p>
               <div id="choices"></div>
             </fieldset>
-          </div>
+          </section>
+
+          <section class="gallery" id="addons" aria-labelledby="addons-heading" hidden>
+            <h2 id="addons-heading">Add-ons</h2>
+            <p class="hint" id="addon-hint">Optional changes for individual apps.</p>
+            <p id="no-addons" hidden>None of the apps in this stack have optional add-ons.</p>
+            <div id="extras">
+              <div id="addon-choices"></div>
+            </div>
+          </section>
 
           <aside class="preview-column" aria-label="Theme preview and apps">
             <div class="summary">
@@ -78,17 +106,8 @@
               <ul id="apps"></ul>
             </details>
           </aside>
-
-          <!--
-            Show add-ons only when this stack includes compatible apps.
-          -->
-          <fieldset id="extras" class="extras" disabled hidden>
-            <legend>Add-ons</legend>
-            <p class="hint">Optional changes for individual apps.</p>
-            <div id="addon-choices"></div>
-          </fieldset>
-        </div>
-      </form>
+        </form>
+      </div>
     </main>
 
     <footer class="site-footer">
@@ -121,7 +140,7 @@
         <figcaption id="viewer-caption" aria-live="polite"></figcaption>
       </figure>
       <div class="viewer-foot">
-        <small>Official theme.park preview</small>
+        <small id="viewer-credit">Official theme.park preview</small>
         <div id="viewer-nav" role="group" aria-label="Screenshots">
           <button type="button" id="viewer-prev">Previous</button>
           <button type="button" id="viewer-next">Next</button>

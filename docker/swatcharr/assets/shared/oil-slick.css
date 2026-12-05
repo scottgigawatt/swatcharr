@@ -1,0 +1,31 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * oil-slick.css: Define the original Oil Slick palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 91% 10%, #6b27768c, transparent 48%),
+    radial-gradient(ellipse at 5% 84%, #246d5f94, transparent 50%),
+    repeating-linear-gradient(
+      157deg,
+      #9ef6bd16 0 2px,
+      transparent 2px 13px,
+      #36b8ce19 14px 17px,
+      transparent 17px 29px
+    ),
+    #101820;
+  --original-panel: #1e252f;
+  --original-ribbon: #75bdd4;
+  --button-color: #d4f38d;
+  --button-text: #18250e;
+  --accent-color: 212, 243, 141;
+  --text: #f3faee;
+  --text-muted: #baced1;
+}

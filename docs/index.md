@@ -1,6 +1,6 @@
 # Choose a palette for your media apps 🎨
 
-Swatcharr lets you preview twelve original themes and eleven theme.park palettes, choose one, and apply it across the web apps in your media stack. Each connected app serves its styles locally. Choose **App default** whenever you want the apps to use their original colors.
+Swatcharr lets you preview eighteen original themes and eleven theme.park palettes, choose one, and apply it across the web apps in your media stack. Each connected app serves its styles locally. Choose **App default** whenever you want the apps to use their original colors.
 
 ## Start Swatcharr
 

@@ -37,6 +37,8 @@ class SwatcharrAssetsTests(unittest.TestCase):
             for subject in ("banner", *theme["screenshots"]):
                 expected.add(f"{theme['id']}-{subject}.webp")
 
+        expected.update(f"addon-{addon['id']}.webp" for addon in CATALOG["addons"])
+
         #
         # Gallery artwork must be real local images.
         #
@@ -99,7 +101,7 @@ class SwatcharrAssetsTests(unittest.TestCase):
 
     def test_original_collections_use_local_color_roles(self) -> None:
         """Each original uses one palette file and the same local color contract."""
-        for collection in ("original", "gradient"):
+        for collection in ("original", "gradient", "studio"):
             themes = [theme for theme in CATALOG["themes"] if theme.get("collection") == collection]
             self.assertEqual(len(themes), 6)
 

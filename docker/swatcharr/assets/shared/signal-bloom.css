@@ -1,0 +1,29 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * signal-bloom.css: Define the original Signal Bloom palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(
+      ellipse at 79% 15%,
+      #983b64 0 12%,
+      #723054 12.4% 25%,
+      #4c2245 25.4% 39%,
+      transparent 39.4%
+    ),
+    radial-gradient(ellipse at 30% 100%, #713252, transparent 60%), #291429;
+  --original-panel: #3e2038;
+  --original-ribbon: #fa8d9f;
+  --button-color: #fbd476;
+  --button-text: #311b24;
+  --accent-color: 251, 212, 118;
+  --text: #fff0ed;
+  --text-muted: #eed0e0;
+}

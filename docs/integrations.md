@@ -38,6 +38,8 @@ Use a new versioned asset path when upgrading Servarr clients to invalidate cach
 
 ## Choose optional add-ons
 
+Open **Add-ons** in the Swatcharr sidebar to see examples and the apps each option changes. Select a preview to enlarge it. You can switch between **Themes** and **Add-ons** before applying your choices.
+
 Swatcharr lists the apps in your stack that each add-on supports. **4K logo badges** change the logos in Sonarr, Sonarr Anime, Radarr, Bazarr, Whisparr, and Whisparr Alt. **Darker panels** also supports Lidarr and Prowlarr and keeps the selected palette's accent colors. Apply a palette with your add-ons selected, then reload the affected apps. Choose **App default** to clear the palette and add-ons together.
 
 **Sonarr Anime logo** takes precedence over the 4K logo and header wordmark in the dedicated anime instance. Plundarr sets the instance hostname to `sonarr-anime`. If you use a custom hostname, set `SWATCHARR_INSTANCE=sonarr-anime` on that Sonarr container and include `sonarr-anime` in Swatcharr's `SWATCHARR_SERVICES`.

@@ -82,8 +82,71 @@ fieldset:disabled label {
 }
 
 .width {
-  width: min(72rem, 100% - 4rem);
+  width: min(87rem, 100% - 4rem);
   margin-inline: auto;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(9.25rem, 0.25fr) minmax(0, 1.75fr);
+  align-items: start;
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+.workspace:has(#nav-toggle[aria-expanded="false"]) {
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+}
+
+.app-nav {
+  position: sticky;
+  top: 1rem;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--panel);
+}
+
+#page-links {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.app-nav a,
+#nav-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  text-align: start;
+  font-size: 0.86rem;
+}
+
+#nav-toggle {
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.app-nav [aria-hidden="true"] {
+  width: 1.1rem;
+  text-align: center;
+  flex: none;
+}
+
+.app-nav a:is(:hover, [aria-current="page"]),
+#nav-toggle:hover {
+  background: color-mix(in srgb, var(--accent) 17%, var(--panel));
+}
+
+.app-nav:has(#nav-toggle[aria-expanded="false"]) .nav-label {
+  display: none;
 }
 
 /* A translucent header retains the theme's background, including gradient palettes. */
@@ -321,8 +384,15 @@ legend {
   margin-top: 1.35rem;
 }
 
+.theme-collection {
+  padding: clamp(0.65rem, 1.65vw, 1.15rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--panel) 88%, var(--line));
+}
+
 .theme-collection h2 {
-  margin-bottom: 0.55rem;
+  margin: 0 0 0.8rem;
   font-size: 0.95rem;
 }
 
@@ -449,7 +519,7 @@ summary:focus-visible,
 
 .preview-column {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   position: sticky;
   top: 1rem;
   min-width: 0;
@@ -624,11 +694,6 @@ summary:focus-visible,
   color: light-dark(#842821, #ffd0bf);
 }
 
-/* Keep add-on controls subordinate to the primary theme choice. */
-.extras {
-  grid-column: 1;
-}
-
 .hint {
   margin: -0.25rem 0 0.65rem;
   color: var(--ink);
@@ -636,7 +701,50 @@ summary:focus-visible,
 
 #addon-choices {
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+#addons-heading {
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+.addon-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--panel);
+}
+
+.addon-preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0.55rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: #20232c;
+}
+
+.addon-preview img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.addon-card:has(:checked) {
+  border-color: var(--accent);
+}
+
+.addon-preview:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
 }
 
 .extra {
@@ -645,8 +753,6 @@ summary:focus-visible,
   gap: 0 0.7rem;
   align-items: start;
   padding: 0.76rem 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
   background: var(--panel);
   color: var(--ink);
   cursor: pointer;
@@ -657,9 +763,18 @@ summary:focus-visible,
   accent-color: var(--accent);
 }
 
+.extra:has(:disabled) {
+  cursor: default;
+}
+
 .extra strong,
 .extra small {
   display: block;
+}
+
+.extra .addon-apps {
+  margin-top: 0.45rem;
+  color: var(--ink);
 }
 
 .extra strong {
@@ -762,6 +877,30 @@ summary:focus-visible,
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .workspace,
+  .workspace:has(#nav-toggle[aria-expanded="false"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  #page-links {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .app-nav a,
+  #nav-toggle {
+    width: auto;
+    margin: 0;
+  }
+
   .preview-column {
     position: static;
     grid-column: auto;
@@ -807,6 +946,10 @@ summary:focus-visible,
 @media (max-width: 460px) {
   .width {
     width: calc(100% - 1.6rem);
+  }
+
+  #addon-choices {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .masthead-inner {

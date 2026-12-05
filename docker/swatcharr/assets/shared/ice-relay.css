@@ -1,0 +1,24 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * ice-relay.css: Define the original Ice Relay palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color:
+    linear-gradient(90deg, #326d7620 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(0deg, #326d7620 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(145deg, #eefaf5 10%, #bde8e6 64%, #adcee9);
+  --original-panel: #f2faf7;
+  --original-ribbon: #7fd2bc;
+  --button-color: #1c4e96;
+  --button-text: #f1fff9;
+  --accent-color: 28, 78, 150;
+  --text: #122b3a;
+  --text-muted: #315462;
+}

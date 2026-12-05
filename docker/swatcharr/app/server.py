@@ -30,7 +30,7 @@ class Theme(TypedDict):
     name: str
     swatches: list[str]
     screenshots: list[str]
-    collection: NotRequired[Literal["original", "gradient"]]
+    collection: NotRequired[Literal["original", "gradient", "studio"]]
 
 
 class Addon(TypedDict):
@@ -39,6 +39,7 @@ class Addon(TypedDict):
     id: str
     name: str
     description: str
+    preview: str
     apps: list[str]
 
 
@@ -114,6 +115,10 @@ for theme in CATALOG["themes"]:
     for subject in ("banner", *theme["screenshots"]):
         filename = f"previews/{theme['id']}-{subject}.webp"
         PUBLIC_FILES[f"/{filename}"] = (filename, "image/webp")
+
+for addon in CATALOG["addons"]:
+    filename = f"previews/addon-{addon['id']}.webp"
+    PUBLIC_FILES[f"/{filename}"] = (filename, "image/webp")
 
 
 def read_selection(selection: Path) -> Selection:

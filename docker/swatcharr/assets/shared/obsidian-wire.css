@@ -1,0 +1,27 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * obsidian-wire.css: Define the original Obsidian Wire palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    repeating-conic-gradient(
+      from 38deg at 105% 35%,
+      #f3b77f2e 0deg 0.16deg,
+      transparent 0.17deg 8deg
+    ),
+    linear-gradient(134deg, #111114, #1e191d 58%, #36241e);
+  --original-panel: #221f21;
+  --original-ribbon: #d0a284;
+  --button-color: #ffd6b4;
+  --button-text: #271916;
+  --accent-color: 255, 214, 180;
+  --text: #f6f0eb;
+  --text-muted: #d1c0b7;
+}

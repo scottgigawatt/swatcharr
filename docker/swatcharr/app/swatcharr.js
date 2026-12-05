@@ -18,6 +18,8 @@ const revert = document.querySelector("#revert");
 const statusMessage = document.querySelector("#status");
 const viewer = document.querySelector("#viewer");
 const selectedPreview = document.querySelector("#selected-preview");
+const navToggle = document.querySelector("#nav-toggle");
+const navLinks = [...document.querySelectorAll("#page-links a")];
 const offline = location.protocol === "file:";
 
 let catalog;
@@ -112,8 +114,49 @@ function openScreenshots(theme) {
   viewedTheme = theme;
   screenshotIndex = 0;
   document.querySelector("#viewer-title").textContent = `${theme.name} screenshots`;
+  document.querySelector("#viewer-credit").textContent = "Official theme.park preview";
   showScreenshot();
   viewer.showModal();
+}
+
+function addonImage(addon) {
+  return `previews/addon-${addon.id}.webp`;
+}
+
+function openAddonPreview(addon) {
+  viewedTheme = null;
+  const image = document.querySelector("#viewer-image") ?? new Image();
+  image.id = "viewer-image";
+  image.src = addonImage(addon);
+  image.alt = addon.preview;
+  document.querySelector("#viewer-title").textContent = addon.name;
+  const caption = document.querySelector("#viewer-caption");
+  caption.before(image);
+  caption.textContent = addon.preview;
+  document.querySelector("#viewer-credit").textContent =
+    addon.id === "darker-panels" ? "Swatcharr comparison" : "theme.park preview";
+  document.querySelector("#viewer-nav").hidden = true;
+  viewer.showModal();
+}
+
+// Keep one draft when switching pages, including in the file-based preview.
+function showPage() {
+  const showingAddons = location.hash === "#addons";
+  document.querySelector("#themes-page").hidden = showingAddons;
+  document.querySelector("#addons").hidden = !showingAddons;
+  apply.textContent = offline
+    ? "Apply to preview"
+    : showingAddons
+      ? "Apply changes"
+      : "Apply theme";
+  const currentPage = showingAddons ? "#addons" : "#themes";
+  for (const link of navLinks) {
+    if (link.hash === currentPage) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
 }
 
 function moveScreenshot(offset) {
@@ -189,6 +232,7 @@ function renderCatalog() {
 
   const grids = {};
   for (const [id, name] of [
+    ["studio", "Swatcharr Studio"],
     ["original", "Swatcharr originals"],
     ["gradient", "Swatcharr gradients"],
     ["gallery", "theme.park"]
@@ -264,24 +308,43 @@ function renderCatalog() {
   }
 
   for (const addon of catalog.addons) {
+    const card = document.createElement("article");
+    const preview = document.createElement("button");
+    const image = new Image();
     const label = document.createElement("label");
     const input = document.createElement("input");
     const details = document.createElement("span");
     const title = document.createElement("strong");
     const info = document.createElement("small");
+    const applies = document.createElement("small");
 
+    card.className = "addon-card";
+    preview.type = "button";
+    preview.className = "addon-preview";
+    preview.setAttribute("aria-label", `Enlarge preview for ${addon.name}`);
+    preview.setAttribute("aria-haspopup", "dialog");
+    preview.addEventListener("click", () => openAddonPreview(addon));
+    image.src = addonImage(addon);
+    image.alt = addon.preview;
+    image.loading = "lazy";
+    preview.append(image);
     label.className = "extra";
     input.type = "checkbox";
     input.name = "addon";
     input.value = addon.id;
     title.textContent = addon.name;
-    info.textContent = [addon.apps.join(", "), addon.description].filter(Boolean).join(" · ");
-    details.append(title, info);
+    info.textContent = addon.description;
+    applies.textContent = `Applies to ${addon.apps.join(", ")}`;
+    applies.className = "addon-apps";
+    details.append(title, info, applies);
     label.append(input, details);
-    addons.append(label);
+    card.append(preview, label);
+    addons.append(card);
   }
 
   extras.hidden = catalog.addons.length === 0;
+  document.querySelector("#no-addons").hidden = catalog.addons.length > 0;
+  document.querySelector("#addon-hint").hidden = catalog.addons.length === 0;
   const appList = document.querySelector("#apps");
 
   for (const name of catalog.apps) {
@@ -303,11 +366,11 @@ function refreshControls() {
 
   for (const input of addons.querySelectorAll("input")) {
     input.checked = draft.addons.includes(input.value);
+    input.disabled = busy || theme.id === "default";
   }
 
   themes.disabled = busy;
-  extras.disabled = busy || theme.id === "default";
-  extras.querySelector(".hint").textContent =
+  document.querySelector("#addon-hint").textContent =
     theme.id === "default"
       ? "Choose a theme to enable optional app changes."
       : "Optional changes for individual apps.";
@@ -358,7 +421,6 @@ async function initialize() {
       document.querySelector("#local-tag").hidden = false;
       document.querySelector("#intro").textContent =
         "Try a palette on this page. Your stacks stay unchanged.";
-      apply.textContent = "Apply to preview";
       document.querySelector("#coverage summary").textContent = "Apps supported by Swatcharr";
       saved = copyPreference(draft);
     } else {
@@ -439,7 +501,11 @@ revert.addEventListener("click", () => {
   draft = copyPreference(saved);
   message("Saved theme restored.");
   refreshControls();
-  choices.querySelector("input:checked").focus();
+  if (location.hash === "#addons") {
+    navLinks[1].focus();
+  } else {
+    choices.querySelector("input:checked").focus();
+  }
 });
 
 form.addEventListener("submit", async (event) => {
@@ -481,10 +547,20 @@ document.querySelector("#viewer-close").addEventListener("click", () => viewer.c
 document.querySelector("#viewer-prev").addEventListener("click", () => moveScreenshot(-1));
 document.querySelector("#viewer-next").addEventListener("click", () => moveScreenshot(1));
 viewer.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+  if (viewedTheme && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     event.preventDefault();
     moveScreenshot(event.key === "ArrowLeft" ? -1 : 1);
   }
 });
 
+navToggle.addEventListener("click", () => {
+  const expanded = navToggle.getAttribute("aria-expanded") === "true";
+  navToggle.setAttribute("aria-expanded", String(!expanded));
+  navToggle.setAttribute("aria-label", expanded ? "Expand navigation" : "Collapse navigation");
+});
+window.addEventListener("hashchange", () => {
+  showPage();
+  window.scrollTo(0, 0);
+});
+showPage();
 initialize();

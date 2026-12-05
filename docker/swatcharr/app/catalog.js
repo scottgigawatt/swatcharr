@@ -163,6 +163,48 @@ globalThis.swatcharrCatalog = {
       "swatches": ["#1f1145", "#7549ec", "#74f7ef"],
       "screenshots": [],
       "collection": "gradient"
+    },
+    {
+      "id": "sundial",
+      "name": "Sundial",
+      "swatches": ["#241113", "#af5028", "#ffd26d"],
+      "screenshots": [],
+      "collection": "studio"
+    },
+    {
+      "id": "ice-relay",
+      "name": "Ice Relay",
+      "swatches": ["#dff1ee", "#3e8f9b", "#1c4e96"],
+      "screenshots": [],
+      "collection": "studio"
+    },
+    {
+      "id": "oil-slick",
+      "name": "Oil Slick",
+      "swatches": ["#101820", "#723a95", "#d4f38d"],
+      "screenshots": [],
+      "collection": "studio"
+    },
+    {
+      "id": "paper-kites",
+      "name": "Paper Kites",
+      "swatches": ["#fff0bf", "#d97c44", "#194e58"],
+      "screenshots": [],
+      "collection": "studio"
+    },
+    {
+      "id": "signal-bloom",
+      "name": "Signal Bloom",
+      "swatches": ["#35152e", "#bb5379", "#fbd476"],
+      "screenshots": [],
+      "collection": "studio"
+    },
+    {
+      "id": "obsidian-wire",
+      "name": "Obsidian Wire",
+      "swatches": ["#141314", "#7b4b3c", "#ffd6b4"],
+      "screenshots": [],
+      "collection": "studio"
     }
   ],
   "addons": [
@@ -170,24 +212,28 @@ globalThis.swatcharrCatalog = {
       "id": "calendar",
       "name": "Calendar status colors",
       "description": "Color calendar entries by release or download status.",
+      "preview": "Radarr calendar with releases grouped by status color",
       "apps": ["Radarr", "Lidarr", "Whisparr", "Whisparr Alt"]
     },
     {
       "id": "wordmark",
       "name": "Header wordmarks",
       "description": "Show the application name in the desktop header.",
+      "preview": "Sonarr header with the full Sonarr wordmark",
       "apps": ["Sonarr", "Sonarr Anime", "Prowlarr"]
     },
     {
       "id": "4k-logos",
       "name": "4K logo badges",
       "description": "Show 4K branding on the application logo.",
+      "preview": "Radarr wordmark with a gold 4K badge",
       "apps": ["Sonarr", "Sonarr Anime", "Radarr", "Bazarr", "Whisparr", "Whisparr Alt"]
     },
     {
       "id": "darker-panels",
       "name": "Darker panels",
       "description": "Darken navigation and panels while keeping the palette accents.",
+      "preview": "The same palette before and after enabling Darker panels",
       "apps": [
         "Sonarr",
         "Sonarr Anime",
@@ -203,6 +249,7 @@ globalThis.swatcharrCatalog = {
       "id": "anime-logo",
       "name": "Sonarr Anime logo",
       "description": "Use the anime logo in Sonarr Anime.",
+      "preview": "The theme.park Sonarr Anime logo",
       "apps": ["Sonarr Anime"]
     }
   ],

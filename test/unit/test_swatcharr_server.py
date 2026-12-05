@@ -272,9 +272,12 @@ class SwatcharrServerTests(unittest.TestCase):
         previews.mkdir()
         (previews / "hotline-banner.webp").write_bytes(b"banner")
         (previews / "hotline-sonarr.webp").write_bytes(b"screenshot")
+        (previews / "addon-calendar.webp").write_bytes(b"calendar")
         (previews / "unlisted.webp").write_bytes(b"private")
         self.assertEqual(self.request("GET", "/previews/hotline-banner.webp"), (200, b"banner"))
         self.assertEqual(self.request("GET", "/previews/hotline-sonarr.webp"), (200, b"screenshot"))
+        self.assertEqual(self.request("GET", "/previews/addon-calendar.webp"), (200, b"calendar"))
+        self.assertEqual(self.request("GET", "/previews/addon-unlisted.webp")[0], 404)
         self.assertEqual(self.request("GET", "/previews/unlisted.webp")[0], 404)
 
         #
