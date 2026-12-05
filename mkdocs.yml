@@ -1,0 +1,35 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# mkdocs.yml: Build the operator guides and server reference.
+#
+
+site_name: Swatcharr
+site_url: https://scottgigawatt.github.io/swatcharr/
+repo_url: https://github.com/scottgigawatt/swatcharr
+theme:
+  name: material
+  font: false
+  icon:
+    logo: material/palette
+nav:
+  - Overview: index.md
+  - App integrations: integrations.md
+  - Contributing: CONTRIBUTING.md
+  - Server reference: reference.md
+  - Writing guidelines: documentation-style.md
+  - Security: SECURITY.md
+  - Support: SUPPORT.md
+  - Code of conduct: CODE_OF_CONDUCT.md
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            show_source: false
+markdown_extensions:
+  - pymdownx.quotes

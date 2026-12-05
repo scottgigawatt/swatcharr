@@ -1,0 +1,17 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# .gitignore: Exclude local state, credentials, build output and development caches.
+#
+
+.env
+state/
+!docker/swatcharr/state/
+.venv*/
+site/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.DS_Store

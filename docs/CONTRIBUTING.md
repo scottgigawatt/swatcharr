@@ -1,0 +1,13 @@
+# Contribute to Swatcharr
+
+Use Docker Compose, Buildx and Git. Run `make help` to see the supported checks. The app and its integration files live together under `docker/swatcharr/`. Keep upstream provenance and license texts with the original assets.
+
+## Validate a change
+
+Run `make test` for chart validation, unit tests, strict Python types, Ruff, ShellCheck, actionlint and Markdown. The pinned Buccaneerr tools image runs the development checks. Run `make test-image` to exercise a disposable network-isolated picker with a read-only root filesystem. Use `make build-platforms` with a multi-platform Buildx builder for packaging changes.
+
+Install pre-commit and run `make test-precommit`. Use Python 3.14 or newer for `make docs`. Inspect the generated pages in `site/` after changing a reader's instructions.
+
+## Release an image
+
+A successful main build publishes edge and commit tags. An annotated semantic-version tag on main publishes the exact version. Stable releases also publish minor and latest tags, plus a major tag starting with version 1. Prereleases publish the exact version and commit tag. Release builds publish multi-platform OCI images with SBOM and provenance. Match the GitHub release title to the Git tag.

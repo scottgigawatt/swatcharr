@@ -1,0 +1,68 @@
+//
+// Copyright 2025-2026 Scott Gigawatt
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+// renovate.json5: Automated dependency update policy for Swatcharr.
+//
+{
+    //
+    // Renovate schema and shared safe defaults.
+    //
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "config:recommended",
+        "helpers:pinGitHubActionDigests",
+        ":enablePreCommit"
+    ],
+
+    //
+    // Keep dependency work predictable for a single-maintainer repository.
+    //
+    "timezone": "America/New_York",
+    "schedule": ["* 0-7 1 * *"],
+    "automergeSchedule": ["* 0-7 1 * *"],
+    "updateNotScheduled": false,
+    "prConcurrentLimit": 2,
+    "dependencyDashboard": {
+        "enabled": true
+    },
+
+    //
+    // Merge dependency PRs within their maintenance window after checks pass.
+    //
+    "automerge": true,
+    "automergeType": "pr",
+    "automergeStrategy": "squash",
+    "platformAutomerge": false,
+    "rebaseWhen": "behind-base-branch",
+    "labels": ["dependencies"],
+    "assignees": ["scottgigawatt"],
+    "reviewers": ["scottgigawatt"],
+
+    //
+    // Base images and the shared developer toolchain have digest-pinned build arguments.
+    //
+    "customManagers": [
+        {
+            "customType": "regex",
+            "managerFilePatterns": ["/^docker/Dockerfile$/"],
+            "matchStrings": ["ARG ALPINE_TAG=(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)"],
+            "depNameTemplate": "alpine",
+            "datasourceTemplate": "docker"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": ["/^docker/Dockerfile$/"],
+            "matchStrings": ["ARG PYTHON_TAG=(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)"],
+            "depNameTemplate": "python",
+            "datasourceTemplate": "docker"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": ["/^Makefile$/"],
+            "matchStrings": ["TOOLS_IMAGE \\?= (?<depName>[^:]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)"],
+            "datasourceTemplate": "docker"
+        }
+    ]
+}

@@ -1,0 +1,44 @@
+#!/bin/sh
+
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# test-image.sh: Verify the real HTTP entrypoint and downstream integration payload.
+#
+# Usage: sh test/runtime/test-image.sh <image>
+#
+
+set -eu
+image=${1:?Provide a Swatcharr image reference.}
+
+#
+# The temporary filesystem is discarded with this container. Publish no host ports.
+#
+container=$(docker run -d --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+    --tmpfs /state:uid=1000,gid=1000,mode=0700 "$image")
+trap 'docker rm -f "$container" >/dev/null' EXIT
+docker exec "$container" python3 -B -c '
+import json
+import time
+from pathlib import Path
+from urllib.error import URLError
+from urllib.request import urlopen
+
+for attempt in range(30):
+    try:
+        with urlopen("http://127.0.0.1:8080/api/catalog", timeout=2) as response:
+            assert json.load(response)["themes"]
+        break
+    except URLError:
+        if attempt == 29:
+            raise
+        time.sleep(0.2)
+
+bundle = Path("/opt/swatcharr")
+assert (bundle / "hooks/90-swatcharr.sh").stat().st_mode & 0o111
+assert (bundle / "assets/shared/dracula.css").is_file()
+assert (bundle / "integrations/stash/swatcharr.yml").is_file()
+assert Path("/state/selected.css").is_file()
+'

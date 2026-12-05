@@ -1,0 +1,39 @@
+{
+    //
+    // Copyright 2025-2026 Scott Gigawatt
+    //
+    // SPDX-License-Identifier: Apache-2.0
+    //
+    // .prettierrc.json5: Share the web formatter settings between the command line and VS Code.
+    //
+
+    //
+    // Match repository-wide line endings and indentation while preserving the
+    // authored one-line prose and compact GitHub alert structure.
+    //
+    "$schema": "https://json.schemastore.org/prettierrc",
+    "endOfLine": "lf",
+    "printWidth": 100,
+    "proseWrap": "preserve",
+    "tabWidth": 2,
+    "useTabs": false,
+
+    //
+    // Swatcharr’s JavaScript catalog also supplies strict JSON to its Python server.
+    // Keep quoted keys and omit trailing commas in the shared payload.
+    //
+    "quoteProps": "preserve",
+    "trailingComma": "none",
+
+    //
+    // Preserve the repository's four-space JSON and JSON-with-comments style.
+    //
+    "overrides": [
+        {
+            "files": ["*.json", "*.jsonc", "*.json5"],
+            "options": {
+                "tabWidth": 4
+            }
+        }
+    ]
+}

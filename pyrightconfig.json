@@ -1,0 +1,7 @@
+{
+    "include": ["docker/swatcharr/app", "test"],
+    "typeCheckingMode": "strict",
+    "pythonVersion": "3.14",
+    "pythonPlatform": "Linux",
+    "reportUnnecessaryTypeIgnoreComment": "error"
+}

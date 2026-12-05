@@ -1,0 +1,79 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# scorecard.yml: Measure and publish Swatcharr's supply-chain security posture.
+#
+
+name: "Inspect the Crow's Nest 🦜"
+
+#
+# Re-evaluate repository policy, workflow, and build-input changes plus the
+# weekly schedule and explicit maintainer requests against the default branch.
+#
+on:
+  branch_protection_rule:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/**"
+      - ".github/renovate.json5"
+      - ".pre-commit-config.yaml"
+      - "Makefile"
+      - "docker/Dockerfile"
+      - "test/Dockerfile"
+      - "test/package.json"
+      - "test/package-lock.json"
+      - "docs/SECURITY.md"
+      - "example.env"
+  schedule:
+    - cron: "29 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  #
+  # Score repository practices and upload the signed SARIF findings to GitHub
+  # code scanning with only the identity and security permissions required.
+  #
+  scorecard:
+    name: "Count the Supply Chain Doubloons 💰"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      security-events: write
+
+    steps:
+      #
+      # Keep credentials out of the checkout before the third-party
+      # Scorecard action examines repository history and configuration.
+      #
+      - name: "Grab the Treasure Map 🗺️"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      #
+      # Produce SARIF for local workflow use and publish the aggregate
+      # Scorecard result through OpenSSF's supported reporting channel.
+      #
+      - name: "Spy the Riggin' for Weak Planks 🔭"
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5  # v2.6.0
+        with:
+          results_file: scorecard-results.sarif
+          results_format: sarif
+          publish_results: true
+
+      #
+      # Upload the generated report so repository-level findings appear
+      # beside Swatcharr's other GitHub code-scanning alerts.
+      #
+      - name: "Hoist the Scorecard Scroll 📜"
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934  # v4
+        with:
+          sarif_file: scorecard-results.sarif
