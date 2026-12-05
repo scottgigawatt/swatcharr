@@ -117,11 +117,24 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      #
+      # Use the Dockerfile label for both the platform images and the GHCR index.
+      #
+      - name: "Read the Swatcharr cargo description 🏷️"
+        id: read-swatcharr
+        shell: bash
+        run: |
+          description=$(sed -n 's/^[[:space:]]*org\.opencontainers\.image\.description="\([^"]*\)".*/\1/p' docker/Dockerfile)
+          printf 'description=%s\n' "${description:?Missing Swatcharr Dockerfile description}" >> "$GITHUB_OUTPUT"
+
       - name: Chart the image tags 🗺️
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6
         with:
           images: ${{ env.IMAGE }}
+          labels: |
+            org.opencontainers.image.description=${{ steps.read-swatcharr.outputs.description }}
           tags: |
             type=edge,branch=main
             type=sha,prefix=sha-,enable=${{ github.ref_type == 'branch' || contains(github.ref_name, '-') }}
@@ -139,10 +152,23 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           annotations: |
             index:org.opencontainers.image.title=Swatcharr
-            index:org.opencontainers.image.description=Local theme picker and integration files
+            index:org.opencontainers.image.description=${{ steps.read-swatcharr.outputs.description }}
             index:org.opencontainers.image.source=https://github.com/scottgigawatt/swatcharr
           sbom: true
           provenance: mode=max
+
+      - name: "Check the Swatcharr cargo description 🏷️"
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}
+          IMAGE_DIGEST: ${{ steps.publish.outputs.digest }}
+          EXPECTED_DESCRIPTION: ${{ steps.read-swatcharr.outputs.description }}
+        shell: bash
+        run: |
+          docker buildx imagetools inspect "$IMAGE_REF@$IMAGE_DIGEST" --raw |
+            jq -e --arg expected "$EXPECTED_DESCRIPTION" '
+              ($expected | length > 0) and (.manifests | length > 0) and
+              .annotations["org.opencontainers.image.description"] == $expected'
+
       - name: Stamp the cargo manifest 🧾
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4
         with:
@@ -175,6 +201,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ github.repository }}
+          short-description: ${{ steps.read-swatcharr.outputs.description }}
           readme-filepath: docs/docker-hub-description.md
       - name: Record the published tags 🏷️
         id: tags
