@@ -258,55 +258,78 @@ main {
 }
 
 .site-footer {
-  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  background: var(--panel);
   border-top: 1px solid var(--line);
-  padding-block: 0.85rem;
+  border-radius: 0 0 0.8rem 0.8rem;
+  margin-bottom: clamp(1rem, 3vw, 2rem);
+  padding: 0.85rem clamp(0.8rem, 2vw, 1.55rem);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
 }
 
 .footer-inner,
 .footer-links,
-.footer-version,
-.footer-credit {
+.footer-version {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
 }
 
 .footer-inner {
-  gap: 0.55rem 1.4rem;
+  gap: 0.35rem 1.55rem;
 }
 
 .footer-links {
   gap: 0.45rem 1.25rem;
 }
 
-.footer-version,
-.footer-credit {
-  gap: 0.4rem;
-}
-
 .footer-version {
+  gap: 0.45rem;
+  color: light-dark(#5c3a93, #ccb0fe);
   font-family: ui-monospace, monospace;
+  white-space: nowrap;
 }
 
-.footer-version .ribbon-mark {
-  width: 0.92rem;
+.footer-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.footer-version:not([href]) .footer-release-arrow {
+  display: none;
 }
 
 .footer-credit {
   margin: 0;
   margin-inline-start: auto;
   color: var(--muted);
-  font-size: 0.85rem;
 }
 
 .site-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 1.85rem;
   color: var(--ink);
-  text-underline-offset: 0.2em;
+  text-decoration: none;
 }
 
-.footer-credit a:last-child {
-  margin-inline-start: 0.45rem;
+.site-footer a.footer-version,
+.site-footer a:hover {
+  color: light-dark(#5c3a93, #ccb0fe);
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 0.15rem;
 }
 
 /* Surface the page title and controls over a readable backing on brighter theme backgrounds. */
