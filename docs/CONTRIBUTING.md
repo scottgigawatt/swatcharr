@@ -6,7 +6,7 @@ Use Docker Compose, Buildx and Git. Run `make help` to see the supported checks.
 
 Run `make test` for chart validation, unit tests, strict Python types, Ruff, ShellCheck, actionlint, spelling and Markdown. The pinned Buccaneerr tools image runs the development checks. Run `make test-image` to exercise a disposable network-isolated picker with a read-only root filesystem. Use `make build-platforms` with a multi-platform Buildx builder for packaging changes.
 
-Install pre-commit and run `make test-precommit`. Use Python 3.15.2 for `make docs`. Inspect the generated pages in `site/` after changing a reader's instructions.
+Install pre-commit and a Node.js version supported by `package.json`. Run `npm ci --ignore-scripts`, then `make test-precommit` to check the picker markup, styles and browser scripts. Use Python 3.15.2 for `make docs`. Inspect the generated pages in `site/` after changing a reader's instructions.
 
 ## Release an image
 

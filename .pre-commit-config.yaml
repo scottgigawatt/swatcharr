@@ -102,3 +102,26 @@ repos:
         entry: python3 test/policy/check-executable-modes.py
         language: system
         types: [file]
+      - id: web-format
+        name: check web formatting
+        entry: node_modules/.bin/prettier --check
+        language: system
+        files: '\.(?:html?|css|[cm]?js)$'
+
+      - id: web-html
+        name: validate HTML structure and accessibility
+        entry: node_modules/.bin/html-validate
+        language: system
+        files: '\.html?$'
+
+      - id: web-css
+        name: lint CSS
+        entry: node_modules/.bin/stylelint --max-warnings 0
+        language: system
+        files: '\.css$'
+
+      - id: web-js
+        name: lint JavaScript
+        entry: node_modules/.bin/eslint --max-warnings 0
+        language: system
+        files: '\.[cm]?js$'

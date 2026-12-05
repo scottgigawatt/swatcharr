@@ -32,10 +32,11 @@ LABEL org.opencontainers.image.title="Swatcharr" \
     org.opencontainers.image.revision="${IMAGE_REVISION}"
 
 #
+# Python reads source with -B. Omit Alpine’s optional precompiled standard library.
 # Only the selection directory needs to be writable by the unprivileged runtime user.
 #
 RUN apk upgrade --no-cache && \
-    apk add --no-cache python3 && \
+    apk add --no-cache python3 '!python3-pyc' && \
     install -d -o 1000 -g 1000 /state
 COPY --from=bundle /opt/swatcharr /opt/swatcharr
 USER 1000:1000
