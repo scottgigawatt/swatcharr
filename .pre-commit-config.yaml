@@ -106,7 +106,7 @@ repos:
         name: check web formatting
         entry: node_modules/.bin/prettier --check
         language: system
-        files: '\.(?:html?|css|[cm]?js)$'
+        files: '\.(?:html?|css|xml|svg|[cm]?js)$'
 
       - id: web-html
         name: validate HTML structure and accessibility

@@ -403,12 +403,28 @@
         ".prettierrc.json5": "jsonc",
         ".secrets.baseline": "jsonc",
         "**/CODEOWNERS": "plaintext",
+        "*.svg": "xml",
         "Dockerfile*": "dockerfile"
     },
 
     //
+    // Use the locked Prettier plugin for XML formatting and Red Hat XML for
+    // diagnostics. Keep validation local to the checkout.
+    //
+    "prettier.documentSelectors": ["**/*.xml", "**/*.svg"],
+    "xml.validation.enabled": true,
+    "xml.downloadExternalResources.enabled": false,
+
+    //
     // Mirror EditorConfig indentation while disabling VS Code auto-detection.
     //
+    "[xml]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.detectIndentation": false,
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.formatOnSave": false
+    },
     "[awk]": {
         "editor.detectIndentation": false,
         "editor.tabSize": 2,

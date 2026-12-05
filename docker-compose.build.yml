@@ -3,11 +3,26 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# docker-compose.build.yml: Build a local Swatcharr image alongside the deployment chart.
+# docker-compose.build.yml: Docker Compose overlay for building Swatcharr
+#                           from this checkout instead of using a published image.
 #
 
+#
+# Include this file after docker-compose.yml for local Swatcharr builds.
+#
 services:
+  #
+  # Extend Swatcharr with its source build and a separate local image tag.
+  #
   swatcharr:
-    image: swatcharr:local
-    build:
-      context: ./docker
+    # Docker image build and container information
+    image: swatcharr:local                # Keep local builds separate from published images
+    pull_policy: build                    # Build the checkout when starting with this overlay
+    build:                                # Define the source tree and build arguments
+      context: docker                     # Directory containing the picker and integration files
+      dockerfile: Dockerfile              # Assemble the Python bundle and package the Alpine runtime
+      args:                               # Build-time settings from the project environment
+        PYTHON_TAG:                       # Optional Python build-stage override; defaults to the Dockerfile pin
+        ALPINE_TAG:                       # Optional Alpine runtime override; defaults to the Dockerfile pin
+        IMAGE_REVISION:                   # Optional source commit recorded in the local OCI image
+        IMAGE_VERSION: ${SWATCHARR_TAG}   # Version recorded in the local OCI image

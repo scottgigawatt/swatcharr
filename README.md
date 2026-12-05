@@ -27,7 +27,7 @@ For an integrated media stack, select **Swatcharr** in [Plundarr](https://github
 
 4. Open the host at port 8784, choose a swatch and select **Apply theme**. Reload the picker to verify the saved choice. Connect the other apps using the [integration guide](docs/integrations.md).
 
-The standalone chart follows the stable `latest` image. Set `SWATCHARR_TAG` in `.env` to an exact release to pin it. Back up `state/selected.css`. Each deployment can keep its own state. To preview the gallery offline, open [the local picker](docker/swatcharr/app/index.html) from a checkout.
+The standalone chart follows the stable `latest` image. Set `SWATCHARR_TAG` in `.env` to an exact release to pin it. To pull the same image from [Docker Hub](https://hub.docker.com/r/scottgigawatt/swatcharr), set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr`. Back up `state/selected.css`. Each deployment can keep its own state. To preview the gallery offline, open [the local picker](docker/swatcharr/app/index.html) from a checkout.
 
 ## Develop and contribute
 

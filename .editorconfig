@@ -45,10 +45,10 @@ trim_trailing_whitespace = false
 indent_size = 2
 
 #
-# Web assets share a two-space indent across stylesheets, HTML and SVG markup,
+# Web assets share a two-space indent across stylesheets, HTML, XML and SVG markup,
 # and JavaScript and TypeScript source, including JSX and TSX.
 #
-[*.{css,html,svg,js,jsx,mjs,cjs,ts,tsx,mts,cts}]
+[*.{css,html,xml,svg,js,jsx,mjs,cjs,ts,tsx,mts,cts}]
 indent_size = 2
 
 #

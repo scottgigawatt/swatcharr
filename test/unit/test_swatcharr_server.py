@@ -16,6 +16,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 from docker.swatcharr.app.server import (
     CATALOG,
@@ -255,7 +256,7 @@ class SwatcharrServerTests(unittest.TestCase):
         #
         code, logo = self.request("GET", "/assets/shared/swatcharr.svg")
         self.assertEqual(code, 200)
-        self.assertIn(b"<svg ", logo)
+        self.assertEqual(ElementTree.fromstring(logo).tag, "{http://www.w3.org/2000/svg}svg")
         self.assertEqual(self.request("GET", "/assets/shared/unlisted.svg")[0], 404)
 
         self.assertEqual(self.request("GET", "/previews/../server.py")[0], 404)

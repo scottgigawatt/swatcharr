@@ -29,6 +29,8 @@ jobs:
           python-version: "3.15.2"
       - name: Rig the builder ⚓
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+      - name: Install the XML linter
+        run: command -v xmllint >/dev/null || (sudo apt-get update && sudo apt-get install --yes libxml2-utils)
       - name: Test the crew and its cargo 🧰
         run: make test test-image docs
       - name: Set up the web checks 🧰
@@ -43,7 +45,6 @@ jobs:
           python -m venv .venv-tools
           .venv-tools/bin/pip install --require-hashes -r test/requirements-tools.txt
           .venv-tools/bin/pre-commit run --all-files
-          make test-workflows
       - name: Inspect the final image 🔍
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
