@@ -23,8 +23,8 @@ services:
     # Docker image and container information
     image: ${SWATCHARR_IMAGE}:${SWATCHARR_TAG}  # Registry repository and release tag
     user: "${SWATCHARR_UID}:${SWATCHARR_GID}"   # Host user and group with write access to ./state
-    restart: unless-stopped                    # Resume after a restart unless manually stopped
-    read_only: true                            # Keep the application and bundled assets immutable
+    restart: unless-stopped                     # Resume after a restart unless manually stopped
+    read_only: true                             # Keep the application and bundled assets immutable
 
     # Drop Linux capabilities for the unprivileged web server
     cap_drop:

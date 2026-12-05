@@ -1,19 +1,46 @@
-# Contribute to Swatcharr
+# Contribute to Swatcharr 🏴‍☠️
 
-Use Docker Compose, Buildx and Git. Run `make help` to see the supported checks. The app and its integration files live together under `docker/swatcharr/`. Keep upstream provenance and license texts with the original assets.
+The picker, its local gallery, and the files consumed by other containers live under `docker/swatcharr/`. Follow the [root contributor instructions](https://github.com/scottgigawatt/swatcharr/blob/main/AGENTS.md) for code style, comment examples, state ownership and review requirements.
+
+## Prepare your checkout
+
+Use Git, Docker Compose and Buildx. Install xmllint (the `libxml2-utils` package on Ubuntu), pre-commit and a Node.js version supported by `package.json`. From the repository root, install the locked browser tools.
+
+```sh
+npm ci --ignore-scripts
+make help
+```
+
+In VS Code, install the workspace recommendations. Red Hat XML supplies diagnostics and Prettier uses the project’s XML plugin. Use `make format-xml` to format maintained XML and SVG in place.
 
 ## Validate a change
 
-Install xmllint (libxml2-utils on Ubuntu), then run `make test` to check XML and SVG syntax, chart configuration, unit tests, strict Python types, Ruff, ShellCheck, actionlint, spelling and Markdown. The pinned Buccaneerr tools image runs the development checks. Run `make test-image` to exercise a disposable network-isolated picker with a read-only root filesystem. Use `make build-platforms` with a multi-platform Buildx builder for packaging changes.
+| What changed | What to run |
+| --- | --- |
+| Picker, hooks, settings or workflow helpers | `make test` checks both charts and runs unit tests, strict Python typing, lint, workflow fixtures and spelling. |
+| Browser files or editor settings | `make test-precommit` checks formatting, markup, styles, scripts and repository policy. |
+| Runtime image or client bundle | `make test-image` starts a disposable picker with a read-only root and checks its HTTP response and exported files. |
+| Build stages or base images | `make build-platforms` checks all three supported architectures using a multi-platform builder. |
 
-Install pre-commit and a Node.js version supported by `package.json`. Run `npm ci --ignore-scripts`, then `make test-precommit` to check formatting of XML, SVG and web assets and lint the picker markup, styles and browser scripts. Use `make format-xml` to apply the locked formatter. In VS Code, install the recommended Red Hat XML and Prettier extensions for live diagnostics and the same formatter. Use Python 3.15.2 for `make docs`. Inspect the generated pages in `site/` after changing a reader's instructions.
+The pinned Buccaneerr tool image supplies the Python and shell checkers. Pull requests touching the picker server, catalog or fuzz harness also run ClusterFuzzLite against the saved palette format. Include commands, results and any skipped checks in your pull request.
+
+## Build the documentation
+
+Use Python 3.15.2, matching the Pages workflow. From the repository root run:
+
+```sh
+make docs PYTHON=python3.15
+python3.15 -m http.server --bind 127.0.0.1 --directory site 8000
+```
+
+Open `http://127.0.0.1:8000` and follow the changed instructions. Check the desktop and mobile navigation, both themes and copyable commands. Stop the preview with Ctrl+C. Edit the README snippet for the shared quickstart, the server docstrings for the [API reference](reference.md), and the maintained Markdown for the other pages. Follow the [writing standards](documentation-style.md).
 
 ## Release an image
 
-A successful main build publishes edge and commit tags. An annotated semantic-version tag on main publishes the exact version. Stable releases also publish minor and latest tags, plus a major tag starting with version 1. Prereleases publish the exact version and commit tag. Release builds publish multi-platform OCI images with SBOM and provenance. Match the GitHub release title to the Git tag.
+A successful main build publishes `edge` and a commit tag. An annotated semantic-version tag on main publishes the exact image version. Stable releases also publish minor and latest tags, plus a major tag starting with version 1. Prereleases publish the exact version and commit tag. Match the GitHub release title to its `vX.Y.Z` Git tag. The image workflow publishes the multi-platform index with a software bill of materials and provenance. Verify the matching digest on GHCR and Docker Hub.
 
 ## Docker Hub and community publishing
 
-Every successful publication mirrors the GHCR index to Docker Hub. Configure the Actions secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` for the Swatcharr repository on Docker Hub. The workflow compares the registry digests before updating the overview.
+Configure `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as repository Actions secrets for the Docker Hub publisher. The image workflow compares digests before updating the repository overview. The Pages workflow deploys the strict documentation build on version tags or an authorized manual run.
 
-To enable build notices, set `DISCORD_NOTIFICATIONS` to `true` and configure the intended destinations in Actions secrets. `DISCORD_WEBHOOK_URL` receives private image and documentation notices. `DISCORD_HADES_HOOK_URL` receives the public image notices. Missing webhooks skip their destinations.
+To enable build notices, set the repository variable `DISCORD_NOTIFICATIONS` to `true` and configure the intended destinations in Actions secrets. `DISCORD_WEBHOOK_URL` receives private image and documentation notices. `DISCORD_HADES_HOOK_URL` receives public image notices. Missing webhooks skip their destinations.

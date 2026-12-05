@@ -1,0 +1,17 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# __init__.pyi: Type the Atheris API used by the optional native fuzzing harness.
+#
+
+"""Describe only the fuzz APIs used here; Atheris stays in the fuzzing image."""
+
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from typing import NoReturn
+
+def instrument_imports() -> AbstractContextManager[None]: ...
+def Setup(arguments: list[str], target: Callable[[bytes], None]) -> None: ...
+def Fuzz() -> NoReturn: ...
