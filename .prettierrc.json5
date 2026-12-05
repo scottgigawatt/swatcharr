@@ -26,9 +26,17 @@
     "trailingComma": "none",
 
     //
-    // Preserve the repository's four-space JSON and JSON-with-comments style.
+    // Preserve text whitespace in XML and SVG, and the four-space JSON style.
     //
+    "plugins": ["@prettier/plugin-xml"],
     "overrides": [
+        {
+            "files": ["*.xml", "*.svg"],
+            "options": {
+                "parser": "xml",
+                "xmlWhitespaceSensitivity": "strict"
+            }
+        },
         {
             "files": ["*.json", "*.jsonc", "*.json5"],
             "options": {

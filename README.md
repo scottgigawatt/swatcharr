@@ -6,28 +6,38 @@ Swatcharr gives the web apps in a self-hosted media stack one shared palette. Pr
 
 ## Quickstart
 
-For an integrated media stack, select **Swatcharr** in [Plundarr](https://github.com/scottgigawatt/plundarr). To run the picker separately, use Docker Compose and a trusted network. Anyone who can reach the picker can change its palette. An authenticated reverse proxy can restrict access.
+<!-- --8<-- [start:standalone] -->
 
-1. Clone this repository and change into its directory. Create the environment and persistent state directory as the account that will own the files.
+You need Git, Docker with Compose, and a trusted network. Anyone who can reach the picker can change the shared palette. Use an authenticated reverse proxy if you need to restrict access.
 
-   ```sh
-   cp example.env .env
-   mkdir -p state
-   id -u
-   id -g
-   ```
+1. Download the Compose files and create the settings file and state directory. Run these commands as the account that will own the saved selection.
 
-2. Set `SWATCHARR_UID` and `SWATCHARR_GID` in `.env` to those IDs. For a private reverse proxy, set `SWATCHARR_ALLOWED_HOST` to its hostname and forward the original Host header.
-3. Start the picker with the published image.
+    ```sh
+    git clone https://github.com/scottgigawatt/swatcharr.git
+    cd swatcharr
+    cp example.env .env
+    mkdir -p state
+    id -u
+    id -g
+    ```
 
-   ```sh
-   docker compose config --quiet
-   docker compose up -d
-   ```
+2. In `.env`, set `SWATCHARR_UID` and `SWATCHARR_GID` to the two IDs. If port 8784 is already in use, set `SWATCHARR_WEBUI_PORT` to an available port. If you use a reverse proxy, set `SWATCHARR_ALLOWED_HOST` to its hostname and forward the original Host header.
+3. Validate the chart and start the published image.
 
-4. Open the host at port 8784, choose a swatch and select **Apply theme**. Reload the picker to verify the saved choice. Connect the other apps using the [integration guide](docs/integrations.md).
+    ```sh
+    docker compose config --quiet
+    docker compose up -d
+    ```
 
-Back up `state/selected.css`. Each deployment can keep its own state. To preview the gallery offline, open [the local picker](docker/swatcharr/app/index.html) from a checkout.
+4. Open `http://localhost:8784` on the Docker host. From another device, use the host's LAN address and the port you configured. Choose a palette, select **Apply theme**, and reload the picker. The same swatch should still be selected.
+
+The picker saves the selection in `state/selected.css`. Back up that file to preserve the choice. To restore an app's original appearance, choose **App default**, select **Apply theme**, and reload the app.
+
+<!-- --8<-- [end:standalone] -->
+
+[Connect your apps](docs/integrations.md) to use the saved palette. For a generated stack, follow the [Plundarr service guide](https://github.com/scottgigawatt/plundarr/tree/main/docker/services/swatcharr#enable-the-picker).
+
+The standalone chart follows the stable `latest` image. Set `SWATCHARR_TAG` in `.env` to pin an exact release. To use [Docker Hub](https://hub.docker.com/r/scottgigawatt/swatcharr), set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr`. To preview the gallery offline, open [the local picker](docker/swatcharr/app/index.html) from a checkout.
 
 ## Develop and contribute
 

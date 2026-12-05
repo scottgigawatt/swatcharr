@@ -23,6 +23,7 @@
         "luggage66.awk",                                  // Highlight AWK syntax and provide language snippets.
         "ms-azuretools.vscode-docker",                    // Navigate Dockerfiles, images, and Compose projects.
         "ms-vscode.makefile-tools",                       // Discover and run documented Make targets.
+        "redhat.vscode-xml",                              // Validate XML and SVG documents while editing.
         "redhat.vscode-yaml",                             // Validate YAML with repository-specific schemas.
         "streetsidesoftware.code-spell-checker",          // Check prose and identifiers for spelling errors.
         "tamasfe.even-better-toml",                       // Validate and format TOML configuration.

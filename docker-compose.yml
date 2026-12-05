@@ -3,24 +3,45 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# docker-compose.yml: Run the published picker with a persistent palette selection.
+# docker-compose.yml: Docker Compose configuration for running the published Swatcharr picker
+#                     with a persistent palette selection.
 #
 
+#
+# Define the project name for this stack.
+#
 name: ${COMPOSE_PROJECT_NAME}
 
+#
+# Define the services used in this stack.
+#
 services:
+  #
+  # Serve the theme gallery and save the selected palette for downstream apps.
+  #
   swatcharr:
-    image: ${SWATCHARR_IMAGE}:${SWATCHARR_TAG}
-    user: "${SWATCHARR_UID}:${SWATCHARR_GID}"  # Must have write access to ./state
-    restart: unless-stopped
-    read_only: true
+    # Docker image and container information
+    image: ${SWATCHARR_IMAGE}:${SWATCHARR_TAG}  # Registry repository and release tag
+    user: "${SWATCHARR_UID}:${SWATCHARR_GID}"   # Host user and group with write access to ./state
+    restart: unless-stopped                    # Resume after a restart unless manually stopped
+    read_only: true                            # Keep the application and bundled assets immutable
+
+    # Drop Linux capabilities for the unprivileged web server
     cap_drop:
-      - ALL
+      - ALL  # Serving HTTP on port 8080 requires no additional capabilities
+
+    # Prevent the container from acquiring additional privileges
     security_opt:
-      - no-new-privileges:true
+      - no-new-privileges:true  # Apply to the picker and any child processes
+
+    # Publish the standalone gallery on the configured host port
     ports:
-      - "${SWATCHARR_WEBUI_PORT}:8080"
+      - "${SWATCHARR_WEBUI_PORT}:8080"  # Host port mapped to the picker's internal HTTP listener
+
+    # Define the container environment
     environment:
-      SWATCHARR_ALLOWED_HOST: ${SWATCHARR_ALLOWED_HOST}  # Additional trusted Host for updates
+      SWATCHARR_ALLOWED_HOST: ${SWATCHARR_ALLOWED_HOST}  # Optional additional trusted hostname for palette updates
+
+    # Persist the selection independently of the image and container
     volumes:
-      - ./state:/state:rw  # Shared theme selection, preserved across upgrades
+      - ./state:/state:rw  # Writable directory containing selected.css

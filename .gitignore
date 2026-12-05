@@ -3,15 +3,36 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# .gitignore: Exclude local state, credentials, build output and development caches.
+# .gitignore: Exclude local settings, picker state, and disposable development output.
 #
 
+#
+# Local workstation metadata and operator settings.
+#
+.DS_Store
 .env
+
+#
+# Runtime palette selections belong to the operator. Keep the default selection
+# under docker/swatcharr/state/ in the image build context.
+#
 state/
 !docker/swatcharr/state/
+
+#
+# Python virtual environments, bytecode, and lint caches.
+#
 .venv*/
-site/
 __pycache__/
 *.py[cod]
 .ruff_cache/
-.DS_Store
+
+#
+# Browser development dependencies are reconstructed from the tracked lockfile.
+#
+node_modules/
+
+#
+# MkDocs rebuilds the published documentation and sitemap from tracked sources.
+#
+site/
