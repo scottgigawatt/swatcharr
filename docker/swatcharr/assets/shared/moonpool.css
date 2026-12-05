@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * moonpool.css: Define the original Moonpool palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 24% 84%, #284d53, transparent 54%),
+    linear-gradient(160deg, #111728, #112529 66%, #1f3d40);
+  --original-panel: #1c2e38;
+  --original-ribbon: #4e877e;
+  --button-color: #b8e1c8;
+  --button-text: #153227;
+  --accent-color: 184, 225, 200;
+  --text: #edf8f2;
+  --text-muted: #b5ccc6;
+}

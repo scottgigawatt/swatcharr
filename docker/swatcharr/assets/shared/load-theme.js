@@ -17,6 +17,9 @@
   // Scope add-ons to the app that loaded this stylesheet.
   //
   document.documentElement.dataset.swatcharrApp = script.dataset.swatcharrApp;
+  if (script.dataset.swatcharrInstance === "sonarr-anime") {
+    document.documentElement.dataset.swatcharrInstance = "sonarr-anime";
+  }
 
   const selection = new URL("../state/selected.css", script.src);
 

@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * paper-kites.css: Define the original Paper Kites palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color:
+    linear-gradient(150deg, transparent 56%, #6dbaa654 56.2% 74%, transparent 74.2%),
+    linear-gradient(32deg, #ffe49d 17%, #ffc59a 17.2% 36%, #fff0c7 36.2% 75%, #c9ecdf 75.2%);
+  --original-panel: #fff7e0;
+  --original-ribbon: #66b7b5;
+  --button-color: #194e58;
+  --button-text: #f9fff8;
+  --accent-color: 25, 78, 88;
+  --text: #252e31;
+  --text-muted: #46555a;
+}

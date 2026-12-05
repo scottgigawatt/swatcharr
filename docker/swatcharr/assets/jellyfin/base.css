@@ -8,6 +8,15 @@
 
 @import url("./jellyfin-base.css");
 
+/* Legacy drawers and blurred chrome need to follow the foreground on original palettes. */
+:root:root {
+  --header-blur-background: var(--original-panel, rgb(20 20 20 / 0.66));
+  --drawer-background: var(--original-panel, #2c2c2e);
+  --docked-drawer-background: var(--original-panel, var(--transparency-dark-25));
+  --footer-blur-background: var(--original-panel, rgb(29 29 31 / 0.66));
+  --theme-body-secondary-text-color: var(--original-secondary-text, rgb(255 255 255 / 0.6));
+}
+
 /* Give Jellyfin Web's Material UI controls the same colors as the legacy pages. */
 :root,
 html[data-theme] {

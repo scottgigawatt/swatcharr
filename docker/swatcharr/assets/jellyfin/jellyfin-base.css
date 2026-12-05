@@ -21,7 +21,7 @@
   --header-blur-background: rgba(20, 20, 20, 0.66);
   --drawer-background: #2c2c2e;
   --docked-drawer-background: var(--transparency-dark-25);
-  --button-background: var(--button-color);
+  --button-background: var(--original-panel, var(--button-color));
   --card-background: var(--transparency-dark-15);
   --footer-background: var(--modal-footer-color);
   --footer-blur-background: rgba(29, 29, 31, 0.66);
@@ -39,7 +39,7 @@
     --header-blur-background: rgba(20, 20, 20, 0.66);
     --drawer-background: #2c2c2e;
     --docked-drawer-background: var(--transparency-dark-25);
-    --button-background: #1f1f1f;
+    --button-background: var(--original-panel, #1f1f1f);
     --card-background: var(--transparency-dark-15);
     --footer-background: var(--modal-footer-color);
     --footer-blur-background: rgba(29, 29, 31, 0.66);
@@ -51,7 +51,7 @@
   --header-blur-background: rgba(20, 20, 20, 0.66);
   --drawer-background: #2c2c2e;
   --docked-drawer-background: var(--transparency-dark-25);
-  --button-background: #1f1f1f;
+  --button-background: var(--original-panel, #1f1f1f);
   --card-background: var(--transparency-dark-15);
   --footer-background: var(--modal-footer-color);
   --footer-blur-background: rgba(29, 29, 31, 0.66);
@@ -265,6 +265,12 @@ html {
     backdrop-filter: saturate(1.8) blur(1.5em);
   }
 
+  /* Keep original palette button text readable over video artwork. */
+  .fab,
+  .raised:not(.nobackdropfilter) {
+    background: var(--original-panel, rgba(85, 85, 85, 0.3));
+  }
+
   .dialog-blur,
   .toast {
     color: var(--text-hover);
@@ -276,7 +282,7 @@ html {
   }
 
   .toast-large {
-    color: rgba(255, 255, 255, 0.87);
+    color: var(--original-text, rgba(255, 255, 255, 0.87));
   }
 }
 

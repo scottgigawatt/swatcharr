@@ -1,0 +1,29 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * sundial.css: Define the original Sundial palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(circle at 83% 12%, #b34d1e 0 9%, #612719 9.2% 13%, transparent 13.2%),
+    repeating-radial-gradient(
+      circle at 83% 12%,
+      transparent 0 36px,
+      #ed995524 37px 38px,
+      transparent 39px 72px
+    ),
+    #241113;
+  --original-panel: #35201d;
+  --original-ribbon: #ff7d4c;
+  --button-color: #ffd26d;
+  --button-text: #2b180d;
+  --accent-color: 255, 210, 109;
+  --text: #fff0dc;
+  --text-muted: #e6bfa8;
+}

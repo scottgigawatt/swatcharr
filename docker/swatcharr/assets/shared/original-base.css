@@ -1,0 +1,46 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * original-base.css: Map original Swatcharr palettes onto the shared app color roles.
+ */
+
+:root {
+  --modal-bg-color: var(--original-panel);
+  --modal-header-color: color-mix(in srgb, var(--original-panel) 94%, var(--text));
+  --modal-footer-color: var(--modal-header-color);
+  --drop-down-menu-bg: var(--original-panel);
+
+  --button-color-hover: light-dark(
+    color-mix(in srgb, var(--button-color) 85%, black),
+    color-mix(in srgb, var(--button-color) 83%, white)
+  );
+  --button-text-hover: var(--button-text);
+  --accent-color-hover: rgb(var(--accent-color) / 0.8);
+  --link-color: var(--button-color);
+  --link-color-hover: var(--button-color-hover);
+  --label-text-color: var(--button-text);
+  --text-hover: light-dark(
+    color-mix(in srgb, var(--text) 80%, black),
+    color-mix(in srgb, var(--text) 60%, white)
+  );
+
+  --arr-queue-color: var(--button-color);
+  --header-color: var(--modal-header-color);
+  --side-menu-color: var(--modal-header-color);
+  --toolbar-background: var(--modal-bg-color);
+  --side-menu-link-color: var(--link-color);
+  --original-text: var(--text);
+  --original-secondary-text: var(--text-muted);
+
+  /* Maintain dark text contrast when the darker-panels add-on is enabled on a light palette. */
+  --original-darker-panel: light-dark(
+    color-mix(in srgb, var(--original-panel) 88%, var(--text)),
+    #17181d
+  );
+  --original-darker-header: light-dark(
+    color-mix(in srgb, var(--original-panel) 82%, var(--text)),
+    #131419
+  );
+}

@@ -92,7 +92,7 @@ class SwatcharrServerTests(unittest.TestCase):
         for item in CATALOG["themes"]:
             theme = item["id"]
             with self.subTest(theme=theme):
-                addons = [] if theme == "default" else ["calendar", "wordmark"]
+                addons = [] if theme == "default" else [addon["id"] for addon in CATALOG["addons"]]
                 payload = json.dumps({"theme": theme, "addons": addons}).encode()
                 self.assertEqual(
                     self.request("POST", "/api/theme", payload, headers), (200, payload)
@@ -123,10 +123,9 @@ class SwatcharrServerTests(unittest.TestCase):
             catalog = json.loads(result)
             self.assertEqual(code, 200)
             self.assertEqual(catalog["preset"], "Boudoirr")
-            self.assertEqual(catalog["badge"], "previews/boudoirr-badge.webp")
             self.assertEqual(catalog["apps"], ["Swatcharr", "Stash"])
             self.assertEqual(catalog["addons"], [])
-            self.assertEqual(len(catalog["themes"]), 12)
+            self.assertEqual(catalog["themes"], CATALOG["themes"])
             headers = {"Origin": self.origin, "Content-Type": "application/json"}
             self.assertEqual(
                 self.request(
@@ -135,13 +134,29 @@ class SwatcharrServerTests(unittest.TestCase):
                 400,
             )
 
-    def test_preset_badge_follows_the_catalog(self) -> None:
-        """Show original artwork only for a preset with a known bundled badge."""
-        for preset, badge in (("Plundarr", "previews/plundarr-badge.webp"), ("Custom", None)):
-            with self.subTest(preset=preset), patch.object(PickerHandler, "preset", preset):
+    def test_new_addons_list_only_supported_apps(self) -> None:
+        """Darker panels can apply to Lidarr without enabling unrelated 4K logos."""
+        with patch.object(PickerHandler, "services", ["lidarr"]):
+            code, result = self.request("GET", "/api/catalog")
+
+        self.assertEqual(code, 200)
+        self.assertEqual(
+            {addon["id"]: addon["apps"] for addon in json.loads(result)["addons"]},
+            {"calendar": ["Lidarr"], "darker-panels": ["Lidarr"]},
+        )
+
+    def test_anime_logo_requires_sonarr_anime(self) -> None:
+        """Offer the anime add-on only for the separately provisioned Sonarr instance."""
+        for services, expected in (
+            (["sonarr"], []),
+            (["sonarr", "sonarr-anime"], [["Sonarr Anime"]]),
+        ):
+            with self.subTest(services=services), patch.object(PickerHandler, "services", services):
                 result = json.loads(self.request("GET", "/api/catalog")[1])
-                self.assertEqual(result["preset"], preset)
-                self.assertEqual(result["badge"], badge)
+                self.assertEqual(
+                    [addon["apps"] for addon in result["addons"] if addon["id"] == "anime-logo"],
+                    expected,
+                )
 
     def test_rejected_requests_preserve_the_choice(self) -> None:
         """A foreign origin, form, oversized body, or unlisted palette cannot save."""
@@ -251,17 +266,18 @@ class SwatcharrServerTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/index.html?v=2"), (200, b"bundled picker"))
 
         #
-        # Only catalog images and original preset badges are public in the preview directory.
+        # Only catalog images are public in the preview directory.
         #
         previews = self.directory / "previews"
         previews.mkdir()
         (previews / "hotline-banner.webp").write_bytes(b"banner")
         (previews / "hotline-sonarr.webp").write_bytes(b"screenshot")
-        (previews / "plundarr-badge.webp").write_bytes(b"badge")
+        (previews / "addon-calendar.webp").write_bytes(b"calendar")
         (previews / "unlisted.webp").write_bytes(b"private")
         self.assertEqual(self.request("GET", "/previews/hotline-banner.webp"), (200, b"banner"))
         self.assertEqual(self.request("GET", "/previews/hotline-sonarr.webp"), (200, b"screenshot"))
-        self.assertEqual(self.request("GET", "/previews/plundarr-badge.webp"), (200, b"badge"))
+        self.assertEqual(self.request("GET", "/previews/addon-calendar.webp"), (200, b"calendar"))
+        self.assertEqual(self.request("GET", "/previews/addon-unlisted.webp")[0], 404)
         self.assertEqual(self.request("GET", "/previews/unlisted.webp")[0], 404)
 
         #
@@ -271,6 +287,9 @@ class SwatcharrServerTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(ElementTree.fromstring(logo).tag, "{http://www.w3.org/2000/svg}svg")
         self.assertEqual(self.request("GET", "/assets/shared/unlisted.svg")[0], 404)
+        self.assertEqual(self.request("GET", "/assets/shared/citrus-signal.css")[0], 200)
+        self.assertEqual(self.request("GET", "/assets/shared/original-base.css")[0], 200)
+        self.assertEqual(self.request("GET", "/previews/citrus-signal-banner.webp")[0], 404)
 
         self.assertEqual(self.request("GET", "/previews/../server.py")[0], 404)
         self.assertEqual(self.request("GET", "/server.py")[0], 404)

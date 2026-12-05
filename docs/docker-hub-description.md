@@ -1,10 +1,10 @@
 # Swatcharr 🎨
 
-Preview eleven theme.park palettes and share one selection across the web apps in your media stack. Swatcharr serves the picker, gallery and styles locally. Each connected app reads the same saved selection.
+Preview eighteen original Swatcharr themes and eleven theme.park palettes. Share one selection across the web apps in your media stack. Swatcharr serves its gallery and styles locally. Each connected app reads the same saved selection.
 
-## Run the picker
+## Run Swatcharr
 
-Follow the [standalone Compose quickstart](https://scottgigawatt.github.io/swatcharr/quickstart/) to prepare a writable state directory, start the published image and verify a saved palette. Anyone who can reach the picker can change that selection. Use a trusted network or an authenticated reverse proxy.
+Follow the [standalone Compose quickstart](https://scottgigawatt.github.io/swatcharr/quickstart/) to prepare a writable state directory, start the published image and verify a saved palette. Anyone who can reach Swatcharr can change that selection. Use a trusted network or an authenticated reverse proxy.
 
 ```sh
 docker pull scottgigawatt/swatcharr:latest
@@ -14,4 +14,4 @@ Docker selects the image for `linux/amd64`, `linux/arm64` or `linux/arm/v7`. Use
 
 ## Connect other applications
 
-Use the [integration guide](https://scottgigawatt.github.io/swatcharr/integrations/) to connect media apps or copy files from `/opt/swatcharr` in another Dockerfile. Keep the picker and client bundle on the same release. Preserve the selection in `/state/selected.css` across updates.
+Use the [integration guide](https://scottgigawatt.github.io/swatcharr/integrations/) to connect media apps or copy files from `/opt/swatcharr` in another Dockerfile. Keep Swatcharr and its client bundle on the same release. Preserve the selection in `/state/selected.css` across updates.

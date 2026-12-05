@@ -1,6 +1,6 @@
 # Swatcharr 🎨🏴‍☠️
 
-Swatcharr gives the web apps in a self-hosted media stack one shared palette. Preview eleven theme.park palettes and optional calendar and wordmark styles, apply one, and reload a participating app. Each app serves the styles from its own address. Choose **App default** to restore its original appearance.
+Swatcharr gives the web apps in a self-hosted media stack one shared palette. Preview eighteen original Swatcharr themes or eleven theme.park palettes, choose any add-ons, and reload participating apps after applying the selection. Each app serves the styles from its own address. Choose **App default** to restore its original appearance.
 
 <!-- markdownlint-disable-next-line MD033 MD041 -->
 <hr />
@@ -73,7 +73,7 @@ Swatcharr gives the web apps in a self-hosted media stack one shared palette. Pr
 <!-- markdownlint-disable-next-line MD033 -->
 <hr />
 
-[Run the standalone picker](#quickstart) or [enable Swatcharr in Plundarr](https://github.com/scottgigawatt/plundarr/tree/main/docker/services/swatcharr#enable-the-picker). If the picker is already running, [connect your applications](https://scottgigawatt.github.io/swatcharr/integrations/#choose-the-client-integration).
+[Run Swatcharr standalone](#quickstart) or [enable Swatcharr in Plundarr](https://github.com/scottgigawatt/plundarr/tree/main/docker/services/swatcharr#enable-the-picker). If Swatcharr is already running, [connect your applications](https://scottgigawatt.github.io/swatcharr/integrations/#choose-the-client-integration).
 
 [![The standalone Swatcharr picker showing the palette choices and Apply theme control](docs/assets/images/picker.webp)](docs/assets/images/picker.webp)
 
@@ -81,7 +81,7 @@ Swatcharr gives the web apps in a self-hosted media stack one shared palette. Pr
 
 <!-- --8<-- [start:standalone] -->
 
-You need Git, Docker with Compose, and a trusted network. Anyone who can reach the picker can change the shared palette. Use an authenticated reverse proxy if you need to restrict access.
+You need Git, Docker with Compose, and a trusted network. Anyone who can reach Swatcharr can change the shared palette. Use an authenticated reverse proxy if you need to restrict access.
 
 1. Download the Compose files and create the settings file and state directory. Run these commands as the account that will own the saved selection.
 
@@ -102,7 +102,7 @@ You need Git, Docker with Compose, and a trusted network. Anyone who can reach t
     docker compose up -d
     ```
 
-4. Open `http://localhost:8784` on the Docker host, or use its LAN address from another device. If you changed `SWATCHARR_WEBUI_PORT`, use that port in either address. Choose a palette, select **Apply theme**, and reload the picker. The same swatch should still be selected.
+4. Open `http://localhost:8784` on the Docker host, or use its LAN address from another device. If you changed `SWATCHARR_WEBUI_PORT`, use that port in either address. Choose a palette, select **Apply theme**, and reload Swatcharr. The same swatch should still be selected.
 
 The picker saves the selection in `state/selected.css`. Back up that file to preserve the choice. To restore an app's original appearance, choose **App default**, select **Apply theme**, and reload the app.
 
@@ -110,18 +110,21 @@ The picker saves the selection in `state/selected.css`. Back up that file to pre
 
 ## Connect your apps
 
-[Choose the integration for your app](https://scottgigawatt.github.io/swatcharr/integrations/#choose-the-client-integration). The picker writes one stylesheet. Each participating app needs access to that selection and its own copy or mount of the bundled styles. In a Plundarr deployment, Maraudarr generates the mounts when you select Swatcharr.
+[Choose the integration for your app](https://scottgigawatt.github.io/swatcharr/integrations/#choose-the-client-integration). Swatcharr writes one stylesheet. Each participating app needs access to that selection and its own copy or mount of the bundled styles. In a Plundarr deployment, Maraudarr generates the mounts when you select Swatcharr.
 
-## Choose an image and manage the picker
+<!-- markdownlint-disable-next-line MD033 -->
+<a id="choose-an-image-and-manage-the-picker"></a>
+
+## Choose an image and manage Swatcharr
 
 The standalone chart uses the stable `latest` tag from GHCR. For a repeatable deployment, set `SWATCHARR_TAG` in `.env` to an exact release such as `0.1.1`. To pull from Docker Hub, set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr`. Both registries publish the same image for `linux/amd64`, `linux/arm64`, and `linux/arm/v7`.
 
 | Task | From the directory containing your Compose file |
 | --- | --- |
-| Check whether the picker is running | `docker compose ps` |
-| Stop the picker and keep the selection | `docker compose down` |
+| Check whether Swatcharr is running | `docker compose ps` |
+| Stop Swatcharr and keep the selection | `docker compose down` |
 | Update to the selected image | Back up `state/selected.css`, run `docker compose pull`, then `docker compose up -d`. |
-| Preview the gallery offline | Open [the picker HTML file](docker/swatcharr/app/index.html) from a local checkout. Changes apply to the preview. |
+| Preview the gallery offline | Open [the Swatcharr HTML file](docker/swatcharr/app/index.html) from a local checkout. Changes apply to the preview. |
 
 ## Choose your next step
 
@@ -135,4 +138,4 @@ Start with the [contributor guide](docs/CONTRIBUTING.md) for local builds, tests
 
 ## Licenses and attribution
 
-Swatcharr code and original artwork use the [Apache License 2.0](LICENSE). Bundled [styles](docker/swatcharr/assets/README.md) and [gallery artwork](docker/swatcharr/app/previews/README.md) retain their upstream MIT notices. The [original Plundarr source](https://github.com/scottgigawatt/plundarr/tree/25bf419/docker/services/swatcharr) records the picker's early integration history.
+Swatcharr code and original artwork use the [Apache License 2.0](LICENSE). Bundled [styles](docker/swatcharr/assets/README.md) and [gallery artwork](docker/swatcharr/app/previews/README.md) retain their upstream MIT notices. The [original Plundarr source](https://github.com/scottgigawatt/plundarr/tree/25bf419/docker/services/swatcharr) records Swatcharr's early integration history.

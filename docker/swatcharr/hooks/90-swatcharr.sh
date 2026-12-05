@@ -76,10 +76,32 @@ fi
 # Servarr replaces this placeholder with the configured URL base before serving the page.
 # Single quotes keep the app's asset fingerprinting separate from the mutable selection.
 #
-loader="<script defer data-swatcharr-app='$app' src='__URL_BASE__/Content/swatcharr/${bundle##*/}/shared/load-theme.js'></script>"
+source="__URL_BASE__/Content/swatcharr/${bundle##*/}/shared/load-theme.js"
+loader="<script defer data-swatcharr-app='$app' src='$source'></script>"
+alternate=""
+
+#
+# Plundarr gives Sonarr Anime a separate hostname while both instances use the same web layout.
+#
+if [ "$app" = sonarr ]; then
+    alternate="<script defer data-swatcharr-app='$app' data-swatcharr-instance='sonarr-anime' src='$source'></script>"
+    if [ "${SWATCHARR_INSTANCE:-$(hostname)}" = sonarr-anime ]; then
+        regular_loader=$loader
+        loader=$alternate
+        alternate=$regular_loader
+    fi
+fi
 
 for page in "$ui/index.html" "$ui/login.html"; do
     if [ ! -f "$page" ] || grep -Fq "$loader" "$page"; then
+        continue
+    fi
+
+    #
+    # Replace the loader if an existing Sonarr container changes its instance designation.
+    #
+    if [ -n "$alternate" ] && grep -Fq "$alternate" "$page"; then
+        sed -i "s|$alternate|$loader|" "$page"
         continue
     fi
 

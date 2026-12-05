@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * kiln.css: Define the original Kiln palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: radial-gradient(ellipse at 85% 20%, #b2512c48, transparent 65%), #261b16;
+  --original-panel: #392b22;
+  --original-ribbon: #e0c18a;
+  --button-color: #f2a46e;
+  --button-text: #24140b;
+  --accent-color: 242, 164, 110;
+  --text: #fff3db;
+  --text-muted: #cfbca7;
+}

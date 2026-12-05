@@ -212,7 +212,7 @@ a:hover {
 [class*="AutoSuggestInput-suggestionsContainerOpen-"]
   [class*="AutoSuggestInput-suggestionsContainer-"] {
   background-color: var(--drop-down-menu-bg) !important;
-  color: white;
+  color: var(--original-text, white);
   border: none !important;
 }
 
@@ -721,7 +721,7 @@ a:hover {
 
 [class*="CalendarEvent-link-"],
 [class*="Legend-legend-"] [class*="LegendItem-legendItem-"] {
-  color: #fff !important;
+  color: var(--original-text, #fff) !important;
 }
 
 [class*="CalendarEvent-event-"] {

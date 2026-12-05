@@ -1,0 +1,12 @@
+<!--
+  Copyright 2025-2026 Scott Gigawatt
+
+  SPDX-License-Identifier: Apache-2.0
+
+  favicon.svg: Show the folded Swatcharr mark in the browser tab.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path fill="#1240ff" d="M3 23h26v7l67 24v24H68v-8L3 48z" />
+  <path fill="#fb6250" d="m29 30 67 24-28 16L3 48z" />
+  <path fill="#ed009e" d="M33 0h67L77 23H3zM22 78h74l-30 22H0z" />
+</svg>

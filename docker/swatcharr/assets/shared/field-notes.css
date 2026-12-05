@@ -1,0 +1,22 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * field-notes.css: Define the original Field Notes palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color:
+    repeating-linear-gradient(0deg, transparent 0 24px, #8e774b22 24px 25px), #e8dfc5;
+  --original-panel: #f6edd6;
+  --original-ribbon: #bd7349;
+  --button-color: #92291f;
+  --button-text: #fff6e9;
+  --accent-color: 146, 41, 31;
+  --text: #29281e;
+  --text-muted: #57543d;
+}

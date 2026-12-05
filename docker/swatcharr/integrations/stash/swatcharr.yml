@@ -8,6 +8,7 @@
 
 name: Swatcharr
 description: Apply the palette selected for this Plundarr stack.
+version: "local"
 
 #
 # Expose the CSS directories used by the browser loader without publishing the Stash configuration.

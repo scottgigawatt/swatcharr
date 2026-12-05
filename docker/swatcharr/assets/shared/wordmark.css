@@ -7,6 +7,11 @@
  */
 
 @scope (html[data-swatcharr-app="sonarr"]) {
+  /* Keep the text logo when the 4K badge is also selected. */
+  :scope {
+    --sonarr-4k-wordmark: url("./sonarr-4k-text.png");
+  }
+
   @media (min-width: 752px) {
     [class*="PageHeader-logo-"] {
       content: url("./sonarr-text.png");

@@ -18,6 +18,9 @@ const revert = document.querySelector("#revert");
 const statusMessage = document.querySelector("#status");
 const viewer = document.querySelector("#viewer");
 const selectedPreview = document.querySelector("#selected-preview");
+const actionBar = document.querySelector(".actions");
+const navToggle = document.querySelector("#nav-toggle");
+const navLinks = [...document.querySelectorAll("#page-links a")];
 const offline = location.protocol === "file:";
 
 let catalog;
@@ -27,6 +30,7 @@ let busy = true;
 let stylesheet = null;
 let viewedTheme;
 let screenshotIndex = 0;
+let screenshotRequest = 0;
 
 //
 // Show recovery advice when the server confirms why a request failed.
@@ -92,19 +96,50 @@ function showActiveTheme() {
 }
 
 //
+// Decode a replacement before swapping it in, and ignore images superseded by fast navigation.
+//
+async function presentScreenshot(src, alt, label) {
+  const request = ++screenshotRequest;
+  const caption = document.querySelector("#viewer-caption");
+  const previous = document.querySelector("#viewer-image");
+  const image = new Image();
+  image.id = "viewer-image";
+  image.alt = alt;
+  image.src = src;
+
+  if (!previous) {
+    caption.textContent = "Loading preview…";
+  }
+
+  try {
+    await image.decode();
+  } catch {
+    if (request === screenshotRequest && viewer.open) {
+      previous?.remove();
+      caption.textContent = `${label} could not load.`;
+    }
+    return;
+  }
+
+  if (request === screenshotRequest && viewer.open) {
+    previous?.remove();
+    caption.before(image);
+    caption.textContent = label;
+  }
+}
+
+//
 // Keep gallery navigation independent of the draft theme.
 //
 function showScreenshot() {
   const apps = viewedTheme.screenshots;
   const app = apps[screenshotIndex];
-  const name = app.charAt(0).toUpperCase() + app.slice(1);
-  const image = document.querySelector("#viewer-image") ?? new Image();
-  image.id = "viewer-image";
-  image.alt = `${name} using the ${viewedTheme.name} theme`;
-  image.src = previewImage(viewedTheme, app);
-  const caption = document.querySelector("#viewer-caption");
-  caption.before(image);
-  caption.textContent = `${name} · ${screenshotIndex + 1} of ${apps.length}`;
+  const name = globalThis.swatcharrCatalog.apps[app] ?? app;
+  presentScreenshot(
+    previewImage(viewedTheme, app),
+    `${name} using the ${viewedTheme.name} theme`,
+    `${name} · ${screenshotIndex + 1} of ${apps.length}`
+  );
   document.querySelector("#viewer-nav").hidden = apps.length < 2;
 }
 
@@ -112,8 +147,43 @@ function openScreenshots(theme) {
   viewedTheme = theme;
   screenshotIndex = 0;
   document.querySelector("#viewer-title").textContent = `${theme.name} screenshots`;
-  showScreenshot();
+  document.querySelector("#viewer-credit").textContent = "Official theme.park preview";
   viewer.showModal();
+  showScreenshot();
+}
+
+function addonImage(addon) {
+  return `previews/addon-${addon.id}.webp`;
+}
+
+function openAddonPreview(addon) {
+  viewedTheme = null;
+  document.querySelector("#viewer-title").textContent = addon.name;
+  document.querySelector("#viewer-credit").textContent =
+    addon.id === "darker-panels" ? "Swatcharr comparison" : "theme.park preview";
+  document.querySelector("#viewer-nav").hidden = true;
+  viewer.showModal();
+  presentScreenshot(addonImage(addon), addon.preview, addon.preview);
+}
+
+// Keep one draft when switching pages, including in the file-based preview.
+function showPage() {
+  const showingAddons = location.hash === "#addons";
+  document.querySelector("#themes-page").hidden = showingAddons;
+  document.querySelector("#addons").hidden = !showingAddons;
+  apply.textContent = offline
+    ? "Apply to preview"
+    : showingAddons
+      ? "Apply changes"
+      : "Apply theme";
+  const currentPage = showingAddons ? "#addons" : "#themes";
+  for (const link of navLinks) {
+    if (link.hash === currentPage) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
 }
 
 function moveScreenshot(offset) {
@@ -129,10 +199,15 @@ function previewTheme(theme) {
   theme.swatches.forEach((color, index) => {
     document.documentElement.style.setProperty(["--chip-a", "--chip-b", "--chip-c"][index], color);
   });
+  if (theme.collection) {
+    document.documentElement.dataset.collection = theme.collection;
+  } else {
+    delete document.documentElement.dataset.collection;
+  }
   document.querySelector("#selected-name").textContent = theme.name;
 
   //
-  // Native app styling has no shared preview image.
+  // Themes without bundled screenshots use a live color preview.
   //
   const hasPreview = theme.screenshots.length > 0;
   document.querySelector(".poster").hidden = hasPreview;
@@ -178,6 +253,30 @@ function previewTheme(theme) {
 // Build labeled native controls for keyboard navigation.
 //
 function renderCatalog() {
+  const nativeTheme = document.createElement("div");
+  nativeTheme.className = "default-theme";
+  choices.append(nativeTheme);
+
+  const grids = {};
+  for (const [id, name] of [
+    ["studio", "Swatcharr Studio"],
+    ["original", "Swatcharr originals"],
+    ["gradient", "Swatcharr gradients"],
+    ["gallery", "theme.park"]
+  ]) {
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = name;
+    heading.id = `themes-${id}`;
+    section.className = "theme-collection";
+    section.setAttribute("aria-labelledby", heading.id);
+    const grid = document.createElement("div");
+    grid.className = "theme-grid";
+    section.append(heading, grid);
+    choices.append(section);
+    grids[id] = grid;
+  }
+
   for (const theme of catalog.themes) {
     const card = document.createElement("div");
     const label = document.createElement("label");
@@ -211,11 +310,18 @@ function renderCatalog() {
       button.className = "theme-banner";
       button.setAttribute("aria-label", `View ${theme.name} screenshots`);
       button.setAttribute("aria-haspopup", "dialog");
+      banner.loading = "lazy";
       banner.src = previewImage(theme, "banner");
       banner.alt = "";
       button.append(banner);
       button.addEventListener("click", () => openScreenshots(theme));
       card.append(button);
+    } else if (theme.collection) {
+      const sample = document.createElement("span");
+      sample.className = "palette-banner";
+      sample.setAttribute("aria-hidden", "true");
+      sample.style.background = `linear-gradient(118deg, ${theme.swatches.join(", ")})`;
+      card.append(sample);
     } else {
       const native = document.createElement("span");
       native.className = "native-banner";
@@ -225,28 +331,48 @@ function renderCatalog() {
 
     label.append(radio, swatch, title);
     card.append(label);
-    choices.append(card);
+    const destination = theme.id === "default" ? nativeTheme : grids[theme.collection ?? "gallery"];
+    destination.append(card);
   }
 
   for (const addon of catalog.addons) {
+    const card = document.createElement("article");
+    const preview = document.createElement("button");
+    const image = new Image();
     const label = document.createElement("label");
     const input = document.createElement("input");
     const details = document.createElement("span");
     const title = document.createElement("strong");
     const info = document.createElement("small");
+    const applies = document.createElement("small");
 
+    card.className = "addon-card";
+    preview.type = "button";
+    preview.className = "addon-preview";
+    preview.setAttribute("aria-label", `Enlarge preview for ${addon.name}`);
+    preview.setAttribute("aria-haspopup", "dialog");
+    preview.addEventListener("click", () => openAddonPreview(addon));
+    image.loading = "lazy";
+    image.src = addonImage(addon);
+    image.alt = addon.preview;
+    preview.append(image);
     label.className = "extra";
     input.type = "checkbox";
     input.name = "addon";
     input.value = addon.id;
     title.textContent = addon.name;
-    info.textContent = [addon.apps.join(", "), addon.description].filter(Boolean).join(" · ");
-    details.append(title, info);
+    info.textContent = addon.description;
+    applies.textContent = `Applies to ${addon.apps.join(", ")}`;
+    applies.className = "addon-apps";
+    details.append(title, info, applies);
     label.append(input, details);
-    addons.append(label);
+    card.append(preview, label);
+    addons.append(card);
   }
 
   extras.hidden = catalog.addons.length === 0;
+  document.querySelector("#no-addons").hidden = catalog.addons.length > 0;
+  document.querySelector("#addon-hint").hidden = catalog.addons.length === 0;
   const appList = document.querySelector("#apps");
 
   for (const name of catalog.apps) {
@@ -268,11 +394,11 @@ function refreshControls() {
 
   for (const input of addons.querySelectorAll("input")) {
     input.checked = draft.addons.includes(input.value);
+    input.disabled = busy || theme.id === "default";
   }
 
   themes.disabled = busy;
-  extras.disabled = busy || theme.id === "default";
-  extras.querySelector(".hint").textContent =
+  document.querySelector("#addon-hint").textContent =
     theme.id === "default"
       ? "Choose a theme to enable optional app changes."
       : "Optional changes for individual apps.";
@@ -323,8 +449,7 @@ async function initialize() {
       document.querySelector("#local-tag").hidden = false;
       document.querySelector("#intro").textContent =
         "Try a palette on this page. Your stacks stay unchanged.";
-      apply.textContent = "Apply to preview";
-      document.querySelector("#coverage summary").textContent = "Apps supported by the picker";
+      document.querySelector("#coverage summary").textContent = "Apps supported by Swatcharr";
       saved = copyPreference(draft);
     } else {
       const response = await fetch("/api/catalog", { cache: "no-store" });
@@ -335,25 +460,26 @@ async function initialize() {
 
       catalog = await response.json();
 
+      const version = document.querySelector("#build-version");
+      if (catalog.release_tag) {
+        const release = document.createElement("a");
+        const tag = catalog.release_tag;
+        release.className = version.className;
+        release.append(...version.childNodes);
+        release.querySelector(".footer-version-label").textContent = tag;
+        release.setAttribute("aria-label", `Swatcharr ${tag} release notes`);
+        release.href = `https://github.com/scottgigawatt/swatcharr/releases/tag/${encodeURIComponent(tag)}`;
+        version.replaceWith(release);
+      } else if (catalog.version && catalog.version !== "local") {
+        version.querySelector(".footer-version-label").textContent = catalog.version;
+      }
+
       //
       // Identify this stack when the picker is opened directly.
       //
       if (catalog.preset) {
         document.querySelector("#preset-name").textContent = catalog.preset;
         document.title = `Swatcharr · ${catalog.preset}`;
-      }
-
-      //
-      // Keep the generic mark visible until the preset badge loads.
-      //
-      if (catalog.badge) {
-        const badge = new Image(48, 48);
-        badge.id = "preset-badge";
-        badge.alt = "";
-        badge.addEventListener("load", () => {
-          document.querySelector(".brand-mark").replaceWith(badge);
-        });
-        badge.src = catalog.badge;
       }
 
       saved = await requestPreference();
@@ -375,7 +501,7 @@ async function initialize() {
     message(
       error instanceof PreferenceError
         ? error.message
-        : "Couldn’t load Swatcharr. Check the picker files and reload this page.",
+        : "Couldn’t load Swatcharr. Check the app files and reload this page.",
       true
     );
   }
@@ -405,7 +531,11 @@ revert.addEventListener("click", () => {
   draft = copyPreference(saved);
   message("Saved theme restored.");
   refreshControls();
-  choices.querySelector("input:checked").focus();
+  if (location.hash === "#addons") {
+    navLinks[1].focus();
+  } else {
+    choices.querySelector("input:checked").focus();
+  }
 });
 
 form.addEventListener("submit", async (event) => {
@@ -444,13 +574,35 @@ form.addEventListener("submit", async (event) => {
 
 selectedPreview.addEventListener("click", () => openScreenshots(themeById(draft.theme)));
 document.querySelector("#viewer-close").addEventListener("click", () => viewer.close());
+viewer.addEventListener("close", () => {
+  if (!viewer.open) {
+    screenshotRequest += 1;
+    document.querySelector("#viewer-image")?.remove();
+  }
+});
 document.querySelector("#viewer-prev").addEventListener("click", () => moveScreenshot(-1));
 document.querySelector("#viewer-next").addEventListener("click", () => moveScreenshot(1));
 viewer.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+  if (viewedTheme && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     event.preventDefault();
     moveScreenshot(event.key === "ArrowLeft" ? -1 : 1);
   }
 });
 
+navToggle.addEventListener("click", () => {
+  const compact = navToggle.getAttribute("aria-pressed") === "true";
+  navToggle.setAttribute("aria-pressed", String(!compact));
+});
+
+//
+// Reserve the bar's actual height when the mobile actions wrap or text is enlarged.
+//
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--action-bar-height", `${actionBar.offsetHeight}px`);
+}).observe(actionBar, { box: "border-box" });
+window.addEventListener("hashchange", () => {
+  showPage();
+  window.scrollTo(0, 0);
+});
+showPage();
 initialize();

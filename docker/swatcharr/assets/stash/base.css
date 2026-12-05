@@ -24,6 +24,17 @@ body .top-nav.navbar.bg-dark {
   background: var(--modal-bg-color) !important;
 }
 
+/* Let the navbar background show through the collapsible menu. */
+body .top-nav .navbar-collapse.bg-dark {
+  background: transparent !important;
+}
+
+/* The native minimal buttons use light text even over light Swatcharr panels. */
+body .top-nav .minimal,
+body .top-nav .minimal:is(:hover, :focus-visible, :active, .active) {
+  color: var(--text);
+}
+
 body .navbar .nav-link,
 body .card a,
 body .dropdown-item {
@@ -35,15 +46,15 @@ body .form-control {
   color: var(--text);
 }
 
-/* Keep semantic warning and destructive controls in their native colors. */
-body .btn-primary {
+/* Preserve Stash's minimal toolbar buttons and semantic button colors. */
+body .btn-primary:not(:where(.top-nav .minimal)) {
   background: var(--button-color);
   border-color: var(--button-color);
   color: var(--button-text);
 }
 
-body .btn-primary:hover,
-body .btn-primary:focus-visible {
+body .btn-primary:not(:where(.top-nav .minimal)):hover,
+body .btn-primary:not(:where(.top-nav .minimal)):focus-visible {
   background: var(--button-color-hover);
   color: var(--button-text-hover);
 }

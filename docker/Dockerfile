@@ -8,21 +8,31 @@
 
 ARG PYTHON_TAG=3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
 ARG ALPINE_TAG=3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+ARG IMAGE_VERSION=local
 
 #
 # Stage 1 validates the architecture-independent Python source and theme catalog on the builder.
 #
 FROM --platform=$BUILDPLATFORM python:${PYTHON_TAG} AS bundle
+ARG IMAGE_VERSION
 WORKDIR /opt/swatcharr
 COPY swatcharr/ ./
 RUN python -B app/server.py --help >/dev/null && \
     test -x hooks/90-swatcharr.sh && test -x hooks/91-swatcharr.sh
 
 #
+# Record the bundle version in the manifest read by Stash's plugin list.
+#
+RUN python -B -c 'import json, os; from pathlib import Path; \
+    path = Path("integrations/stash/swatcharr.yml"); \
+    version = json.dumps(os.environ["IMAGE_VERSION"]); \
+    path.write_text(path.read_text().replace("version: \"local\"\n", f"version: {version}\n", 1))'
+
+#
 # Stage 2 ships Alpine's Python runtime and the verified bundle without pip or the build toolchain.
 #
 FROM alpine:${ALPINE_TAG}
-ARG IMAGE_VERSION=local
+ARG IMAGE_VERSION
 ARG IMAGE_REVISION=unknown
 LABEL org.opencontainers.image.title="Swatcharr" \
     org.opencontainers.image.description="Local theme picker and integration files for self-hosted web apps" \
@@ -39,6 +49,8 @@ RUN apk upgrade --no-cache && \
     apk add --no-cache python3 '!python3-pyc' && \
     install -d -o 1000 -g 1000 /state
 COPY --from=bundle /opt/swatcharr /opt/swatcharr
+ARG RELEASE_TAG
+ENV SWATCHARR_BUILD_VERSION="${IMAGE_VERSION}" SWATCHARR_RELEASE_TAG="${RELEASE_TAG}"
 USER 1000:1000
 EXPOSE 8080
 ENTRYPOINT ["python3", "-B", "/opt/swatcharr/app/server.py"]

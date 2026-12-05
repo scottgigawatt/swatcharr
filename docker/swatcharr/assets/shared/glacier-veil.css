@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * glacier-veil.css: Define the original Glacier Veil palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color: linear-gradient(154deg, #f3edf0 0%, #e0e8f4 37%, #c7dde1 77%, #b5cbd4 100%);
+  --original-panel: #f7fafb;
+  --original-ribbon: #b5b6db;
+  --button-color: #315577;
+  --button-text: #f5fbff;
+  --accent-color: 49, 85, 119;
+  --text: #192f45;
+  --text-muted: #3d556b;
+}

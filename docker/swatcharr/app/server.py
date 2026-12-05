@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import NamedTuple, TypedDict, cast
+from typing import Literal, NamedTuple, NotRequired, TypedDict, cast
 from urllib.parse import urlsplit
 
 LOGGER = logging.getLogger("swatcharr")
@@ -30,6 +30,7 @@ class Theme(TypedDict):
     name: str
     swatches: list[str]
     screenshots: list[str]
+    collection: NotRequired[Literal["original", "gradient", "studio"]]
 
 
 class Addon(TypedDict):
@@ -38,6 +39,7 @@ class Addon(TypedDict):
     id: str
     name: str
     description: str
+    preview: str
     apps: list[str]
 
 
@@ -91,35 +93,32 @@ ADDON_RULES = {
     item["id"]: f'@import url("../shared/{item["id"]}.css");\n' for item in CATALOG["addons"]
 }
 
-PRESET_BADGES = {
-    "Plundarr": "previews/plundarr-badge.webp",
-    "Boudoirr": "previews/boudoirr-badge.webp",
-}
-
 #
 # Expose only the picker assets used by the browser.
 #
 PUBLIC_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
+    "/favicon.svg": ("favicon.svg", "image/svg+xml"),
     "/swatcharr.css": ("swatcharr.css", "text/css; charset=utf-8"),
     "/catalog.js": ("catalog.js", "text/javascript; charset=utf-8"),
     "/swatcharr.js": ("swatcharr.js", "text/javascript; charset=utf-8"),
 }
 
-for badge in PRESET_BADGES.values():
-    PUBLIC_FILES[f"/{badge}"] = (badge, "image/webp")
-
 #
 # Limit gallery routes to the images named in the catalog.
 #
 for theme in CATALOG["themes"]:
-    if theme["id"] == "default":
+    if not theme["screenshots"]:
         continue
 
     for subject in ("banner", *theme["screenshots"]):
         filename = f"previews/{theme['id']}-{subject}.webp"
         PUBLIC_FILES[f"/{filename}"] = (filename, "image/webp")
+
+for addon in CATALOG["addons"]:
+    filename = f"previews/addon-{addon['id']}.webp"
+    PUBLIC_FILES[f"/{filename}"] = (filename, "image/webp")
 
 
 def read_selection(selection: Path) -> Selection:
@@ -214,6 +213,8 @@ class PickerHandler(BaseHTTPRequestHandler):
     selection = Path("/state/selected.css")
     shared_dir = app_dir.parent / "assets/shared"
     preset = os.environ.get("SWATCHARR_PRESET", "")
+    build_version = os.environ.get("SWATCHARR_BUILD_VERSION") or "local"
+    release_tag = os.environ.get("SWATCHARR_RELEASE_TAG", "")
     services = os.environ.get("SWATCHARR_SERVICES", ",".join(CATALOG["apps"])).split(",")
     allowed_host = os.environ.get("SWATCHARR_ALLOWED_HOST", "")
     timeout = 10
@@ -265,7 +266,8 @@ class PickerHandler(BaseHTTPRequestHandler):
             self.json_response(
                 200,
                 preset=self.preset,
-                badge=PRESET_BADGES.get(self.preset),
+                version=self.build_version,
+                release_tag=self.release_tag,
                 themes=CATALOG["themes"],
                 addons=self.available_addons(),
                 apps=self.available_apps(),
@@ -310,7 +312,7 @@ class PickerHandler(BaseHTTPRequestHandler):
                 asset = (name, "image/svg+xml")
             elif (
                 name.endswith(".css")
-                and name.removesuffix(".css") in STYLESHEETS
+                and (name == "original-base.css" or name.removesuffix(".css") in STYLESHEETS)
                 and name != "default.css"
             ):
                 asset = (name, "text/css; charset=utf-8")
@@ -324,9 +326,9 @@ class PickerHandler(BaseHTTPRequestHandler):
         try:
             content = (directory / filename).read_bytes()
         except OSError:
-            LOGGER.exception("Could not read the picker files.")
+            LOGGER.exception("Could not read the Swatcharr files.")
             self.json_response(
-                500, error="Could not read the picker files. Check the app directory."
+                500, error="Could not read the Swatcharr files. Check the app directory."
             )
             return
 
@@ -460,7 +462,7 @@ def main() -> None:
     PickerHandler.selection = selection
 
     with ThreadingHTTPServer((args.bind, args.port), PickerHandler) as server:
-        LOGGER.info("Picker listening on %s:%d.", args.bind, server.server_port)
+        LOGGER.info("Swatcharr listening on %s:%d.", args.bind, server.server_port)
         server.serve_forever()
 
 

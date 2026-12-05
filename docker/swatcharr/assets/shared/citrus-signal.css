@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * citrus-signal.css: Define the original Citrus Signal palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color:
+    radial-gradient(ellipse at 9% 4%, #fff8ad 0%, transparent 53%),
+    linear-gradient(132deg, #ffec72 8%, #bbf45d 54%, #6ee6c2 100%);
+  --original-panel: #f7ffe1;
+  --original-ribbon: #9ce966;
+  --button-color: #17523f;
+  --button-text: #f5ffe8;
+  --accent-color: 23, 82, 63;
+  --text: #172d22;
+  --text-muted: #315648;
+}

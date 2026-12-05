@@ -1,0 +1,39 @@
+/*
+ * Copyright (c) 2019 GilbN
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * anime-logo.css: Apply the theme.park logo only to the dedicated Sonarr Anime instance.
+ */
+
+@scope (html[data-swatcharr-instance="sonarr-anime"]) {
+  [class*="PageHeader-logo-"],
+  [class*="PageHeader-module_logo_"],
+  [class*="PageSidebar-module_logo_"],
+  .panel-header > img.logo {
+    content: url("./sonarr-anime.png");
+    object-fit: contain;
+    width: 32px;
+    height: 32px;
+    margin-left: 0;
+  }
+
+  [class*="LoadingPage-logoFull-"],
+  [class*="LoadingPage-module_logoFull_"] {
+    content: url("./sonarr-anime.png");
+    object-fit: contain;
+    width: 40px;
+    height: 40px;
+    opacity: 1;
+  }
+
+  @media (width > 768px) {
+    [class*="PageHeader-module_brandName_"] {
+      display: revert;
+    }
+  }
+
+  [class*="PageSidebar-module_brandName_"] {
+    display: revert;
+  }
+}

@@ -1,6 +1,6 @@
 # Connect applications to Swatcharr
 
-Run one picker for each group of apps that shares a palette. The standalone picker lists all supported clients. In a custom Compose chart, you can set the following container environment values to show only the apps you use. Each client also needs the integration files mounted in its own web root.
+Run one Swatcharr instance for each group of apps that shares a palette. The standalone gallery lists all supported clients. In a custom Compose chart, you can set the following container environment values to show only the apps you use. Each client also needs the integration files mounted in its own web root.
 
 ```yaml
 services:
@@ -12,7 +12,7 @@ services:
 
 ## Extract the integration files
 
-The image supplies a stable directory layout for downstream builds. Use the same release for the picker and its integration files. For example, in a downstream Dockerfile:
+The image supplies a stable directory layout for downstream builds. Use the same release for Swatcharr and its integration files. For example, in a downstream Dockerfile:
 
 ```dockerfile
 FROM ghcr.io/scottgigawatt/swatcharr:0.1.1 AS swatcharr
@@ -24,14 +24,22 @@ COPY --from=swatcharr /opt/swatcharr/state /bundle/state
 COPY --from=swatcharr /opt/swatcharr/LICENSE /bundle/LICENSE
 ```
 
-Copy these files to an operator-owned location before starting participating containers. Preserve executable bits on hooks. Keep integration files writable only by trusted operators. Give the picker write access to its own state directory. Mount that directory read-only in each participating client so an atomic replacement of `selected.css` is visible on reload. Seed the default stylesheet only for a new deployment.
+Copy these files to an operator-owned location before starting participating containers. Preserve executable bits on hooks. Keep integration files writable only by trusted operators. Give Swatcharr write access to its own state directory. Mount that directory read-only in each participating client so an atomic replacement of `selected.css` is visible on reload. Seed the default stylesheet only for a new deployment.
 
 ## Choose the client integration
 
 The [Plundarr service charts](https://github.com/scottgigawatt/plundarr/tree/main/docker/services) contain the host and container paths for each supported application. Radarr, Sonarr, Sonarr Anime, Lidarr, Prowlarr, Whisparr, Whisparr Alt, Bazarr and NZBGet load their bundled assets at startup.
 
-- [Homepage](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/homepage/config/README.md#follow-the-stack-palette) uses a CSS import. Preserve any existing custom CSS.
+- [Homepage](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/homepage/config/README.md#follow-the-stack-palette) uses a CSS import. A Swatcharr palette replaces the configured wallpaper on screen. Choose **App default** to restore the wallpaper. Keep the existing settings and custom CSS.
 - [Jellyfin Web](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/jellyfin/config/web/README.md#follow-the-stack-palette) uses **Branding** → **Custom CSS**. Native Jellyfin apps use their own settings.
 - [Stash](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/stash/config/README.md#follow-the-stack-palette) discovers the bundled plugin when the container starts.
 
 Use a new versioned asset path when upgrading Servarr clients to invalidate cached styles. Keep the selection directory in place. Recreate affected containers when mounts change, then reload their web interfaces.
+
+## Choose optional add-ons
+
+Open **Add-ons** in the Swatcharr sidebar to see examples and the apps each option changes. Select a preview to enlarge it in place. Theme screenshot galleries support the arrow keys, and Escape closes the preview. You can switch between **Themes** and **Add-ons** before applying your choices.
+
+Swatcharr lists the apps in your stack that each add-on supports. **4K logo badges** change the logos in Sonarr, Sonarr Anime, Radarr, Bazarr, Whisparr, and Whisparr Alt. **Darker panels** also supports Lidarr and Prowlarr and keeps the selected palette's accent colors. Apply a palette with your add-ons selected, then reload the affected apps. Choose **App default** to clear the palette and add-ons together.
+
+**Sonarr Anime logo** takes precedence over the 4K logo and header wordmark in the dedicated anime instance. Plundarr sets the instance hostname to `sonarr-anime`. If you use a custom hostname, set `SWATCHARR_INSTANCE=sonarr-anime` on that Sonarr container and include `sonarr-anime` in Swatcharr's `SWATCHARR_SERVICES`.

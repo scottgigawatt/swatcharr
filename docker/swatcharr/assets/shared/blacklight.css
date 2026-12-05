@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * blacklight.css: Define the original Blacklight palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: radial-gradient(ellipse at 78% 0%, #734aff57, transparent 56%), #171226;
+  --original-panel: #26213a;
+  --original-ribbon: #b19cff;
+  --button-color: #dcf784;
+  --button-text: #202516;
+  --accent-color: 220, 247, 132;
+  --text: #faf6ff;
+  --text-muted: #c2b6d4;
+}
