@@ -107,12 +107,16 @@ repos:
         entry: node_modules/.bin/prettier --check
         language: system
         files: '\.(?:html?|css|xml|svg|[cm]?js)$'
+        # MkDocs renders these Jinja templates into full pages during the strict site build.
+        exclude: '^overrides/partials/(nav-item|tabs)\.html$'
 
       - id: web-html
         name: validate HTML structure and accessibility
         entry: node_modules/.bin/html-validate
         language: system
         files: '\.html?$'
+        # These navigation partials use Jinja control flow rather than standalone HTML.
+        exclude: '^overrides/partials/(nav-item|tabs)\.html$'
 
       - id: web-css
         name: lint CSS

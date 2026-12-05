@@ -50,4 +50,4 @@ Shared pages use native GitHub alerts; configured `pymdownx.quotes` renders them
 
 Follow the [documentation validation procedure](CONTRIBUTING.md#validate-a-change). Check claims against the code and image used by the documented workflow. Inspect GitHub and Material rendering as applicable, changed links/anchors, commands, diagrams, alerts, and narrow layouts. Check that a reader can locate the task, understand required values, and recognize success/failure without following unrelated guides.
 
-Preserve the local Material layout, accessibility, system fonts,. Keep generated API reference in source docstrings and generated HTML ignored. Exact hash-verified documentation dependencies remain isolated in the documentation virtual environment; PR builds remain read-only and deployment stays separate.
+Preserve the local Material layout, keyboard navigation, local system fonts, and both color schemes. Keep generated API reference in source docstrings and generated HTML ignored. Exact hash-verified documentation dependencies remain isolated in the documentation virtual environment; PR builds remain read-only and deployment stays separate.

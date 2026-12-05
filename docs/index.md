@@ -1,3 +1,16 @@
-# Swatcharr documentation
+# Choose a palette for your media apps 🎨
 
-Start with the [standalone Compose quickstart](https://github.com/scottgigawatt/swatcharr#quickstart) or enable Swatcharr in [Plundarr](https://github.com/scottgigawatt/plundarr). Use the [integration guide](integrations.md) to connect existing media apps or consume the files from another image.
+Swatcharr lets you preview eleven theme.park palettes, choose one, and apply it across the web apps in your media stack. Each connected app serves its styles locally. Choose **App default** whenever you want the apps to use their original colors.
+
+## Start the picker
+
+[Run Swatcharr with Docker Compose](quickstart.md) to open the gallery and save your first palette. If you use Plundarr, [enable the picker in your generated stack](https://github.com/scottgigawatt/plundarr/tree/main/docker/services/swatcharr#enable-the-picker). Each stack keeps its own selection.
+
+## Connect and manage your apps
+
+| Task | Guide |
+| --- | --- |
+| Apply the saved palette to an app | [Choose the client integration](integrations.md#choose-the-client-integration) |
+| Package the styles and hooks in another image | [Extract the integration files](integrations.md#extract-the-integration-files) |
+| Fix a selection that fails to save or appear | [Troubleshoot the picker](SUPPORT.md) |
+| Change the picker or test a build | [Contribute to Swatcharr](CONTRIBUTING.md) |
