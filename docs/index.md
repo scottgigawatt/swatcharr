@@ -6,6 +6,8 @@ Swatcharr lets you preview eleven theme.park palettes, choose one, and apply it 
 
 [Run Swatcharr with Docker Compose](quickstart.md) to open the gallery and save your first palette. If you use Plundarr, [enable the picker in your generated stack](https://github.com/scottgigawatt/plundarr/tree/main/docker/services/swatcharr#enable-the-picker). Each stack keeps its own selection.
 
+[![Swatcharr's standalone gallery with palette choices and the Apply theme control](assets/images/picker.webp)](assets/images/picker.webp)
+
 ## Connect and manage your apps
 
 | Task | Guide |
