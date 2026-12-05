@@ -7,7 +7,7 @@ Run one picker per shared preference. Set `SWATCHARR_PRESET` to the display name
 The image supplies a stable directory layout for downstream builds. Use the same release for the picker and its integration files. For example, in a downstream Dockerfile:
 
 ```dockerfile
-FROM ghcr.io/scottgigawatt/swatcharr:0.1.0 AS swatcharr
+FROM ghcr.io/scottgigawatt/swatcharr:0.1.1 AS swatcharr
 FROM alpine:3.25
 COPY --from=swatcharr /opt/swatcharr/assets /bundle/assets
 COPY --from=swatcharr /opt/swatcharr/hooks /bundle/hooks
