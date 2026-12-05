@@ -42,3 +42,9 @@ assert (bundle / "assets/shared/dracula.css").is_file()
 assert (bundle / "integrations/stash/swatcharr.yml").is_file()
 assert Path("/state/selected.css").is_file()
 '
+
+#
+# Docker should capture the startup message from the entrypoint.
+#
+logs=$(docker logs "$container" 2>&1)
+printf '%s\n' "$logs" | grep -F 'INFO swatcharr: Picker listening on 0.0.0.0:8080.'

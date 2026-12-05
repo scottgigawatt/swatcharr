@@ -213,11 +213,18 @@ class SwatcharrServerTests(unittest.TestCase):
         #
         # Fail the final rename after writing the temporary stylesheet.
         #
-        with patch("os.replace", side_effect=OSError("disposable failure")):
+        with (
+            patch("os.replace", side_effect=OSError("disposable failure")),
+            self.assertLogs("swatcharr", level="ERROR") as logs,
+        ):
             self.assertEqual(
                 self.request("POST", "/api/theme", b'{"theme":"nord"}', headers)[0], 500
             )
 
+        self.assertEqual(
+            logs.records[0].getMessage(),
+            "Could not save the theme. Check state directory permissions.",
+        )
         self.assertEqual(list(self.directory.iterdir()), [self.selection])
         self.assertEqual(read_selection(self.selection).theme, "default")
 
@@ -225,10 +232,16 @@ class SwatcharrServerTests(unittest.TestCase):
         """An explicit selection can repair manually edited state without erasing it on startup."""
         self.selection.write_text("/* An unrecognized choice. */")
         save_theme(self.selection, "default", only_if_missing=True)
-        self.assertEqual(self.request("GET", "/api/theme")[0], 409)
+        with self.assertLogs("swatcharr", level="WARNING") as logs:
+            self.assertEqual(self.request("GET", "/api/theme")[0], 409)
+        self.assertIn("The saved stylesheet is unrecognized.", logs.records[0].getMessage())
         self.assertEqual(self.selection.read_text(), "/* An unrecognized choice. */")
         headers = {"Origin": self.origin, "Content-Type": "application/json"}
-        self.assertEqual(self.request("POST", "/api/theme", b'{"theme":"nord"}', headers)[0], 200)
+        with self.assertLogs("swatcharr", level="INFO") as logs:
+            self.assertEqual(
+                self.request("POST", "/api/theme", b'{"theme":"nord"}', headers)[0], 200
+            )
+        self.assertEqual(logs.records[0].getMessage(), "Saved theme nord (add-ons: none).")
         self.assertEqual(read_selection(self.selection).theme, "nord")
 
     def test_serves_only_picker_assets(self) -> None:

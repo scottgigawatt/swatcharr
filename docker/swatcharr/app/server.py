@@ -10,6 +10,7 @@
 
 import argparse
 import json
+import logging
 import os
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,6 +19,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import NamedTuple, TypedDict, cast
 from urllib.parse import urlsplit
+
+LOGGER = logging.getLogger("swatcharr")
 
 
 class Theme(TypedDict):
@@ -273,11 +276,13 @@ class PickerHandler(BaseHTTPRequestHandler):
             try:
                 choice = read_selection(self.selection)
             except ValueError:
+                LOGGER.warning("The saved stylesheet is unrecognized. Choose a replacement theme.")
                 self.json_response(
                     409, error="The saved stylesheet is unrecognized. Choose a replacement."
                 )
                 return
             except OSError:
+                LOGGER.exception("Could not read the saved theme. Check the state directory.")
                 self.json_response(
                     500, error="Could not read the saved theme. Check the state directory."
                 )
@@ -319,6 +324,7 @@ class PickerHandler(BaseHTTPRequestHandler):
         try:
             content = (directory / filename).read_bytes()
         except OSError:
+            LOGGER.exception("Could not read the picker files.")
             self.json_response(
                 500, error="Could not read the picker files. Check the app directory."
             )
@@ -424,11 +430,13 @@ class PickerHandler(BaseHTTPRequestHandler):
         try:
             save_theme(self.selection, theme, addons)
         except OSError:
+            LOGGER.exception("Could not save the theme. Check state directory permissions.")
             self.json_response(
                 500, error="Could not save the theme. Check state directory permissions."
             )
             return
 
+        LOGGER.info("Saved theme %s (add-ons: %s).", theme, ", ".join(addons) or "none")
         self.json_response(200, theme=theme, addons=addons)
 
 
@@ -441,6 +449,7 @@ def main() -> None:
         "--state-dir", type=Path, default=Path("/state"), help="Writable theme state."
     )
     args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
     selection = Path(args.state_dir) / "selected.css"
     selection.parent.mkdir(parents=True, exist_ok=True)
@@ -451,6 +460,7 @@ def main() -> None:
     PickerHandler.selection = selection
 
     with ThreadingHTTPServer((args.bind, args.port), PickerHandler) as server:
+        LOGGER.info("Picker listening on %s:%d.", args.bind, server.server_port)
         server.serve_forever()
 
 
