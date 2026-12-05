@@ -6,6 +6,8 @@
  * swatcharr.css: Present the palette gallery using the selected theme.park colors.
  */
 
+@import url("../assets/shared/brand-marks.css");
+
 /* The default palette also covers the short interval before a saved theme loads. */
 :root {
   color-scheme: dark;
@@ -384,6 +386,22 @@ legend {
   margin-top: 1.35rem;
 }
 
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.7rem;
+}
+
+.brand-options {
+  margin-top: 1.35rem;
+}
+
+.brand-description {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
 .theme-collection {
   padding: clamp(0.65rem, 1.65vw, 1.15rem);
   border: 1px solid var(--line);
@@ -558,6 +576,11 @@ summary:focus-visible,
   display: inline-block;
   width: clamp(3.15rem, 9vw, 7rem);
   filter: drop-shadow(0 0.25rem 0.65rem #14151b50);
+}
+
+.brand-preview {
+  --brand-mark-size: clamp(1.15rem, 4.8vw, 3.15rem);
+  display: inline-flex;
 }
 
 /* Place a readable gallery action over the selected theme's actual Sonarr screenshot. */

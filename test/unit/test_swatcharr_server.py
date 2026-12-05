@@ -92,7 +92,12 @@ class SwatcharrServerTests(unittest.TestCase):
         for item in CATALOG["themes"]:
             theme = item["id"]
             with self.subTest(theme=theme):
-                addons = [] if theme == "default" else [addon["id"] for addon in CATALOG["addons"]]
+                addons = [
+                    addon["id"]
+                    for addon in CATALOG["addons"]
+                    if theme != "default"
+                    and (item.get("collection") == "brand" or not addon.get("brand_only"))
+                ]
                 payload = json.dumps({"theme": theme, "addons": addons}).encode()
                 self.assertEqual(
                     self.request("POST", "/api/theme", payload, headers), (200, payload)
@@ -142,7 +147,7 @@ class SwatcharrServerTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(
             {addon["id"]: addon["apps"] for addon in json.loads(result)["addons"]},
-            {"calendar": ["Lidarr"], "darker-panels": ["Lidarr"]},
+            {"calendar": ["Lidarr"], "darker-panels": ["Lidarr"], "brand-marks": ["Lidarr"]},
         )
 
     def test_anime_logo_requires_sonarr_anime(self) -> None:
@@ -157,6 +162,29 @@ class SwatcharrServerTests(unittest.TestCase):
                     [addon["apps"] for addon in result["addons"] if addon["id"] == "anime-logo"],
                     expected,
                 )
+
+    def test_brand_marks_require_a_brand_and_a_compatible_app(self) -> None:
+        """Preserve the chosen brand without applying marks to unrelated apps or themes."""
+        headers = {"Origin": self.origin, "Content-Type": "application/json"}
+        payload = b'{"theme":"plundarr-brand","addons":["brand-marks"]}'
+
+        with patch.object(PickerHandler, "services", ["radarr"]):
+            self.assertEqual(
+                self.request(
+                    "POST", "/api/theme", b'{"theme":"nord","addons":["brand-marks"]}', headers
+                )[0],
+                400,
+            )
+            code, result = self.request("POST", "/api/theme", payload, headers)
+            self.assertEqual((code, json.loads(result)), (200, json.loads(payload)))
+            self.assertIn("../shared/brand-marks.css", self.selection.read_text())
+
+        with patch.object(PickerHandler, "services", ["stash"]):
+            self.assertEqual(self.request("POST", "/api/theme", payload, headers)[0], 400)
+            code, result = self.request("GET", "/api/theme")
+            self.assertEqual(
+                (code, json.loads(result)), (200, {"theme": "plundarr-brand", "addons": []})
+            )
 
     def test_rejected_requests_preserve_the_choice(self) -> None:
         """A foreign origin, form, oversized body, or unlisted palette cannot save."""

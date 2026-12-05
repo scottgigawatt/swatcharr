@@ -56,6 +56,9 @@
             <a href="#themes" aria-label="Themes" aria-current="page">
               <span aria-hidden="true">▦</span><span class="nav-label">Themes</span>
             </a>
+            <a href="#branding" aria-label="Branding">
+              <span aria-hidden="true">◇</span><span class="nav-label">Branding</span>
+            </a>
             <a href="#addons" aria-label="Add-ons">
               <span aria-hidden="true">✦</span><span class="nav-label">Add-ons</span>
             </a>
@@ -72,6 +75,23 @@
             </fieldset>
           </section>
 
+          <section class="gallery" id="branding" aria-labelledby="branding-heading" hidden>
+            <fieldset id="brands" disabled>
+              <legend id="branding-heading">Branding</legend>
+              <p class="hint">Choose a brand to preview its palette and matching app details.</p>
+              <div id="brand-choices" class="brand-grid"></div>
+            </fieldset>
+            <section
+              class="theme-collection brand-options"
+              id="brand-options"
+              aria-labelledby="brand-options-heading"
+              hidden
+            >
+              <h2 id="brand-options-heading">Brand add-ons</h2>
+              <div id="brand-addons"></div>
+            </section>
+          </section>
+
           <section class="gallery" id="addons" aria-labelledby="addons-heading" hidden>
             <h2 id="addons-heading">Add-ons</h2>
             <p class="hint" id="addon-hint">Optional changes for individual apps.</p>
@@ -86,7 +106,9 @@
               <div class="poster" aria-hidden="true">
                 <div class="contours"></div>
                 <div class="contours reflection"></div>
-                <span class="ribbon-mark"><span></span></span>
+                <span class="brand-preview"
+                  ><span class="ribbon-mark"><span></span></span
+                ></span>
               </div>
               <button type="button" id="selected-preview" class="selected-preview" hidden>
                 <span>View screenshots</span>

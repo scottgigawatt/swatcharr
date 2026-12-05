@@ -1,0 +1,44 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * brand-marks.css: Overlay the selected Swatcharr brand without replacing client logos.
+ */
+
+/* Match the header logo containers used by Servarr and the current Bazarr header. */
+:is(
+    html[data-swatcharr-app="sonarr"],
+    html[data-swatcharr-app="radarr"],
+    html[data-swatcharr-app="lidarr"],
+    html[data-swatcharr-app="prowlarr"],
+    html[data-swatcharr-app="whisparr"]
+  )
+  :is([class*="PageHeader-logoContainer-"], [class*="PageHeader-module_logoContainer_"]):has(img),
+html[data-swatcharr-app="bazarr"] .mantine-AppShell-header .mantine-Avatar-root:has(img),
+.branding-mark {
+  position: relative;
+}
+
+:is(
+    html[data-swatcharr-app="sonarr"],
+    html[data-swatcharr-app="radarr"],
+    html[data-swatcharr-app="lidarr"],
+    html[data-swatcharr-app="prowlarr"],
+    html[data-swatcharr-app="whisparr"]
+  )
+  :is([class*="PageHeader-logoContainer-"], [class*="PageHeader-module_logoContainer_"]):has(
+    img
+  )::after,
+html[data-swatcharr-app="bazarr"] .mantine-AppShell-header .mantine-Avatar-root:has(img)::after,
+.branding-mark::after {
+  content: "";
+  position: absolute;
+  inset: auto -0.15rem -0.1rem auto;
+  width: var(--brand-mark-size, 1.25rem);
+  aspect-ratio: 1;
+  z-index: 1;
+  background: var(--brand-mark-color, transparent);
+  clip-path: var(--brand-mark-shape, none);
+  pointer-events: none;
+}

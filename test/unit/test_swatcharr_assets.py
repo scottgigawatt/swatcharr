@@ -37,7 +37,11 @@ class SwatcharrAssetsTests(unittest.TestCase):
             for subject in ("banner", *theme["screenshots"]):
                 expected.add(f"{theme['id']}-{subject}.webp")
 
-        expected.update(f"addon-{addon['id']}.webp" for addon in CATALOG["addons"])
+        expected.update(
+            f"addon-{addon['id']}.webp"
+            for addon in CATALOG["addons"]
+            if not addon.get("brand_only")
+        )
 
         #
         # Gallery artwork must be real local images.
