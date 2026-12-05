@@ -54,4 +54,4 @@ assert Path("/state/selected.css").is_file()
 # Docker should capture the startup message from the entrypoint.
 #
 logs=$(docker logs "$container" 2>&1)
-printf '%s\n' "$logs" | grep -F 'INFO swatcharr: Picker listening on 0.0.0.0:8080.'
+printf '%s\n' "$logs" | grep -F 'INFO swatcharr: Swatcharr listening on 0.0.0.0:8080.'

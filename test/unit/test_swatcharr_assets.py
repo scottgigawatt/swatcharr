@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-from docker.swatcharr.app.server import CATALOG, PRESET_BADGES
+from docker.swatcharr.app.server import CATALOG
 
 ASSETS = Path(__file__).resolve().parents[2] / "docker/swatcharr/assets"
 RESOURCE = re.compile(r"""(?:url\(\s*|@import\s+(?=["']))["']?([^)"']+)""", re.IGNORECASE)
@@ -26,7 +26,7 @@ class SwatcharrAssetsTests(unittest.TestCase):
     def test_gallery_has_every_advertised_image(self) -> None:
         """The offline gallery and running picker share the same bounded set of local WebP images."""
         previews = ASSETS.parent / "app/previews"
-        expected = {Path(badge).name for badge in PRESET_BADGES.values()}
+        expected: set[str] = set()
 
         for theme in CATALOG["themes"]:
             if theme["id"] == "default":
@@ -38,7 +38,7 @@ class SwatcharrAssetsTests(unittest.TestCase):
                 expected.add(f"{theme['id']}-{subject}.webp")
 
         #
-        # Both gallery artwork and preset badges must be real local images.
+        # Gallery artwork must be real local images.
         #
         self.assertEqual({path.name for path in previews.glob("*.webp")}, expected)
 

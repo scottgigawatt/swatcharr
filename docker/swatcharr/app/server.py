@@ -91,24 +91,17 @@ ADDON_RULES = {
     item["id"]: f'@import url("../shared/{item["id"]}.css");\n' for item in CATALOG["addons"]
 }
 
-PRESET_BADGES = {
-    "Plundarr": "previews/plundarr-badge.webp",
-    "Boudoirr": "previews/boudoirr-badge.webp",
-}
-
 #
 # Expose only the picker assets used by the browser.
 #
 PUBLIC_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
+    "/favicon.svg": ("favicon.svg", "image/svg+xml"),
     "/swatcharr.css": ("swatcharr.css", "text/css; charset=utf-8"),
     "/catalog.js": ("catalog.js", "text/javascript; charset=utf-8"),
     "/swatcharr.js": ("swatcharr.js", "text/javascript; charset=utf-8"),
 }
-
-for badge in PRESET_BADGES.values():
-    PUBLIC_FILES[f"/{badge}"] = (badge, "image/webp")
 
 #
 # Limit gallery routes to the images named in the catalog.
@@ -269,7 +262,6 @@ class PickerHandler(BaseHTTPRequestHandler):
                 preset=self.preset,
                 version=self.build_version,
                 release_tag=self.release_tag,
-                badge=PRESET_BADGES.get(self.preset),
                 themes=CATALOG["themes"],
                 addons=self.available_addons(),
                 apps=self.available_apps(),
@@ -328,9 +320,9 @@ class PickerHandler(BaseHTTPRequestHandler):
         try:
             content = (directory / filename).read_bytes()
         except OSError:
-            LOGGER.exception("Could not read the picker files.")
+            LOGGER.exception("Could not read the Swatcharr files.")
             self.json_response(
-                500, error="Could not read the picker files. Check the app directory."
+                500, error="Could not read the Swatcharr files. Check the app directory."
             )
             return
 
@@ -464,7 +456,7 @@ def main() -> None:
     PickerHandler.selection = selection
 
     with ThreadingHTTPServer((args.bind, args.port), PickerHandler) as server:
-        LOGGER.info("Picker listening on %s:%d.", args.bind, server.server_port)
+        LOGGER.info("Swatcharr listening on %s:%d.", args.bind, server.server_port)
         server.serve_forever()
 
 

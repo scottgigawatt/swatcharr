@@ -123,7 +123,6 @@ class SwatcharrServerTests(unittest.TestCase):
             catalog = json.loads(result)
             self.assertEqual(code, 200)
             self.assertEqual(catalog["preset"], "Boudoirr")
-            self.assertEqual(catalog["badge"], "previews/boudoirr-badge.webp")
             self.assertEqual(catalog["apps"], ["Swatcharr", "Stash"])
             self.assertEqual(catalog["addons"], [])
             self.assertEqual(len(catalog["themes"]), 12)
@@ -146,13 +145,18 @@ class SwatcharrServerTests(unittest.TestCase):
             {"calendar": ["Lidarr"], "darker-panels": ["Lidarr"]},
         )
 
-    def test_preset_badge_follows_the_catalog(self) -> None:
-        """Show original artwork only for a preset with a known bundled badge."""
-        for preset, badge in (("Plundarr", "previews/plundarr-badge.webp"), ("Custom", None)):
-            with self.subTest(preset=preset), patch.object(PickerHandler, "preset", preset):
+    def test_anime_logo_requires_sonarr_anime(self) -> None:
+        """Offer the anime add-on only for the separately provisioned Sonarr instance."""
+        for services, expected in (
+            (["sonarr"], []),
+            (["sonarr", "sonarr-anime"], [["Sonarr Anime"]]),
+        ):
+            with self.subTest(services=services), patch.object(PickerHandler, "services", services):
                 result = json.loads(self.request("GET", "/api/catalog")[1])
-                self.assertEqual(result["preset"], preset)
-                self.assertEqual(result["badge"], badge)
+                self.assertEqual(
+                    [addon["apps"] for addon in result["addons"] if addon["id"] == "anime-logo"],
+                    expected,
+                )
 
     def test_rejected_requests_preserve_the_choice(self) -> None:
         """A foreign origin, form, oversized body, or unlisted palette cannot save."""
@@ -262,17 +266,15 @@ class SwatcharrServerTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/index.html?v=2"), (200, b"bundled picker"))
 
         #
-        # Only catalog images and original preset badges are public in the preview directory.
+        # Only catalog images are public in the preview directory.
         #
         previews = self.directory / "previews"
         previews.mkdir()
         (previews / "hotline-banner.webp").write_bytes(b"banner")
         (previews / "hotline-sonarr.webp").write_bytes(b"screenshot")
-        (previews / "plundarr-badge.webp").write_bytes(b"badge")
         (previews / "unlisted.webp").write_bytes(b"private")
         self.assertEqual(self.request("GET", "/previews/hotline-banner.webp"), (200, b"banner"))
         self.assertEqual(self.request("GET", "/previews/hotline-sonarr.webp"), (200, b"screenshot"))
-        self.assertEqual(self.request("GET", "/previews/plundarr-badge.webp"), (200, b"badge"))
         self.assertEqual(self.request("GET", "/previews/unlisted.webp")[0], 404)
 
         #

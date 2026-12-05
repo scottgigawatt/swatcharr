@@ -324,7 +324,7 @@ async function initialize() {
       document.querySelector("#intro").textContent =
         "Try a palette on this page. Your stacks stay unchanged.";
       apply.textContent = "Apply to preview";
-      document.querySelector("#coverage summary").textContent = "Apps supported by the picker";
+      document.querySelector("#coverage summary").textContent = "Apps supported by Swatcharr";
       saved = copyPreference(draft);
     } else {
       const response = await fetch("/api/catalog", { cache: "no-store" });
@@ -355,19 +355,6 @@ async function initialize() {
         document.title = `Swatcharr · ${catalog.preset}`;
       }
 
-      //
-      // Keep the generic mark visible until the preset badge loads.
-      //
-      if (catalog.badge) {
-        const badge = new Image(48, 48);
-        badge.id = "preset-badge";
-        badge.alt = "";
-        badge.addEventListener("load", () => {
-          document.querySelector(".brand-mark").replaceWith(badge);
-        });
-        badge.src = catalog.badge;
-      }
-
       saved = await requestPreference();
     }
 
@@ -387,7 +374,7 @@ async function initialize() {
     message(
       error instanceof PreferenceError
         ? error.message
-        : "Couldn’t load Swatcharr. Check the picker files and reload this page.",
+        : "Couldn’t load Swatcharr. Check the app files and reload this page.",
       true
     );
   }

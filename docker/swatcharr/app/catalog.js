@@ -114,6 +114,12 @@ globalThis.swatcharrCatalog = {
         "Whisparr",
         "Whisparr Alt"
       ]
+    },
+    {
+      "id": "anime-logo",
+      "name": "Sonarr Anime logo",
+      "description": "Use the anime logo in Sonarr Anime.",
+      "apps": ["Sonarr Anime"]
     }
   ],
   "apps": {
