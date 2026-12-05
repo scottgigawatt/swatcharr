@@ -38,7 +38,7 @@ Use a new versioned asset path when upgrading Servarr clients to invalidate cach
 
 ## Choose optional add-ons
 
-Open **Add-ons** in the Swatcharr sidebar to see examples and the apps each option changes. Select a preview to enlarge it. You can switch between **Themes** and **Add-ons** before applying your choices.
+Open **Add-ons** in the Swatcharr sidebar to see examples and the apps each option changes. Select a preview to enlarge it in place. Theme screenshot galleries support the arrow keys, and Escape closes the preview. You can switch between **Themes** and **Add-ons** before applying your choices.
 
 Swatcharr lists the apps in your stack that each add-on supports. **4K logo badges** change the logos in Sonarr, Sonarr Anime, Radarr, Bazarr, Whisparr, and Whisparr Alt. **Darker panels** also supports Lidarr and Prowlarr and keeps the selected palette's accent colors. Apply a palette with your add-ons selected, then reload the affected apps. Choose **App default** to clear the palette and add-ons together.
 

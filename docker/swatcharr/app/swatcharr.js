@@ -33,6 +33,7 @@ let busy = true;
 let stylesheet = null;
 let viewedTheme;
 let screenshotIndex = 0;
+let screenshotRequest = 0;
 
 //
 // Show recovery advice when the server confirms why a request failed.
@@ -98,19 +99,50 @@ function showActiveTheme() {
 }
 
 //
+// Decode a replacement before swapping it in, and ignore images superseded by fast navigation.
+//
+async function presentScreenshot(src, alt, label) {
+  const request = ++screenshotRequest;
+  const caption = document.querySelector("#viewer-caption");
+  const previous = document.querySelector("#viewer-image");
+  const image = new Image();
+  image.id = "viewer-image";
+  image.alt = alt;
+  image.src = src;
+
+  if (!previous) {
+    caption.textContent = "Loading preview…";
+  }
+
+  try {
+    await image.decode();
+  } catch {
+    if (request === screenshotRequest && viewer.open) {
+      previous?.remove();
+      caption.textContent = `${label} could not load.`;
+    }
+    return;
+  }
+
+  if (request === screenshotRequest && viewer.open) {
+    previous?.remove();
+    caption.before(image);
+    caption.textContent = label;
+  }
+}
+
+//
 // Keep gallery navigation independent of the draft theme.
 //
 function showScreenshot() {
   const apps = viewedTheme.screenshots;
   const app = apps[screenshotIndex];
-  const name = app.charAt(0).toUpperCase() + app.slice(1);
-  const image = document.querySelector("#viewer-image") ?? new Image();
-  image.id = "viewer-image";
-  image.alt = `${name} using the ${viewedTheme.name} theme`;
-  image.src = previewImage(viewedTheme, app);
-  const caption = document.querySelector("#viewer-caption");
-  caption.before(image);
-  caption.textContent = `${name} · ${screenshotIndex + 1} of ${apps.length}`;
+  const name = globalThis.swatcharrCatalog.apps[app] ?? app;
+  presentScreenshot(
+    previewImage(viewedTheme, app),
+    `${name} using the ${viewedTheme.name} theme`,
+    `${name} · ${screenshotIndex + 1} of ${apps.length}`
+  );
   document.querySelector("#viewer-nav").hidden = apps.length < 2;
 }
 
@@ -119,8 +151,8 @@ function openScreenshots(theme) {
   screenshotIndex = 0;
   document.querySelector("#viewer-title").textContent = `${theme.name} screenshots`;
   document.querySelector("#viewer-credit").textContent = "Official theme.park preview";
-  showScreenshot();
   viewer.showModal();
+  showScreenshot();
 }
 
 function addonImage(addon) {
@@ -129,18 +161,12 @@ function addonImage(addon) {
 
 function openAddonPreview(addon) {
   viewedTheme = null;
-  const image = document.querySelector("#viewer-image") ?? new Image();
-  image.id = "viewer-image";
-  image.src = addonImage(addon);
-  image.alt = addon.preview;
   document.querySelector("#viewer-title").textContent = addon.name;
-  const caption = document.querySelector("#viewer-caption");
-  caption.before(image);
-  caption.textContent = addon.preview;
   document.querySelector("#viewer-credit").textContent =
     addon.id === "darker-panels" ? "Swatcharr comparison" : "theme.park preview";
   document.querySelector("#viewer-nav").hidden = true;
   viewer.showModal();
+  presentScreenshot(addonImage(addon), addon.preview, addon.preview);
 }
 
 // Keep one draft when switching pages, including in the file-based preview.
@@ -578,6 +604,12 @@ form.addEventListener("submit", async (event) => {
 
 selectedPreview.addEventListener("click", () => openScreenshots(themeById(draft.theme)));
 document.querySelector("#viewer-close").addEventListener("click", () => viewer.close());
+viewer.addEventListener("close", () => {
+  if (!viewer.open) {
+    screenshotRequest += 1;
+    document.querySelector("#viewer-image")?.remove();
+  }
+});
 document.querySelector("#viewer-prev").addEventListener("click", () => moveScreenshot(-1));
 document.querySelector("#viewer-next").addEventListener("click", () => moveScreenshot(1));
 viewer.addEventListener("keydown", (event) => {

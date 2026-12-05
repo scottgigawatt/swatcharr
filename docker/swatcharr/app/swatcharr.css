@@ -891,6 +891,40 @@ summary:focus-visible,
   color: var(--muted);
 }
 
+/* Keep motion optional while preserving the dialog's native keyboard and focus behavior. */
+@media (prefers-reduced-motion: no-preference) {
+  #viewer[open] {
+    animation: viewer-enter 170ms ease-out both;
+  }
+
+  #viewer[open]::backdrop,
+  #viewer-image {
+    animation: preview-fade 150ms ease-out both;
+  }
+}
+
+@keyframes viewer-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.45rem) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes preview-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 @media (max-width: 800px) {
   .width {
     width: min(100% - 2rem, 42rem);
