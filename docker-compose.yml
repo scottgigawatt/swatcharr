@@ -26,6 +26,13 @@ services:
     restart: unless-stopped                     # Resume after a restart unless manually stopped
     read_only: true                             # Keep the application and bundled assets immutable
 
+    # Rotate the container logs to bound their disk usage
+    logging:
+      driver: json-file
+      options:
+        max-size: "${LOG_MAX_SIZE:-50M}"  # Rotate at this size per file (k, m, or g suffix)
+        max-file: "${LOG_MAX_FILE:-3}"    # Retain this many files, including the active file
+
     # Drop Linux capabilities for the unprivileged web server
     cap_drop:
       - ALL  # Serving HTTP on port 8080 requires no additional capabilities
