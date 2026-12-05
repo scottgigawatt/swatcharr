@@ -6,7 +6,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # test-discord-notifier.sh: Exercise notification states, publication evidence,
-#                          metadata boundaries, and isolated delivery failures.
+#                           metadata boundaries, and isolated delivery failures.
 #
 # Usage: test/helpers/test-discord-notifier.sh
 #

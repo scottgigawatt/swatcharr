@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # test_discord_secret_scope.py: Keep notification credentials explicit and
-#                              isolated across optional Discord destinations.
+#                               isolated across optional Discord destinations.
 #
 
 """Reject broad secret access and cross-server fallback in notification jobs."""
