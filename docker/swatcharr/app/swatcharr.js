@@ -12,9 +12,6 @@ const form = document.querySelector("#picker");
 const themes = document.querySelector("#themes");
 const extras = document.querySelector("#extras");
 const choices = document.querySelector("#choices");
-const brands = document.querySelector("#brands");
-const brandChoices = document.querySelector("#brand-choices");
-const brandAddons = document.querySelector("#brand-addons");
 const addons = document.querySelector("#addon-choices");
 const apply = document.querySelector("#apply");
 const revert = document.querySelector("#revert");
@@ -23,7 +20,6 @@ const viewer = document.querySelector("#viewer");
 const selectedPreview = document.querySelector("#selected-preview");
 const navToggle = document.querySelector("#nav-toggle");
 const navLinks = [...document.querySelectorAll("#page-links a")];
-const paletteInputs = 'input[name="theme"], input[name="brand-theme"]';
 const offline = location.protocol === "file:";
 
 let catalog;
@@ -171,20 +167,15 @@ function openAddonPreview(addon) {
 
 // Keep one draft when switching pages, including in the file-based preview.
 function showPage() {
-  const currentPage = navLinks.some((link) => link.hash === location.hash)
-    ? location.hash
-    : "#themes";
-  const showingAddons = currentPage === "#addons";
-  document.querySelector("#themes-page").hidden = currentPage !== "#themes";
-  document.querySelector("#branding").hidden = currentPage !== "#branding";
+  const showingAddons = location.hash === "#addons";
+  document.querySelector("#themes-page").hidden = showingAddons;
   document.querySelector("#addons").hidden = !showingAddons;
   apply.textContent = offline
     ? "Apply to preview"
     : showingAddons
       ? "Apply changes"
-      : currentPage === "#branding"
-        ? "Apply brand"
-        : "Apply theme";
+      : "Apply theme";
+  const currentPage = showingAddons ? "#addons" : "#themes";
   for (const link of navLinks) {
     if (link.hash === currentPage) {
       link.setAttribute("aria-current", "page");
@@ -265,7 +256,7 @@ function renderCatalog() {
   nativeTheme.className = "default-theme";
   choices.append(nativeTheme);
 
-  const grids = { brand: brandChoices };
+  const grids = {};
   for (const [id, name] of [
     ["studio", "Swatcharr Studio"],
     ["original", "Swatcharr originals"],
@@ -295,7 +286,7 @@ function renderCatalog() {
     card.className = "choice";
     label.className = "select-theme";
     radio.type = "radio";
-    radio.name = theme.collection === "brand" ? "brand-theme" : "theme";
+    radio.name = "theme";
     radio.value = theme.id;
     swatch.className = "swatch";
     swatch.setAttribute("aria-hidden", "true");
@@ -337,18 +328,15 @@ function renderCatalog() {
     }
 
     label.append(radio, swatch, title);
-    if (theme.description) {
-      const description = document.createElement("small");
-      description.className = "brand-description";
-      description.textContent = theme.description;
-      label.append(description);
-    }
     card.append(label);
     const destination = theme.id === "default" ? nativeTheme : grids[theme.collection ?? "gallery"];
     destination.append(card);
   }
 
   for (const addon of catalog.addons) {
+    const card = document.createElement("article");
+    const preview = document.createElement("button");
+    const image = new Image();
     const label = document.createElement("label");
     const input = document.createElement("input");
     const details = document.createElement("span");
@@ -356,25 +344,6 @@ function renderCatalog() {
     const info = document.createElement("small");
     const applies = document.createElement("small");
 
-    label.className = "extra";
-    input.type = "checkbox";
-    input.name = "addon";
-    input.value = addon.id;
-    title.textContent = addon.name;
-    info.textContent = addon.description;
-    applies.textContent = `Applies to ${addon.apps.join(", ")}`;
-    applies.className = "addon-apps";
-    details.append(title, info, applies);
-    label.append(input, details);
-
-    if (addon.brand_only) {
-      brandAddons.append(label);
-      continue;
-    }
-
-    const card = document.createElement("article");
-    const preview = document.createElement("button");
-    const image = new Image();
     card.className = "addon-card";
     preview.type = "button";
     preview.className = "addon-preview";
@@ -385,14 +354,23 @@ function renderCatalog() {
     image.alt = addon.preview;
     image.loading = "lazy";
     preview.append(image);
+    label.className = "extra";
+    input.type = "checkbox";
+    input.name = "addon";
+    input.value = addon.id;
+    title.textContent = addon.name;
+    info.textContent = addon.description;
+    applies.textContent = `Applies to ${addon.apps.join(", ")}`;
+    applies.className = "addon-apps";
+    details.append(title, info, applies);
+    label.append(input, details);
     card.append(preview, label);
     addons.append(card);
   }
 
-  extras.hidden = addons.children.length === 0;
-  document.querySelector("#no-addons").hidden = !extras.hidden;
-  document.querySelector("#addon-hint").hidden = extras.hidden;
-  document.querySelector("#brand-options").hidden = brandAddons.children.length === 0;
+  extras.hidden = catalog.addons.length === 0;
+  document.querySelector("#no-addons").hidden = catalog.addons.length > 0;
+  document.querySelector("#addon-hint").hidden = catalog.addons.length === 0;
   const appList = document.querySelector("#apps");
 
   for (const name of catalog.apps) {
@@ -406,23 +384,18 @@ function renderCatalog() {
 
 function refreshControls() {
   const theme = themeById(draft.theme);
-  const branded = theme.collection === "brand";
   previewTheme(theme);
 
-  for (const input of form.querySelectorAll(paletteInputs)) {
+  for (const input of choices.querySelectorAll("input")) {
     input.checked = input.value === draft.theme;
   }
 
-  for (const input of form.querySelectorAll('input[name="addon"]')) {
+  for (const input of addons.querySelectorAll("input")) {
     input.checked = draft.addons.includes(input.value);
-    input.disabled = busy || (brandAddons.contains(input) ? !branded : theme.id === "default");
+    input.disabled = busy || theme.id === "default";
   }
 
-  document
-    .querySelector(".brand-preview")
-    .classList.toggle("branding-mark", branded && draft.addons.includes("brand-marks"));
   themes.disabled = busy;
-  brands.disabled = busy;
   document.querySelector("#addon-hint").textContent =
     theme.id === "default"
       ? "Choose a theme to enable optional app changes."
@@ -533,26 +506,17 @@ async function initialize() {
 form.addEventListener("change", (event) => {
   const input = event.target;
 
-  if (input.name === "theme" || input.name === "brand-theme") {
-    const wasBranded = themeById(draft.theme).collection === "brand";
+  if (input.name === "theme") {
     draft.theme = input.value;
-    const branded = themeById(draft.theme).collection === "brand";
-    const brandIds = catalog.addons.filter((addon) => addon.brand_only).map((addon) => addon.id);
 
     //
     // Clear add-ons when restoring native app styling.
     //
     if (input.value === "default") {
       draft.addons = [];
-    } else if (!branded) {
-      draft.addons = draft.addons.filter((id) => !brandIds.includes(id));
-    } else if (!wasBranded) {
-      draft.addons = [...draft.addons, ...brandIds].sort();
     }
   } else if (input.name === "addon") {
-    draft.addons = [...form.querySelectorAll('input[name="addon"]:checked')]
-      .map((addon) => addon.value)
-      .sort();
+    draft.addons = [...addons.querySelectorAll("input:checked")].map((addon) => addon.value).sort();
   }
 
   message(difference() ? "Previewing changes." : "");
@@ -563,9 +527,11 @@ revert.addEventListener("click", () => {
   draft = copyPreference(saved);
   message("Saved theme restored.");
   refreshControls();
-  const checked = form.querySelector(`:is(${paletteInputs}):checked`);
-  const visible = checked && !checked.closest("[hidden]");
-  (visible ? checked : document.querySelector('#page-links [aria-current="page"]')).focus();
+  if (location.hash === "#addons") {
+    navLinks[1].focus();
+  } else {
+    choices.querySelector("input:checked").focus();
+  }
 });
 
 form.addEventListener("submit", async (event) => {

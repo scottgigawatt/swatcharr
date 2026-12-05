@@ -30,8 +30,7 @@ class Theme(TypedDict):
     name: str
     swatches: list[str]
     screenshots: list[str]
-    collection: NotRequired[Literal["original", "gradient", "studio", "brand"]]
-    description: NotRequired[str]
+    collection: NotRequired[Literal["original", "gradient", "studio"]]
 
 
 class Addon(TypedDict):
@@ -42,7 +41,6 @@ class Addon(TypedDict):
     description: str
     preview: str
     apps: list[str]
-    brand_only: NotRequired[bool]
 
 
 class Catalog(TypedDict):
@@ -94,9 +92,6 @@ STYLESHEETS = {
 ADDON_RULES = {
     item["id"]: f'@import url("../shared/{item["id"]}.css");\n' for item in CATALOG["addons"]
 }
-BRAND_PALETTES = frozenset(
-    item["id"] for item in CATALOG["themes"] if item.get("collection") == "brand"
-)
 
 #
 # Expose only the picker assets used by the browser.
@@ -122,8 +117,6 @@ for theme in CATALOG["themes"]:
         PUBLIC_FILES[f"/{filename}"] = (filename, "image/webp")
 
 for addon in CATALOG["addons"]:
-    if addon.get("brand_only"):
-        continue
     filename = f"previews/addon-{addon['id']}.webp"
     PUBLIC_FILES[f"/{filename}"] = (filename, "image/webp")
 
@@ -253,14 +246,12 @@ class PickerHandler(BaseHTTPRequestHandler):
         """Report the supported apps selected in this deployment."""
         return [name for key, name in CATALOG["apps"].items() if key in self.services]
 
-    def available_addons(self, theme: str | None = None) -> list[Addon]:
+    def available_addons(self) -> list[Addon]:
         """Show only the applicable apps beside each add-on."""
         apps = set(self.available_apps())
         result: list[Addon] = []
 
         for item in CATALOG["addons"]:
-            if theme is not None and item.get("brand_only") and theme not in BRAND_PALETTES:
-                continue
             matches = [name for name in item["apps"] if name in apps]
             if matches:
                 result.append({**item, "apps": matches})
@@ -302,7 +293,7 @@ class PickerHandler(BaseHTTPRequestHandler):
             #
             # Hide saved add-ons whose apps are absent from this stack.
             #
-            available = {item["id"] for item in self.available_addons(choice.theme)}
+            available = {item["id"] for item in self.available_addons()}
             self.json_response(
                 200, theme=choice.theme, addons=[key for key in choice.addons if key in available]
             )
@@ -321,10 +312,7 @@ class PickerHandler(BaseHTTPRequestHandler):
                 asset = (name, "image/svg+xml")
             elif (
                 name.endswith(".css")
-                and (
-                    name in {"original-base.css", "brand-marks.css"}
-                    or name.removesuffix(".css") in STYLESHEETS
-                )
+                and (name == "original-base.css" or name.removesuffix(".css") in STYLESHEETS)
                 and name != "default.css"
             ):
                 asset = (name, "text/css; charset=utf-8")
@@ -423,7 +411,7 @@ class PickerHandler(BaseHTTPRequestHandler):
             return
 
         requested = fields.get("addons", [])
-        allowed = {item["id"] for item in self.available_addons(theme)}
+        allowed = {item["id"] for item in self.available_addons()}
 
         if not isinstance(requested, list):
             self.json_response(400, error="Choose listed add-ons.")

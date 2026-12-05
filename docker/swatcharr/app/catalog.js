@@ -205,23 +205,6 @@ globalThis.swatcharrCatalog = {
       "swatches": ["#141314", "#7b4b3c", "#ffd6b4"],
       "screenshots": [],
       "collection": "studio"
-    },
-    {
-      "id": "plundarr-brand",
-      "name": "Plundarr",
-      "swatches": ["#11253f", "#66a89a", "#f2c773"],
-      "screenshots": [],
-      "collection": "brand",
-      "description":
-        "Ink blue, sea-glass mint, and brass. A surveyor’s compass sits on the app logos."
-    },
-    {
-      "id": "boudoirr-brand",
-      "name": "Boudoirr",
-      "swatches": ["#332349", "#b388d8", "#ffc6ac"],
-      "screenshots": [],
-      "collection": "brand",
-      "description": "Wisteria satin and candlelit peach. A silk bow sits on the app logos."
     }
   ],
   "addons": [
@@ -268,23 +251,6 @@ globalThis.swatcharrCatalog = {
       "description": "Use the anime logo in Sonarr Anime.",
       "preview": "The theme.park Sonarr Anime logo",
       "apps": ["Sonarr Anime"]
-    },
-    {
-      "id": "brand-marks",
-      "name": "Branded app logos",
-      "description": "Add the selected brand’s mark to the app logos.",
-      "preview": "A mark layered over the existing logo",
-      "brand_only": true,
-      "apps": [
-        "Sonarr",
-        "Sonarr Anime",
-        "Radarr",
-        "Lidarr",
-        "Prowlarr",
-        "Bazarr",
-        "Whisparr",
-        "Whisparr Alt"
-      ]
     }
   ],
   "apps": {
