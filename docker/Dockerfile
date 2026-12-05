@@ -6,7 +6,7 @@
 # Dockerfile: Build and verify the picker before packaging its Alpine runtime.
 #
 
-ARG PYTHON_TAG=3.14-alpine@sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67
+ARG PYTHON_TAG=3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
 ARG ALPINE_TAG=3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 #
