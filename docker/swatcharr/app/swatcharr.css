@@ -93,7 +93,7 @@ fieldset:disabled label {
   gap: clamp(1rem, 2vw, 2rem);
 }
 
-.workspace:has(#nav-toggle[aria-expanded="false"]) {
+.workspace:has(#nav-toggle[aria-pressed="true"]) {
   grid-template-columns: 3.2rem minmax(0, 1fr);
 }
 
@@ -145,7 +145,7 @@ fieldset:disabled label {
   background: color-mix(in srgb, var(--accent) 17%, var(--panel));
 }
 
-.app-nav:has(#nav-toggle[aria-expanded="false"]) .nav-label {
+.app-nav:has(#nav-toggle[aria-pressed="true"]) .nav-label {
   display: none;
 }
 
@@ -309,7 +309,7 @@ main {
 .footer-credit {
   margin: 0;
   margin-inline-start: auto;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 80%, var(--ink));
 }
 
 .site-footer a {
@@ -935,7 +935,7 @@ summary:focus-visible,
   }
 
   .workspace,
-  .workspace:has(#nav-toggle[aria-expanded="false"]) {
+  .workspace:has(#nav-toggle[aria-pressed="true"]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -973,9 +973,13 @@ summary:focus-visible,
     margin-inline-start: 0;
   }
 
-  /* Keep Apply available while browsing lower rows or changing add-ons on a phone. */
-  #picker[data-dirty="true"] {
-    padding-bottom: 4.5rem;
+  /* Leave room after the footer and when scrolling focused controls into view. */
+  :root:has(#picker[data-dirty="true"]) {
+    scroll-padding-bottom: var(--action-bar-height, 0px);
+  }
+
+  body:has(#picker[data-dirty="true"]) {
+    padding-bottom: var(--action-bar-height, 0px);
   }
 
   #picker[data-dirty="true"] .actions {

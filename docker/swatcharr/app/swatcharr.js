@@ -18,6 +18,7 @@ const revert = document.querySelector("#revert");
 const statusMessage = document.querySelector("#status");
 const viewer = document.querySelector("#viewer");
 const selectedPreview = document.querySelector("#selected-preview");
+const actionBar = document.querySelector(".actions");
 const navToggle = document.querySelector("#nav-toggle");
 const navLinks = [...document.querySelectorAll("#page-links a")];
 const offline = location.protocol === "file:";
@@ -309,6 +310,7 @@ function renderCatalog() {
       button.className = "theme-banner";
       button.setAttribute("aria-label", `View ${theme.name} screenshots`);
       button.setAttribute("aria-haspopup", "dialog");
+      banner.loading = "lazy";
       banner.src = previewImage(theme, "banner");
       banner.alt = "";
       button.append(banner);
@@ -350,9 +352,9 @@ function renderCatalog() {
     preview.setAttribute("aria-label", `Enlarge preview for ${addon.name}`);
     preview.setAttribute("aria-haspopup", "dialog");
     preview.addEventListener("click", () => openAddonPreview(addon));
+    image.loading = "lazy";
     image.src = addonImage(addon);
     image.alt = addon.preview;
-    image.loading = "lazy";
     preview.append(image);
     label.className = "extra";
     input.type = "checkbox";
@@ -588,10 +590,16 @@ viewer.addEventListener("keydown", (event) => {
 });
 
 navToggle.addEventListener("click", () => {
-  const expanded = navToggle.getAttribute("aria-expanded") === "true";
-  navToggle.setAttribute("aria-expanded", String(!expanded));
-  navToggle.setAttribute("aria-label", expanded ? "Expand navigation" : "Collapse navigation");
+  const compact = navToggle.getAttribute("aria-pressed") === "true";
+  navToggle.setAttribute("aria-pressed", String(!compact));
 });
+
+//
+// Reserve the bar's actual height when the mobile actions wrap or text is enlarged.
+//
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--action-bar-height", `${actionBar.offsetHeight}px`);
+}).observe(actionBar, { box: "border-box" });
 window.addEventListener("hashchange", () => {
   showPage();
   window.scrollTo(0, 0);

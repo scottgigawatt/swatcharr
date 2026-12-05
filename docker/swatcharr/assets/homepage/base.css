@@ -11,6 +11,11 @@ html body {
   color: var(--text);
 }
 
+/* Let the body palette show through Homepage's opaque Next.js wrapper. */
+html body #__next {
+  background: transparent;
+}
+
 /* Homepage renders its wallpaper in a separate layer above the body. */
 #background {
   display: none;
@@ -20,7 +25,12 @@ html body {
   backdrop-filter: none;
 }
 
-/* Target the visible card surfaces and leave widgets and status badges intact. */
+/* Match header widget text to the palette when Homepage uses native theme colors. */
+#information-widgets :is(.text-theme-800, .dark\:text-theme-200) {
+  color: var(--text);
+}
+
+/* Target card surfaces and leave service status badges intact. */
 #inner_wrapper .service-card,
 #inner_wrapper .bookmark a {
   background: var(--modal-bg-color);
