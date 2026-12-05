@@ -16,6 +16,69 @@ permissions:
   contents: read
 
 jobs:
+  #
+  # Announce eligible image pipelines independently of validation and registry credentials.
+  # Delivery failures never change publication results or stop another destination.
+  #
+  notify-start:
+    name: "Open the Image Wardrobe 📣 (${{ matrix.image-name }}, ${{ matrix.profile }})"
+    if: vars.DISCORD_NOTIFICATIONS == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: swatcharr
+            image-name: Swatcharr
+            profile: image-primary
+            dockerhub: ${{ vars.DOCKERHUB_MIRROR == 'true' }}
+          - image: swatcharr
+            image-name: Swatcharr
+            profile: image-secondary
+            dockerhub: ${{ vars.DOCKERHUB_MIRROR == 'true' }}
+
+    steps:
+      #
+      # Read notification assets without retaining repository credentials.
+      #
+      - name: "Unpack the Notification Wardrobe 🧰"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      #
+      # Name only the two notification secrets and keep webhook values out of logs.
+      # Guard both routes so an unset webhook cannot select the other server.
+      #
+      - name: "Notify Discord: image pipeline started 📣"
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ matrix.profile == 'image-primary' && secrets.DISCORD_WEBHOOK_URL || matrix.profile == 'image-secondary' && secrets.DISCORD_HADES_HOOK_URL || '' }}
+          IMAGE_NAME: ${{ matrix.image-name }}
+          PROFILE: ${{ matrix.profile }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPOSITORY: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          ACTOR: ${{ github.actor }}
+          GHCR_IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+          DOCKERHUB_IMAGE: ${{ matrix.dockerhub && format('docker.io/{0}/{1}', github.repository_owner, matrix.image) || '' }}
+        run: |
+          sh .github/scripts/discord-notifier.sh \
+              --type "image-start" \
+              --profile "${PROFILE}" \
+              --image-name "${IMAGE_NAME}" \
+              --run-url "${RUN_URL}" \
+              --repository "${REPOSITORY}" \
+              --ref-name "${REF_NAME}" \
+              --workflow-name "${WORKFLOW_NAME}" \
+              --actor "${ACTOR}" \
+              --ghcr-image "${GHCR_IMAGE}" \
+              --dockerhub-image "${DOCKERHUB_IMAGE}" \
+              --platforms "linux/amd64,linux/arm64,linux/arm/v7"
+
   validate:
     uses: ./.github/workflows/validate-pr.yml
 
@@ -27,6 +90,12 @@ jobs:
       packages: write
       attestations: write
       id-token: write
+    outputs:
+      swatcharr-publication: ${{ steps.publish.outcome }}
+      swatcharr-digest: ${{ steps.publish.outputs.digest }}
+      swatcharr-tags: ${{ steps.tags.outputs.tags }}
+      swatcharr-mirror: ${{ steps.mirror.outcome }}
+      swatcharr-stage: ${{ steps.mirror.outcome == 'failure' && 'Docker Hub mirror' || 'Build and publication' }}
     env:
       IMAGE: ghcr.io/scottgigawatt/swatcharr
     steps:
@@ -55,7 +124,7 @@ jobs:
           images: ${{ env.IMAGE }}
           tags: |
             type=edge,branch=main
-            type=sha,prefix=sha-
+            type=sha,prefix=sha-,enable=${{ github.ref_type == 'branch' || contains(github.ref_name, '-') }}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}},enable=${{ !startsWith(github.ref, 'refs/tags/v0.') }}
@@ -80,3 +149,120 @@ jobs:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.publish.outputs.digest }}
           push-to-registry: true
+
+      #
+      # An opt-in mirror copies and verifies the published manifest without another build.
+      #
+      - name: Install registry tools 🪞
+        if: vars.DOCKERHUB_MIRROR == 'true'
+        run: sudo apt-get update && sudo apt-get install --yes skopeo
+      - name: Mirror and compare registry manifests 🪞
+        id: mirror
+        if: vars.DOCKERHUB_MIRROR == 'true'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          HUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          for operation in --mirror --verify; do
+              .github/scripts/registry-mirror.sh "$operation" \
+                  --ghcr-image "$IMAGE" --dockerhub-image "docker.io/$GITHUB_REPOSITORY" \
+                  --ghcr-username "$GITHUB_ACTOR" --dockerhub-username "$HUB_USER" \
+                  --published-tags "$TAGS"
+          done
+      - name: Update the Docker Hub overview 📚
+        if: vars.DOCKERHUB_MIRROR == 'true'
+        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa  # v5.0.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          readme-filepath: docs/docker-hub-description.md
+      - name: Record the published tags 🏷️
+        id: tags
+        if: always() && steps.publish.outcome == 'success'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          names=$(.github/scripts/notification-tags.sh --image "$IMAGE" --tags "$TAGS")
+          printf 'tags<<:notification-tags:\n%s\n:notification-tags:\n' "$names" >> "$GITHUB_OUTPUT"
+
+  #
+  # Report image evidence even when validation fails or publication is skipped.
+  # Delivery failures never change publication results or stop another destination.
+  #
+  notify-result:
+    name: "Read the Image Receipts 📣 (${{ matrix.image-name }}, ${{ matrix.profile }})"
+    if: always() && vars.DISCORD_NOTIFICATIONS == 'true'
+    needs: [notify-start, validate, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: swatcharr
+            image-name: Swatcharr
+            profile: image-primary
+            dockerhub: ${{ vars.DOCKERHUB_MIRROR == 'true' }}
+          - image: swatcharr
+            image-name: Swatcharr
+            profile: image-secondary
+            dockerhub: ${{ vars.DOCKERHUB_MIRROR == 'true' }}
+
+    steps:
+      #
+      # Read notification assets without retaining repository credentials.
+      #
+      - name: "Unpack the Notification Wardrobe 🧰"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      #
+      # Name only the two notification secrets and keep webhook values out of logs.
+      # Guard both routes so an unset webhook cannot select the other server.
+      #
+      - name: "Notify Discord: image pipeline result 📣"
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ matrix.profile == 'image-primary' && secrets.DISCORD_WEBHOOK_URL || matrix.profile == 'image-secondary' && secrets.DISCORD_HADES_HOOK_URL || '' }}
+          IMAGE_NAME: ${{ matrix.image-name }}
+          PROFILE: ${{ matrix.profile }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPOSITORY: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          ACTOR: ${{ github.actor }}
+          GHCR_IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+          DOCKERHUB_IMAGE: ${{ matrix.dockerhub && format('docker.io/{0}/{1}', github.repository_owner, matrix.image) || '' }}
+          JOB_STATUS: ${{ needs.validate.result == 'failure' && 'failure' || needs.publish.result }}
+          PUBLICATION_STATUS: ${{ needs.publish.outputs[format('{0}-publication', matrix.image)] }}
+          MIRROR_STATUS: ${{ needs.publish.outputs[format('{0}-mirror', matrix.image)] }}
+          FAILURE_STAGE: ${{ needs.publish.outputs[format('{0}-stage', matrix.image)] }}
+          PUBLISHED_TAGS: ${{ needs.publish.outputs[format('{0}-tags', matrix.image)] }}
+          PUBLISHED_DIGEST: ${{ needs.publish.outputs[format('{0}-digest', matrix.image)] }}
+          GHCR_PACKAGE_URL: ${{ github.server_url }}/${{ github.repository }}/pkgs/container/${{ matrix.image }}
+          DOCKERHUB_URL: ${{ matrix.dockerhub && format('https://hub.docker.com/r/{0}/{1}', github.repository_owner, matrix.image) || '' }}
+        run: |
+          sh .github/scripts/discord-notifier.sh \
+              --type "image-verdict" \
+              --profile "${PROFILE}" \
+              --image-name "${IMAGE_NAME}" \
+              --run-url "${RUN_URL}" \
+              --repository "${REPOSITORY}" \
+              --ref-name "${REF_NAME}" \
+              --workflow-name "${WORKFLOW_NAME}" \
+              --actor "${ACTOR}" \
+              --platforms "linux/amd64,linux/arm64,linux/arm/v7" \
+              --ghcr-image "${GHCR_IMAGE}" \
+              --job-status "${JOB_STATUS}" \
+              --publication-status "${PUBLICATION_STATUS}" \
+              --mirror-status "${MIRROR_STATUS}" \
+              --failure-stage "${FAILURE_STAGE}" \
+              --ghcr-package-url "${GHCR_PACKAGE_URL}" \
+              --dockerhub-url "${DOCKERHUB_URL}" \
+              --published-tags "${PUBLISHED_TAGS}" \
+              --published-digest "${PUBLISHED_DIGEST}"

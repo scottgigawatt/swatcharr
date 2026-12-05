@@ -21,6 +21,7 @@ nav:
   - Server reference: reference.md
   - Writing guidelines: documentation-style.md
   - Security: SECURITY.md
+  - Registry overview: docker-hub-description.md
   - Support: SUPPORT.md
   - Code of conduct: CODE_OF_CONDUCT.md
 plugins:

@@ -4,7 +4,7 @@
     //
     // SPDX-License-Identifier: Apache-2.0
     //
-    // settings.json: Keep the Plundarr workspace aligned with repository
+    // settings.json: Keep the Swatcharr workspace aligned with repository
     //                formatting, spelling, schema, and validation rules.
     //
 
@@ -12,6 +12,10 @@
     // Accept project names, dependencies, and intentional pirate vocabulary.
     //
     "cSpell.words": [
+        "Buccaneerr",
+        "hostnames",
+        "pathlib",
+        "urlopen",
         "dbaeumer",
         "htmlvalidate",
         "htmlvalidateignore",

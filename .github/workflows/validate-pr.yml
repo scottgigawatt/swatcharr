@@ -31,6 +31,12 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
       - name: Test the crew and its cargo 🧰
         run: make test test-image docs
+      - name: Check the hooks and release helpers 🪝
+        run: |
+          python -m venv .venv-tools
+          .venv-tools/bin/pip install --require-hashes -r test/requirements-tools.txt
+          .venv-tools/bin/pre-commit run --all-files
+          make test-workflows
       - name: Inspect the final image 🔍
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:

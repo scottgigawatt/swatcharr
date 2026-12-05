@@ -14,7 +14,7 @@ TOOLS := docker run --rm --network none --mount "type=bind,source=$(CURDIR),targ
 COMPOSE := docker compose --env-file example.env -f docker-compose.yml
 PLATFORMS := linux/amd64,linux/arm64,linux/arm/v7
 
-.PHONY: help test test-unit lint test-types build build-platforms config docs test-precommit test-image
+.PHONY: help test test-unit lint test-types build build-platforms config docs test-precommit test-image test-workflows spellcheck
 
 #
 # help: List the development commands without starting services.
@@ -54,7 +54,7 @@ config:
 #
 # test: Validate project code, both charts, and the theme and HTTP contracts.
 #
-test: config test-unit lint
+test: config test-unit lint spellcheck
 
 #
 # build: Build the local image without starting the service.
@@ -87,3 +87,15 @@ docs:
 #
 test-precommit:
 	pre-commit run --all-files
+
+#
+# test-workflows: Check release ancestry, mirror digests, tag handling, and secret boundaries.
+#
+test-workflows:
+	sh test/helpers/test-workflow-helpers.sh
+
+#
+# spellcheck: Check repository prose and source using the shared editor dictionary.
+#
+spellcheck:
+	$(TOOLS) env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=/repo python3 test/policy/spellcheck.py

@@ -14,6 +14,47 @@ on:
 permissions:
   contents: read
 jobs:
+  #
+  # Announce documentation updates without gating the build or deployment.
+  #
+  notify-start:
+    if: vars.DISCORD_NOTIFICATIONS == 'true'
+    name: "Open the Reading Room 📣"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      #
+      # Read only the notification helper and presentation assets.
+      #
+      - name: "Fetch the Reading List 🧰"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      #
+      # Documentation notices use only the private Asteres destination.
+      #
+      - name: "Notify Asteres: documentation started 📣"
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPOSITORY: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          sh .github/scripts/discord-notifier.sh \
+              --type docs-start \
+              --profile docs \
+              --image-name "Swatcharr" \
+              --run-url "${RUN_URL}" \
+              --repository "${REPOSITORY}" \
+              --ref-name "${REF_NAME}" \
+              --workflow-name "${WORKFLOW_NAME}" \
+              --actor "${ACTOR}"
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -32,6 +73,8 @@ jobs:
         with:
           path: site
   deploy:
+    outputs:
+      page-url: ${{ steps.publish.outputs.page_url }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -43,3 +86,55 @@ jobs:
     steps:
       - id: publish
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5
+
+  #
+  # Announce either outcome from a separate read-only job so build failures and
+  # skipped deployments still reach the optional primary Discord destination.
+  #
+  notify:
+    name: "Report from the Chart Room 🦜"
+    if: always() && vars.DISCORD_NOTIFICATIONS == 'true'
+    needs:
+      - notify-start
+      - build
+      - deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      #
+      # Check out only the helper needed to report the independent job results.
+      #
+      - name: "Grab the Notification Helper 🧰"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      #
+      # Report build and deployment outcomes to the optional Discord destination.
+      #
+      - name: "Notify Asteres: documentation verdict 📣"
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DOCS_BUILD_STATUS: ${{ needs.build.result }}
+          DOCS_DEPLOY_STATUS: ${{ needs.deploy.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SITE_URL: ${{ needs.deploy.outputs.page-url }}
+          REPOSITORY: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          sh .github/scripts/discord-notifier.sh \
+              --type          docs-verdict \
+              --profile       docs \
+              --build-status  "${DOCS_BUILD_STATUS}" \
+              --deploy-status "${DOCS_DEPLOY_STATUS}" \
+              --run-url       "${RUN_URL}" \
+              --site-url      "${SITE_URL}" \
+              --repository    "${REPOSITORY}" \
+              --ref-name      "${REF_NAME}" \
+              --workflow-name "${WORKFLOW_NAME}" \
+              --actor         "${ACTOR}"

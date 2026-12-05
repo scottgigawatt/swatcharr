@@ -13,7 +13,7 @@ Community members should:
 - Treat people with respect, patience, and good faith.
 - Give and accept constructive technical feedback.
 - Focus disagreements on observable behavior, code, documentation, and reproducible evidence.
-- Respect privacy and redact credentials, generated WireGuard configuration, private logs, and personal information.
+- Respect privacy and redact credentials, private configuration, private logs, and personal information.
 - Accept responsibility, apologize when appropriate, and learn from mistakes.
 - Consider the needs of the wider community, not only individual preferences.
 
