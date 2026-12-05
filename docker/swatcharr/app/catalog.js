@@ -79,6 +79,90 @@ globalThis.swatcharrCatalog = {
       "name": "Space Gray",
       "swatches": ["#253237", "#576c75", "#9cb4bf"],
       "screenshots": ["sonarr", "radarr", "bazarr"]
+    },
+    {
+      "id": "field-notes",
+      "name": "Field Notes",
+      "swatches": ["#e8dfc5", "#657044", "#92291f"],
+      "screenshots": [],
+      "collection": "original"
+    },
+    {
+      "id": "porcelain",
+      "name": "Porcelain",
+      "swatches": ["#e6ece6", "#82ab9a", "#173ea0"],
+      "screenshots": [],
+      "collection": "original"
+    },
+    {
+      "id": "kiln",
+      "name": "Kiln",
+      "swatches": ["#261b16", "#984430", "#f2a46e"],
+      "screenshots": [],
+      "collection": "original"
+    },
+    {
+      "id": "circuit-breaker",
+      "name": "Circuit Breaker",
+      "swatches": ["#121d26", "#50778b", "#ff8843"],
+      "screenshots": [],
+      "collection": "original"
+    },
+    {
+      "id": "blacklight",
+      "name": "Blacklight",
+      "swatches": ["#171226", "#6753af", "#dcf784"],
+      "screenshots": [],
+      "collection": "original"
+    },
+    {
+      "id": "alpine-punch",
+      "name": "Alpine Punch",
+      "swatches": ["#162820", "#547f52", "#ffa894"],
+      "screenshots": [],
+      "collection": "original"
+    },
+    {
+      "id": "citrus-signal",
+      "name": "Citrus Signal",
+      "swatches": ["#ffec72", "#49b78c", "#17523f"],
+      "screenshots": [],
+      "collection": "gradient"
+    },
+    {
+      "id": "prism-spill",
+      "name": "Prism Spill",
+      "swatches": ["#ffb8aa", "#a06de6", "#651544"],
+      "screenshots": [],
+      "collection": "gradient"
+    },
+    {
+      "id": "glacier-veil",
+      "name": "Glacier Veil",
+      "swatches": ["#ecf0f2", "#8aabba", "#315577"],
+      "screenshots": [],
+      "collection": "gradient"
+    },
+    {
+      "id": "moonpool",
+      "name": "Moonpool",
+      "swatches": ["#101b25", "#385f68", "#b8e1c8"],
+      "screenshots": [],
+      "collection": "gradient"
+    },
+    {
+      "id": "afterburn",
+      "name": "Afterburn",
+      "swatches": ["#180e17", "#a92f32", "#ffbb88"],
+      "screenshots": [],
+      "collection": "gradient"
+    },
+    {
+      "id": "violet-static",
+      "name": "Violet Static",
+      "swatches": ["#1f1145", "#7549ec", "#74f7ef"],
+      "screenshots": [],
+      "collection": "gradient"
     }
   ],
   "addons": [

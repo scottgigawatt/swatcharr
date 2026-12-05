@@ -29,7 +29,7 @@ class SwatcharrAssetsTests(unittest.TestCase):
         expected: set[str] = set()
 
         for theme in CATALOG["themes"]:
-            if theme["id"] == "default":
+            if theme["id"] == "default" or theme.get("collection"):
                 self.assertFalse(theme["screenshots"])
                 continue
 
@@ -52,7 +52,7 @@ class SwatcharrAssetsTests(unittest.TestCase):
         svg = ET.parse(ASSETS / "shared/swatcharr.svg")
         ns = {"svg": "http://www.w3.org/2000/svg"}
         blades = svg.findall("svg:g", ns)
-        palettes = [theme for theme in CATALOG["themes"] if theme["id"] != "default"]
+        palettes = [theme for theme in CATALOG["themes"] if theme["screenshots"]]
         self.assertEqual([blade.get("id") for blade in blades], [theme["id"] for theme in palettes])
 
         #
@@ -96,6 +96,20 @@ class SwatcharrAssetsTests(unittest.TestCase):
                         paths = self.local_stylesheets(app, layout, palette)
                         self.assertIn(urljoin("/assets/", layout), paths)
                         self.assertIn(f"/shared/{palette}.css", paths)
+
+    def test_original_collections_use_local_color_roles(self) -> None:
+        """Each original uses one palette file and the same local color contract."""
+        for collection in ("original", "gradient"):
+            themes = [theme for theme in CATALOG["themes"] if theme.get("collection") == collection]
+            self.assertEqual(len(themes), 6)
+
+            for theme in themes:
+                with self.subTest(theme=theme["id"]):
+                    css = (ASSETS / "shared" / f"{theme['id']}.css").read_text(encoding="utf-8")
+                    self.assertIn('@import url("./original-base.css");', css)
+                    self.assertEqual(len(set(theme["swatches"])), 3)
+                    if collection == "gradient":
+                        self.assertIn("gradient(", css)
 
     def local_stylesheets(self, app: str, layout: str, palette: str) -> set[str]:
         """Walk the public URLs, accounting for the Sonarr layout selected at startup."""

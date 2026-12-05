@@ -14,13 +14,13 @@ html[data-swatcharr-app]:is(
     [data-swatcharr-app="bazarr"],
     [data-swatcharr-app="whisparr"]
   ) {
-  --modal-bg-color: #17181d;
-  --modal-header-color: #131419;
-  --modal-footer-color: #131419;
-  --drop-down-menu-bg: #191a20;
-  --header-color: #111217;
-  --toolbar-background: #17181d;
-  --side-menu-color: #131419;
+  --modal-bg-color: var(--original-darker-panel, #17181d);
+  --modal-header-color: var(--original-darker-header, #131419);
+  --modal-footer-color: var(--original-darker-header, #131419);
+  --drop-down-menu-bg: var(--original-darker-panel, #191a20);
+  --header-color: var(--original-darker-header, #111217);
+  --toolbar-background: var(--original-darker-panel, #17181d);
+  --side-menu-color: var(--original-darker-header, #131419);
 }
 
 /* Sonarr v5 sets its own variables and gives the mobile drawer a separate background. */

@@ -20,10 +20,13 @@
   --chip-b: #525e84;
   --chip-c: #adc3ff;
   --accent: rgb(var(--accent-color, 173, 195, 255));
-  --panel: color-mix(in srgb, var(--chip-a) 68%, #11151c);
-  --line: color-mix(in srgb, var(--chip-b) 36%, #4b535c);
-  --ink: color-mix(in srgb, var(--text, #e9edf6) 48%, white);
-  --muted: color-mix(in srgb, var(--chip-c) 24%, #b7bdc8);
+  --panel: var(--original-panel, color-mix(in srgb, var(--chip-a) 68%, #11151c));
+  --line: light-dark(
+    color-mix(in srgb, var(--ink) 32%, var(--panel)),
+    color-mix(in srgb, var(--chip-b) 36%, #4b535c)
+  );
+  --ink: light-dark(var(--text, #20252d), color-mix(in srgb, var(--text, #e9edf6) 48%, white));
+  --muted: light-dark(var(--text-muted, #455664), color-mix(in srgb, var(--chip-c) 24%, #b7bdc8));
   color: var(--ink);
   background: #141821;
 }
@@ -50,7 +53,7 @@ body::before {
   z-index: -1;
   content: "";
   pointer-events: none;
-  background: linear-gradient(180deg, transparent, #0006);
+  background: linear-gradient(180deg, transparent, light-dark(#00000014, #0006));
 }
 
 button,
@@ -132,7 +135,7 @@ fieldset:disabled label {
 }
 
 .ribbon-mark span {
-  background: color-mix(in srgb, var(--chip-a) 63%, var(--chip-c));
+  background: var(--original-ribbon, color-mix(in srgb, var(--chip-a) 63%, var(--chip-c)));
   clip-path: polygon(29% 30%, 96% 54%, 68% 70%, 3% 48%);
 }
 
@@ -247,7 +250,7 @@ main {
 h1,
 .intro {
   width: fit-content;
-  text-shadow: 0 1px 4px #10131c99;
+  text-shadow: 0 1px 4px light-dark(transparent, #10131c99);
 }
 
 h1,
@@ -309,6 +312,20 @@ legend {
   gap: 0.65rem;
 }
 
+.default-theme {
+  max-width: 15rem;
+  margin-bottom: 1.35rem;
+}
+
+.theme-collection + .theme-collection {
+  margin-top: 1.35rem;
+}
+
+.theme-collection h2 {
+  margin-bottom: 0.55rem;
+  font-size: 0.95rem;
+}
+
 /* Each radio keeps native keyboard behavior and draws focus around its entire swatch card. */
 .choice {
   position: relative;
@@ -330,6 +347,7 @@ legend {
 
 /* The official artwork opens a screenshot viewer. The swatch below selects the palette. */
 .theme-banner,
+.palette-banner,
 .native-banner {
   position: relative;
   display: grid;
@@ -454,6 +472,24 @@ summary:focus-visible,
   border-bottom: 1px solid var(--line);
 }
 
+/* Use the stylesheet's actual background instead of simulating an app screenshot. */
+:root[data-collection] .poster {
+  display: grid;
+  place-items: center;
+  background: var(--main-bg-color, var(--panel));
+}
+
+.poster .ribbon-mark,
+:root[data-collection] .poster .contours {
+  display: none;
+}
+
+:root[data-collection] .poster .ribbon-mark {
+  display: inline-block;
+  width: clamp(3.15rem, 9vw, 7rem);
+  filter: drop-shadow(0 0.25rem 0.65rem #14151b50);
+}
+
 /* Place a readable gallery action over the selected theme's actual Sonarr screenshot. */
 .selected-preview {
   display: block;
@@ -555,6 +591,15 @@ summary:focus-visible,
   background: color-mix(in srgb, var(--accent) 58%, white);
 }
 
+:root[data-collection] #apply:not(:disabled) {
+  background: var(--button-color);
+  color: var(--button-text);
+}
+
+:root[data-collection] #apply:not(:disabled):hover {
+  background: var(--button-color-hover);
+}
+
 #apply:disabled {
   color: var(--muted);
   background: var(--panel);
@@ -576,7 +621,7 @@ summary:focus-visible,
 }
 
 #status[data-error="true"] {
-  color: #ffd0bf;
+  color: light-dark(#842821, #ffd0bf);
 }
 
 /* Keep add-on controls subordinate to the primary theme choice. */

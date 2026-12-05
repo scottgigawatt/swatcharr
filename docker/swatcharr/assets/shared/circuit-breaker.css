@@ -1,0 +1,22 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * circuit-breaker.css: Define the original Circuit Breaker palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    repeating-linear-gradient(135deg, transparent 0 14px, #7099a818 14px 15px), #121d26;
+  --original-panel: #202d38;
+  --original-ribbon: #f5cf71;
+  --button-color: #ff8843;
+  --button-text: #251309;
+  --accent-color: 255, 136, 67;
+  --text: #f0f4f2;
+  --text-muted: #aabfc8;
+}

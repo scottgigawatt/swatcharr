@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * alpine-punch.css: Define the original Alpine Punch palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: linear-gradient(145deg, #6b96613b, transparent 60%), #162820;
+  --original-panel: #263d2e;
+  --original-ribbon: #c0d7a7;
+  --button-color: #ffa894;
+  --button-text: #2e170f;
+  --accent-color: 255, 168, 148;
+  --text: #f1f6e5;
+  --text-muted: #b6c8ad;
+}

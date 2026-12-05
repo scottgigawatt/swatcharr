@@ -1,0 +1,24 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * prism-spill.css: Define the original Prism Spill palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color:
+    radial-gradient(ellipse at 11% 94%, #ffd178 0%, transparent 46%),
+    radial-gradient(ellipse at 93% 12%, #bcb4ff 0%, transparent 62%),
+    linear-gradient(126deg, #ffd3a1, #f9a5d6 65%, #c8aff4);
+  --original-panel: #fff0f6;
+  --original-ribbon: #ff8dbb;
+  --button-color: #651544;
+  --button-text: #fff7fb;
+  --accent-color: 101, 21, 68;
+  --text: #2b1533;
+  --text-muted: #5b3158;
+}

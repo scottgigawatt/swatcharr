@@ -125,7 +125,7 @@ class SwatcharrServerTests(unittest.TestCase):
             self.assertEqual(catalog["preset"], "Boudoirr")
             self.assertEqual(catalog["apps"], ["Swatcharr", "Stash"])
             self.assertEqual(catalog["addons"], [])
-            self.assertEqual(len(catalog["themes"]), 12)
+            self.assertEqual(catalog["themes"], CATALOG["themes"])
             headers = {"Origin": self.origin, "Content-Type": "application/json"}
             self.assertEqual(
                 self.request(
@@ -284,6 +284,9 @@ class SwatcharrServerTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(ElementTree.fromstring(logo).tag, "{http://www.w3.org/2000/svg}svg")
         self.assertEqual(self.request("GET", "/assets/shared/unlisted.svg")[0], 404)
+        self.assertEqual(self.request("GET", "/assets/shared/citrus-signal.css")[0], 200)
+        self.assertEqual(self.request("GET", "/assets/shared/original-base.css")[0], 200)
+        self.assertEqual(self.request("GET", "/previews/citrus-signal-banner.webp")[0], 404)
 
         self.assertEqual(self.request("GET", "/previews/../server.py")[0], 404)
         self.assertEqual(self.request("GET", "/server.py")[0], 404)

@@ -244,19 +244,19 @@
 [class*="CalendarEvent-seriesTitle-"],
 [class*="CalendarEvent-episodeInfo-"],
 [class*="CalendarEvent-airTime-"] {
-  color: #fff !important;
+  color: var(--original-text, #fff) !important;
 }
 
 [class*="CalendarEventGroup-seriesTitle-"] {
-  color: #fff !important;
+  color: var(--original-text, #fff) !important;
 }
 
 [class*="CalendarEventGroup-airTime-"] {
-  color: #eee;
+  color: var(--original-secondary-text, #eee);
 }
 
 [class*="CalendarEventGroup-episodeInfo-"] {
-  color: #eee;
+  color: var(--original-secondary-text, #eee);
 }
 
 /* Queue page */

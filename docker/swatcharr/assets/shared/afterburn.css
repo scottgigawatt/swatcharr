@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * afterburn.css: Define the original Afterburn palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 91% 1%, #a82225 0%, transparent 57%),
+    linear-gradient(112deg, #120c16, #301023 56%, #691519);
+  --original-panel: #2e1721;
+  --original-ribbon: #f36d3e;
+  --button-color: #ffbb88;
+  --button-text: #381510;
+  --accent-color: 255, 187, 136;
+  --text: #fff4ea;
+  --text-muted: #f3c6bb;
+}

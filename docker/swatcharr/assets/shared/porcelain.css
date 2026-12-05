@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * porcelain.css: Define the original Porcelain palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color: radial-gradient(circle at 90% 12%, #a0c7b78c, transparent 54%), #e6ece6;
+  --original-panel: #f8f8ef;
+  --original-ribbon: #5278c6;
+  --button-color: #173ea0;
+  --button-text: #ffffff;
+  --accent-color: 23, 62, 160;
+  --text: #182a36;
+  --text-muted: #465e63;
+}

@@ -1,6 +1,6 @@
 # Swatcharr 🎨🏴‍☠️
 
-Swatcharr gives the web apps in a self-hosted media stack one shared palette. Preview eleven theme.park palettes and optional calendar and wordmark styles, apply one, and reload a participating app. Each app serves the styles from its own address. Choose **App default** to restore its original appearance.
+Swatcharr gives the web apps in a self-hosted media stack one shared palette. Preview twelve original Swatcharr themes or eleven theme.park palettes, choose any add-ons, and reload participating apps after applying the selection. Each app serves the styles from its own address. Choose **App default** to restore its original appearance.
 
 <!-- markdownlint-disable-next-line MD033 MD041 -->
 <hr />

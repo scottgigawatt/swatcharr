@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import NamedTuple, TypedDict, cast
+from typing import Literal, NamedTuple, NotRequired, TypedDict, cast
 from urllib.parse import urlsplit
 
 LOGGER = logging.getLogger("swatcharr")
@@ -30,6 +30,7 @@ class Theme(TypedDict):
     name: str
     swatches: list[str]
     screenshots: list[str]
+    collection: NotRequired[Literal["original", "gradient"]]
 
 
 class Addon(TypedDict):
@@ -107,7 +108,7 @@ PUBLIC_FILES = {
 # Limit gallery routes to the images named in the catalog.
 #
 for theme in CATALOG["themes"]:
-    if theme["id"] == "default":
+    if not theme["screenshots"]:
         continue
 
     for subject in ("banner", *theme["screenshots"]):
@@ -306,7 +307,7 @@ class PickerHandler(BaseHTTPRequestHandler):
                 asset = (name, "image/svg+xml")
             elif (
                 name.endswith(".css")
-                and name.removesuffix(".css") in STYLESHEETS
+                and (name == "original-base.css" or name.removesuffix(".css") in STYLESHEETS)
                 and name != "default.css"
             ):
                 asset = (name, "text/css; charset=utf-8")

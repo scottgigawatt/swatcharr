@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * violet-static.css: Define the original Violet Static palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 95% 9%, #7d167e 0%, transparent 55%),
+    linear-gradient(120deg, #13123a, #25237f 57%, #4e176a);
+  --original-panel: #241944;
+  --original-ribbon: #e362d5;
+  --button-color: #74f7ef;
+  --button-text: #112d3c;
+  --accent-color: 116, 247, 239;
+  --text: #f9f5ff;
+  --text-muted: #ded2ff;
+}

@@ -129,10 +129,15 @@ function previewTheme(theme) {
   theme.swatches.forEach((color, index) => {
     document.documentElement.style.setProperty(["--chip-a", "--chip-b", "--chip-c"][index], color);
   });
+  if (theme.collection) {
+    document.documentElement.dataset.collection = theme.collection;
+  } else {
+    delete document.documentElement.dataset.collection;
+  }
   document.querySelector("#selected-name").textContent = theme.name;
 
   //
-  // Native app styling has no shared preview image.
+  // Themes without bundled screenshots use a live color preview.
   //
   const hasPreview = theme.screenshots.length > 0;
   document.querySelector(".poster").hidden = hasPreview;
@@ -178,6 +183,29 @@ function previewTheme(theme) {
 // Build labeled native controls for keyboard navigation.
 //
 function renderCatalog() {
+  const nativeTheme = document.createElement("div");
+  nativeTheme.className = "default-theme";
+  choices.append(nativeTheme);
+
+  const grids = {};
+  for (const [id, name] of [
+    ["original", "Swatcharr originals"],
+    ["gradient", "Swatcharr gradients"],
+    ["gallery", "theme.park"]
+  ]) {
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = name;
+    heading.id = `themes-${id}`;
+    section.className = "theme-collection";
+    section.setAttribute("aria-labelledby", heading.id);
+    const grid = document.createElement("div");
+    grid.className = "theme-grid";
+    section.append(heading, grid);
+    choices.append(section);
+    grids[id] = grid;
+  }
+
   for (const theme of catalog.themes) {
     const card = document.createElement("div");
     const label = document.createElement("label");
@@ -216,6 +244,12 @@ function renderCatalog() {
       button.append(banner);
       button.addEventListener("click", () => openScreenshots(theme));
       card.append(button);
+    } else if (theme.collection) {
+      const sample = document.createElement("span");
+      sample.className = "palette-banner";
+      sample.setAttribute("aria-hidden", "true");
+      sample.style.background = `linear-gradient(118deg, ${theme.swatches.join(", ")})`;
+      card.append(sample);
     } else {
       const native = document.createElement("span");
       native.className = "native-banner";
@@ -225,7 +259,8 @@ function renderCatalog() {
 
     label.append(radio, swatch, title);
     card.append(label);
-    choices.append(card);
+    const destination = theme.id === "default" ? nativeTheme : grids[theme.collection ?? "gallery"];
+    destination.append(card);
   }
 
   for (const addon of catalog.addons) {
