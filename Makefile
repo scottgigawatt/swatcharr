@@ -78,14 +78,14 @@ SHELL := /bin/sh
 #
 # Compose validation uses the public example so checks never need operator values.
 #
-ENV_FILE        ?= .env
+ENV_FILE         ?= .env
 EXAMPLE_ENV_FILE ?= example.env
-COMPOSE_FILE    ?= docker-compose.yml
-BUILD_OVERLAY   ?= docker-compose.build.yml
-COMPOSE          = docker compose --env-file "$(ENV_FILE)" -f "$(COMPOSE_FILE)"
-EXAMPLE_COMPOSE  = docker compose --env-file "$(EXAMPLE_ENV_FILE)" -f "$(COMPOSE_FILE)"
-BUILD_CONTEXT   ?= docker
-PLATFORMS       ?= linux/amd64,linux/arm64,linux/arm/v7
+COMPOSE_FILE     ?= docker-compose.yml
+BUILD_OVERLAY    ?= docker-compose.build.yml
+COMPOSE           = docker compose --env-file "$(ENV_FILE)" -f "$(COMPOSE_FILE)"
+EXAMPLE_COMPOSE   = docker compose --env-file "$(EXAMPLE_ENV_FILE)" -f "$(COMPOSE_FILE)"
+BUILD_CONTEXT    ?= docker
+PLATFORMS        ?= linux/amd64,linux/arm64,linux/arm/v7
 
 #
 # Mount source read-only and keep developer tools outside the production image.
