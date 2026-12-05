@@ -152,6 +152,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             IMAGE_VERSION=${{ steps.meta.outputs.version }}
+            RELEASE_TAG=${{ github.ref_type == 'tag' && github.ref_name || '' }}
           annotations: |
             index:org.opencontainers.image.title=Swatcharr
             index:org.opencontainers.image.description=${{ steps.read-swatcharr.outputs.description }}

@@ -34,12 +34,14 @@ RUN python -B -c 'import json, os; from pathlib import Path; \
 FROM alpine:${ALPINE_TAG}
 ARG IMAGE_VERSION
 ARG IMAGE_REVISION=unknown
+ARG RELEASE_TAG
 LABEL org.opencontainers.image.title="Swatcharr" \
     org.opencontainers.image.description="Local theme picker and integration files for self-hosted web apps" \
     org.opencontainers.image.source="https://github.com/scottgigawatt/swatcharr" \
     org.opencontainers.image.licenses="Apache-2.0 AND MIT" \
     org.opencontainers.image.version="${IMAGE_VERSION}" \
     org.opencontainers.image.revision="${IMAGE_REVISION}"
+ENV SWATCHARR_BUILD_VERSION="${IMAGE_VERSION}" SWATCHARR_RELEASE_TAG="${RELEASE_TAG}"
 
 #
 # Python reads source with -B. Omit Alpine’s optional precompiled standard library.

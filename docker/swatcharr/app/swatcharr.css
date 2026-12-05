@@ -39,6 +39,8 @@ body {
   margin: 0;
   background: var(--main-bg-color, #141821);
   background-attachment: scroll;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Bright gradients need a little shade behind the lower headings on long galleries. */
@@ -157,7 +159,65 @@ fieldset:disabled label {
 }
 
 main {
+  flex: 1;
   padding-block: clamp(2.1rem, 5vw, 4.15rem) 3.5rem;
+}
+
+/* Finish the page in the previewed palette, including the app default. */
+.site-footer {
+  background:
+    linear-gradient(90deg, var(--chip-a) 33.33%, var(--chip-b) 33.33% 66.67%, var(--chip-c) 66.67%)
+      top / 100% 3px no-repeat,
+    var(--panel);
+  padding-block: 1rem;
+}
+
+.footer-inner,
+.footer-links,
+.footer-version,
+.footer-credit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.footer-inner {
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.footer-links {
+  gap: 0.45rem 1.25rem;
+}
+
+.footer-version,
+.footer-credit {
+  gap: 0.4rem;
+}
+
+.footer-version {
+  font-family: ui-monospace, monospace;
+}
+
+.footer-version .brand-mark {
+  width: 0.7rem;
+  height: 0.76rem;
+}
+
+.footer-credit {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.site-footer a {
+  color: var(--ink);
+  text-underline-offset: 0.2em;
+}
+
+.footer-credit a:last-child {
+  margin-inline-start: 0.45rem;
 }
 
 /* Surface the page title and controls over a readable backing on brighter theme backgrounds. */

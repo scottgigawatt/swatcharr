@@ -6,10 +6,18 @@
  * base.css: Apply the stack palette to the Homepage dashboard.
  */
 
-/* Keep the configured wallpaper visible above the page background. */
 html body {
   background: var(--main-bg-color);
   color: var(--text);
+}
+
+/* Homepage renders its wallpaper in a separate layer above the body. */
+#background {
+  display: none;
+}
+
+#inner_wrapper {
+  backdrop-filter: none;
 }
 
 /* Target the visible card surfaces and leave widgets and status badges intact. */

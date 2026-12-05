@@ -92,7 +92,7 @@ class SwatcharrServerTests(unittest.TestCase):
         for item in CATALOG["themes"]:
             theme = item["id"]
             with self.subTest(theme=theme):
-                addons = [] if theme == "default" else ["calendar", "wordmark"]
+                addons = [] if theme == "default" else [addon["id"] for addon in CATALOG["addons"]]
                 payload = json.dumps({"theme": theme, "addons": addons}).encode()
                 self.assertEqual(
                     self.request("POST", "/api/theme", payload, headers), (200, payload)
@@ -134,6 +134,17 @@ class SwatcharrServerTests(unittest.TestCase):
                 )[0],
                 400,
             )
+
+    def test_new_addons_list_only_supported_apps(self) -> None:
+        """Darker panels can apply to Lidarr without enabling unrelated 4K logos."""
+        with patch.object(PickerHandler, "services", ["lidarr"]):
+            code, result = self.request("GET", "/api/catalog")
+
+        self.assertEqual(code, 200)
+        self.assertEqual(
+            {addon["id"]: addon["apps"] for addon in json.loads(result)["addons"]},
+            {"calendar": ["Lidarr"], "darker-panels": ["Lidarr"]},
+        )
 
     def test_preset_badge_follows_the_catalog(self) -> None:
         """Show original artwork only for a preset with a known bundled badge."""

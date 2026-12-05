@@ -93,6 +93,27 @@ globalThis.swatcharrCatalog = {
       "name": "Header wordmarks",
       "description": "Show the application name in the desktop header.",
       "apps": ["Sonarr", "Sonarr Anime", "Prowlarr"]
+    },
+    {
+      "id": "4k-logos",
+      "name": "4K logo badges",
+      "description": "Show 4K branding on the application logo.",
+      "apps": ["Sonarr", "Sonarr Anime", "Radarr", "Bazarr", "Whisparr", "Whisparr Alt"]
+    },
+    {
+      "id": "darker-panels",
+      "name": "Darker panels",
+      "description": "Darken navigation and panels while keeping the palette accents.",
+      "apps": [
+        "Sonarr",
+        "Sonarr Anime",
+        "Radarr",
+        "Lidarr",
+        "Prowlarr",
+        "Bazarr",
+        "Whisparr",
+        "Whisparr Alt"
+      ]
     }
   ],
   "apps": {

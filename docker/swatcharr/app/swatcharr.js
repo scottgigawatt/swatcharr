@@ -335,6 +335,18 @@ async function initialize() {
 
       catalog = await response.json();
 
+      const version = document.querySelector("#build-version");
+      if (catalog.release_tag) {
+        const release = document.createElement("a");
+        const tag = catalog.release_tag;
+        release.textContent = tag;
+        release.setAttribute("aria-label", `Swatcharr ${tag} release notes`);
+        release.href = `https://github.com/scottgigawatt/swatcharr/releases/tag/${encodeURIComponent(tag)}`;
+        version.replaceWith(release);
+      } else if (catalog.version && catalog.version !== "local") {
+        version.textContent = catalog.version;
+      }
+
       //
       // Identify this stack when the picker is opened directly.
       //

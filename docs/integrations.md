@@ -30,8 +30,12 @@ Copy these files to an operator-owned location before starting participating con
 
 The [Plundarr service charts](https://github.com/scottgigawatt/plundarr/tree/main/docker/services) contain the host and container paths for each supported application. Radarr, Sonarr, Sonarr Anime, Lidarr, Prowlarr, Whisparr, Whisparr Alt, Bazarr and NZBGet load their bundled assets at startup.
 
-- [Homepage](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/homepage/config/README.md#follow-the-stack-palette) uses a CSS import. Preserve any existing custom CSS.
+- [Homepage](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/homepage/config/README.md#follow-the-stack-palette) uses a CSS import. A Swatcharr palette replaces the configured wallpaper on screen. Choose **App default** to restore the wallpaper. Keep the existing settings and custom CSS.
 - [Jellyfin Web](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/jellyfin/config/web/README.md#follow-the-stack-palette) uses **Branding** → **Custom CSS**. Native Jellyfin apps use their own settings.
 - [Stash](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/stash/config/README.md#follow-the-stack-palette) discovers the bundled plugin when the container starts.
 
 Use a new versioned asset path when upgrading Servarr clients to invalidate cached styles. Keep the selection directory in place. Recreate affected containers when mounts change, then reload their web interfaces.
+
+## Choose optional add-ons
+
+The picker lists the apps in your stack that each add-on supports. **4K logo badges** change the logos in Sonarr, Sonarr Anime, Radarr, Bazarr, Whisparr, and Whisparr Alt. **Darker panels** also supports Lidarr and Prowlarr and keeps the selected palette's accent colors. Apply a palette with your add-ons selected, then reload the affected apps. Choose **App default** to clear the palette and add-ons together.

@@ -1,0 +1,91 @@
+/*
+ * Copyright (c) 2019 GilbN
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * 4k-logos.css: Apply the bundled theme.park 4K logos to supported app layouts.
+ */
+
+@scope (html[data-swatcharr-app="sonarr"]) {
+  [class*="PageHeader-logo-"],
+  [class*="LoadingPage-logoFull-"],
+  [class*="LoadingPage-module_logoFull_"],
+  [class*="PageSidebar-module_logo_"],
+  .panel-header > img.logo {
+    content: var(--sonarr-4k-wordmark, url("./sonarr-4k.png"));
+    object-fit: contain;
+  }
+
+  [class*="PageHeader-module_logo_"] {
+    content: url("./sonarr-4k.png");
+  }
+
+  @media (width > 768px) {
+    [class*="PageHeader-module_logo_"] {
+      content: var(--sonarr-4k-wordmark, url("./sonarr-4k.png"));
+    }
+  }
+
+  @media (width <= 768px) {
+    [class*="PageHeader-logo-"] {
+      content: url("./sonarr-4k.png");
+      width: 32px;
+      height: 32px;
+      margin-left: 0;
+    }
+  }
+
+  [class*="LoadingPage-logoFull-"],
+  [class*="LoadingPage-module_logoFull_"] {
+    opacity: 1;
+  }
+}
+
+@scope (html[data-swatcharr-app="radarr"]) {
+  [class*="PageHeader-logoFull-"],
+  [class*="LoadingPage-logoFull-"],
+  .panel-header > img.logo {
+    content: url("./radarr4k-v3.png");
+    object-fit: contain;
+  }
+
+  [class*="PageHeader-logo-"],
+  [class*="PageSidebar-logo-"] {
+    content: url("./radarr-v3-mobile.png");
+    object-fit: contain;
+  }
+
+  [class*="LoadingPage-logoFull-"] {
+    opacity: 1;
+  }
+}
+
+@scope (html[data-swatcharr-app="bazarr"]) {
+  [class*="bazarr-"].bazarr-Avatar-image,
+  .mantine-AppShell-header .mantine-Avatar-image {
+    content: url("./bazarr4k.png");
+  }
+}
+
+@scope (html[data-swatcharr-app="whisparr"]) {
+  img[class*="PageHeader-logo-"],
+  img[class*="PageSidebar-logo-"],
+  .panel-header > img.logo {
+    content: url("./whisparr-4k.svg");
+    width: 32px;
+    height: 32px;
+  }
+
+  img[class*="PageHeader-logoFull-"] {
+    content: url("./whisparr-4k.svg");
+    width: 40px;
+    height: 40px;
+  }
+
+  img[class*="LoadingPage-logoFull-"] {
+    content: url("./whisparr-4k.svg");
+    width: 48px;
+    height: 48px;
+    opacity: 1;
+  }
+}

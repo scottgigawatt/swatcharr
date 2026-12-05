@@ -1,0 +1,50 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * darker-panels.css: Darken supported app surfaces while keeping palette accents.
+ */
+
+html[data-swatcharr-app]:is(
+    [data-swatcharr-app="sonarr"],
+    [data-swatcharr-app="radarr"],
+    [data-swatcharr-app="lidarr"],
+    [data-swatcharr-app="prowlarr"],
+    [data-swatcharr-app="bazarr"],
+    [data-swatcharr-app="whisparr"]
+  ) {
+  --modal-bg-color: #17181d;
+  --modal-header-color: #131419;
+  --modal-footer-color: #131419;
+  --drop-down-menu-bg: #191a20;
+  --header-color: #111217;
+  --toolbar-background: #17181d;
+  --side-menu-color: #131419;
+}
+
+/* Sonarr v5 sets its own variables and gives the mobile drawer a separate background. */
+html[data-swatcharr-app="sonarr"][data-theme] {
+  --pageHeaderBackgroundColor: var(--header-color);
+  --sidebarBackgroundColor: var(--side-menu-color);
+  --toolbarBackgroundColor: var(--toolbar-background);
+  --cardBackgroundColor: var(--modal-bg-color);
+}
+
+html[data-swatcharr-app="sonarr"] [class*="PageSidebar-module_sidebarContainer_"],
+html[data-swatcharr-app="sonarr"] [class*="PageSidebar-module_sidebar_"] {
+  background: var(--side-menu-color);
+}
+
+/* Bazarr's Mantine shell uses its own surface rules. */
+html[data-swatcharr-app="bazarr"] .mantine-AppShell-header {
+  background: var(--header-color);
+}
+
+html[data-swatcharr-app="bazarr"] .mantine-AppShell-navbar {
+  background: var(--side-menu-color);
+}
+
+html[data-swatcharr-app="bazarr"] .mantine-AppShell-main .mantine-Group-root[class*="_group_"] {
+  background: var(--toolbar-background);
+}

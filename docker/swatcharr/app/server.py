@@ -214,6 +214,8 @@ class PickerHandler(BaseHTTPRequestHandler):
     selection = Path("/state/selected.css")
     shared_dir = app_dir.parent / "assets/shared"
     preset = os.environ.get("SWATCHARR_PRESET", "")
+    build_version = os.environ.get("SWATCHARR_BUILD_VERSION") or "local"
+    release_tag = os.environ.get("SWATCHARR_RELEASE_TAG", "")
     services = os.environ.get("SWATCHARR_SERVICES", ",".join(CATALOG["apps"])).split(",")
     allowed_host = os.environ.get("SWATCHARR_ALLOWED_HOST", "")
     timeout = 10
@@ -265,6 +267,8 @@ class PickerHandler(BaseHTTPRequestHandler):
             self.json_response(
                 200,
                 preset=self.preset,
+                version=self.build_version,
+                release_tag=self.release_tag,
                 badge=PRESET_BADGES.get(self.preset),
                 themes=CATALOG["themes"],
                 addons=self.available_addons(),

@@ -7,11 +7,12 @@
 #
 # test-image.sh: Verify the real HTTP entrypoint and downstream integration payload.
 #
-# Usage: sh test/runtime/test-image.sh <image>
+# Usage: sh test/runtime/test-image.sh <image> [release-tag]
 #
 
 set -eu
 image=${1:?Provide a Swatcharr image reference.}
+release_tag=${2:-}
 
 #
 # The temporary filesystem is discarded with this container. Publish no host ports.
@@ -31,7 +32,10 @@ from urllib.request import urlopen
 for attempt in range(30):
     try:
         with urlopen("http://127.0.0.1:8080/api/catalog", timeout=2) as response:
-            assert json.load(response)["themes"]
+            catalog = json.load(response)
+            assert catalog["themes"]
+            assert catalog["version"] == sys.argv[1]
+            assert catalog["release_tag"] == sys.argv[2]
         break
     except URLError:
         if attempt == 29:
@@ -44,7 +48,7 @@ assert (bundle / "assets/shared/dracula.css").is_file()
 manifest = (bundle / "integrations/stash/swatcharr.yml").read_text()
 assert sys.argv[1] and f"version: {json.dumps(sys.argv[1])}" in manifest.split("\n")
 assert Path("/state/selected.css").is_file()
-' "$version"
+' "$version" "$release_tag"
 
 #
 # Docker should capture the startup message from the entrypoint.

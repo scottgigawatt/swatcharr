@@ -120,10 +120,14 @@ class SwatcharrAssetsTests(unittest.TestCase):
             source = ASSETS / (app if directory == "assets" else "shared") / filename
 
             #
-            # Wordmark images must be genuine bundled PNGs rather than HTML error pages.
+            # Logo images must be genuine bundled artwork.
             #
             if source.suffix == ".png":
                 self.assertEqual(source.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+                continue
+
+            if source.suffix == ".svg":
+                self.assertEqual(ET.parse(source).getroot().tag, "{http://www.w3.org/2000/svg}svg")
                 continue
 
             self.assertEqual(source.suffix, ".css")
