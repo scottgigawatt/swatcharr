@@ -48,7 +48,7 @@ Swatcharr gives the web apps in a self-hosted media stack one shared palette. Pr
 <p align="center">
   <a href="https://github.com/scottgigawatt/swatcharr/actions/workflows/codeql-actions.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/swatcharr/codeql-actions.yml?label=CodeQL&amp;branch=main&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=2A58C1&amp;labelColor=2A58C1" alt="CodeQL on main" /></a>
   <a href="https://www.bestpractices.dev/projects/17502"><img src="https://img.shields.io/cii/summary/17502?label=OpenSSF%20Best%20Practices&amp;style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMiAyIDMgNnY2YzAgNSA0IDggOSAxMCA1LTIgOS01IDktMTBWNnptLTEgMTQtNC00IDItMiAyIDIgNC00IDIgMnoiLz48L3N2Zz4%3D&amp;logoColor=white&amp;color=3A4BC2&amp;labelColor=3A4BC2" alt="OpenSSF Best Practices progress" /></a>
-  <a href="https://github.com/scottgigawatt/swatcharr/pkgs/container/swatcharr"><img src="https://img.shields.io/badge/GHCR-Swatcharr-8b4564?style=flat&amp;logo=docker&amp;logoColor=white" alt="Swatcharr image on GitHub Container Registry" /></a>
+  <a href="https://github.com/scottgigawatt/swatcharr/pkgs/container/swatcharr"><img src="https://img.shields.io/badge/GHCR-Swatcharr-4145BF?style=flat&amp;logo=docker&amp;logoColor=white&amp;color=4145BF&amp;labelColor=4145BF" alt="Swatcharr image on GitHub Container Registry" /></a>
   <img src="https://img.shields.io/badge/Container-Docker-007D9C?style=flat&amp;logo=docker&amp;logoColor=white&amp;color=483FBB&amp;labelColor=483FBB" alt="Runs in Docker" />
 </p>
 
