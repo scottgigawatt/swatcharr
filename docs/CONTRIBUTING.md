@@ -1,4 +1,4 @@
-# Contribute to Swatcharr 🏴‍☠️
+# Contribute to Swatcharr 🎨
 
 The picker, its local gallery, and the files consumed by other containers live under `docker/swatcharr/`. Follow the [root contributor instructions](https://github.com/scottgigawatt/swatcharr/blob/main/AGENTS.md) for code style, comment examples, state ownership and review requirements.
 
