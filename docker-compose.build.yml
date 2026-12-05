@@ -25,4 +25,3 @@ services:
         PYTHON_TAG:                      # Optional Python build-stage override; defaults to the Dockerfile pin
         ALPINE_TAG:                      # Optional Alpine runtime override; defaults to the Dockerfile pin
         IMAGE_REVISION:                  # Optional source commit recorded in the local OCI image
-        IMAGE_VERSION: ${SWATCHARR_TAG}  # Version recorded in the local OCI image

@@ -19,8 +19,10 @@ image=${1:?Provide a Swatcharr image reference.}
 container=$(docker run -d --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
     --tmpfs /state:uid=1000,gid=1000,mode=0700 "$image")
 trap 'docker rm -f "$container" >/dev/null' EXIT
+version=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$image")
 docker exec "$container" python3 -B -c '
 import json
+import sys
 import time
 from pathlib import Path
 from urllib.error import URLError
@@ -39,9 +41,10 @@ for attempt in range(30):
 bundle = Path("/opt/swatcharr")
 assert (bundle / "hooks/90-swatcharr.sh").stat().st_mode & 0o111
 assert (bundle / "assets/shared/dracula.css").is_file()
-assert (bundle / "integrations/stash/swatcharr.yml").is_file()
+manifest = (bundle / "integrations/stash/swatcharr.yml").read_text()
+assert sys.argv[1] and f"version: {json.dumps(sys.argv[1])}" in manifest.split("\n")
 assert Path("/state/selected.css").is_file()
-'
+' "$version"
 
 #
 # Docker should capture the startup message from the entrypoint.

@@ -150,6 +150,8 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            IMAGE_VERSION=${{ steps.meta.outputs.version }}
           annotations: |
             index:org.opencontainers.image.title=Swatcharr
             index:org.opencontainers.image.description=${{ steps.read-swatcharr.outputs.description }}
