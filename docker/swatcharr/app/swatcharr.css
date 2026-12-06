@@ -407,8 +407,8 @@ legend {
   font-size: 0.85rem;
 }
 
-.theme-filters :is(input, select),
-.viewer-options select {
+.theme-filters input,
+.select-control select {
   min-width: 0;
   min-height: 2.5rem;
   padding: 0.4rem 0.55rem;
@@ -417,6 +417,32 @@ legend {
   background: var(--panel);
   color: var(--ink);
   font: inherit;
+}
+
+/* Reserve space for the same inset chevron on every dropdown. */
+.select-control {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.select-control select {
+  appearance: none;
+  padding-inline-end: 2.25rem;
+}
+
+.select-control::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 1rem;
+  width: 0.46rem;
+  height: 0.46rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+  content: "";
 }
 
 .theme-grid {
@@ -968,12 +994,12 @@ summary:focus-visible,
 
 #viewer-image {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
   max-height: 65vh;
-  object-fit: contain;
+  margin-inline: auto;
   border-radius: 0.4rem;
-  background: #11151c;
 }
 
 #viewer-caption {

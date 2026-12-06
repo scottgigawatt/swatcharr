@@ -72,12 +72,14 @@
                 </label>
                 <label>
                   Appearance
-                  <select id="theme-appearance">
-                    <option value="">All appearances</option>
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                    <option value="gradient">Gradient</option>
-                  </select>
+                  <span class="select-control">
+                    <select id="theme-appearance">
+                      <option value="">All appearances</option>
+                      <option value="light">Light</option>
+                      <option value="dark">Dark</option>
+                      <option value="gradient">Gradient</option>
+                    </select>
+                  </span>
                 </label>
               </div>
               <p class="hint" id="theme-results" role="status"></p>
@@ -190,7 +192,9 @@
       <div class="viewer-options" id="viewer-options" hidden>
         <label>
           App
-          <select id="viewer-app"></select>
+          <span class="select-control">
+            <select id="viewer-app"></select>
+          </span>
         </label>
         <button type="button" id="viewer-compare" aria-pressed="false" hidden>
           Compare with App default
