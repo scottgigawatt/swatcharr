@@ -29,13 +29,19 @@ class SwatcharrAssetsTests(unittest.TestCase):
         expected: set[str] = set()
 
         for theme in CATALOG["themes"]:
-            if theme["id"] == "default" or theme.get("collection"):
-                self.assertFalse(theme["screenshots"])
-                continue
-
-            self.assertTrue(theme["screenshots"])
-            for subject in ("banner", *theme["screenshots"]):
+            if theme["id"] != "default" and "collection" not in theme:
+                self.assertTrue(theme["screenshots"])
+                expected.add(f"{theme['id']}-banner.webp")
+            for subject in theme["screenshots"]:
                 expected.add(f"{theme['id']}-{subject}.webp")
+
+        native = set(CATALOG["themes"][0]["screenshots"])
+        originals = [
+            theme for theme in CATALOG["themes"] if theme.get("collection") and theme["screenshots"]
+        ]
+        self.assertEqual(len(originals), 3)
+        for theme in originals:
+            self.assertTrue(set(theme["screenshots"]).issubset(native))
 
         expected.update(f"addon-{addon['id']}.webp" for addon in CATALOG["addons"])
 
@@ -54,7 +60,11 @@ class SwatcharrAssetsTests(unittest.TestCase):
         svg = ET.parse(ASSETS / "shared/swatcharr.svg")
         ns = {"svg": "http://www.w3.org/2000/svg"}
         blades = svg.findall("svg:g", ns)
-        palettes = [theme for theme in CATALOG["themes"] if theme["screenshots"]]
+        palettes = [
+            theme
+            for theme in CATALOG["themes"]
+            if theme["id"] != "default" and "collection" not in theme
+        ]
         self.assertEqual([blade.get("id") for blade in blades], [theme["id"] for theme in palettes])
 
         #

@@ -18,6 +18,15 @@ const revert = document.querySelector("#revert");
 const statusMessage = document.querySelector("#status");
 const viewer = document.querySelector("#viewer");
 const selectedPreview = document.querySelector("#selected-preview");
+const coverage = document.querySelector("#coverage");
+const diagnosticsStatus = document.querySelector("#diagnostics-status");
+const downloadDiagnostics = document.querySelector("#download-diagnostics");
+const themeSearch = document.querySelector("#theme-search");
+const themeAppearance = document.querySelector("#theme-appearance");
+const viewerOptions = document.querySelector("#viewer-options");
+const viewerApp = document.querySelector("#viewer-app");
+const viewerCompare = document.querySelector("#viewer-compare");
+const bundled = globalThis.swatcharrCatalog;
 const actionBar = document.querySelector(".actions");
 const navToggle = document.querySelector("#nav-toggle");
 const navLinks = [...document.querySelectorAll("#page-links a")];
@@ -31,6 +40,8 @@ let stylesheet = null;
 let viewedTheme;
 let screenshotIndex = 0;
 let screenshotRequest = 0;
+let diagnosticReport;
+let diagnosticRequest = 0;
 
 //
 // Show recovery advice when the server confirms why a request failed.
@@ -81,7 +92,7 @@ function showActiveTheme() {
   //
   // Keep the text label visible until the saved banner loads.
   //
-  if (theme?.screenshots.length) {
+  if (theme?.screenshots.length && !theme.collection && theme.id !== "default") {
     const banner = new Image(144, 32);
     banner.id = "active-banner";
     banner.alt = theme.name;
@@ -134,11 +145,14 @@ async function presentScreenshot(src, alt, label) {
 function showScreenshot() {
   const apps = viewedTheme.screenshots;
   const app = apps[screenshotIndex];
-  const name = globalThis.swatcharrCatalog.apps[app] ?? app;
+  const name = bundled.apps[app] ?? app;
+  const comparing = viewerCompare.getAttribute("aria-pressed") === "true";
+  const theme = comparing ? themeById("default") : viewedTheme;
+  viewerApp.value = app;
   presentScreenshot(
-    previewImage(viewedTheme, app),
-    `${name} using the ${viewedTheme.name} theme`,
-    `${name} · ${screenshotIndex + 1} of ${apps.length}`
+    previewImage(theme, app),
+    `${name} using ${theme.name}`,
+    `${name} · ${theme.name}`
   );
   document.querySelector("#viewer-nav").hidden = apps.length < 2;
 }
@@ -146,8 +160,17 @@ function showScreenshot() {
 function openScreenshots(theme) {
   viewedTheme = theme;
   screenshotIndex = 0;
+  viewerOptions.hidden = false;
+  viewerApp.replaceChildren(
+    ...theme.screenshots.map((app) => new Option(bundled.apps[app] ?? app, app))
+  );
+  viewerCompare.hidden = !theme.collection;
+  viewerCompare.setAttribute("aria-pressed", "false");
   document.querySelector("#viewer-title").textContent = `${theme.name} screenshots`;
-  document.querySelector("#viewer-credit").textContent = "Official theme.park preview";
+  document.querySelector("#viewer-credit").textContent =
+    theme.collection || theme.id === "default"
+      ? "Captured by Swatcharr"
+      : "Official theme.park preview";
   viewer.showModal();
   showScreenshot();
 }
@@ -158,6 +181,7 @@ function addonImage(addon) {
 
 function openAddonPreview(addon) {
   viewedTheme = null;
+  viewerOptions.hidden = true;
   document.querySelector("#viewer-title").textContent = addon.name;
   document.querySelector("#viewer-credit").textContent =
     addon.id === "darker-panels" ? "Swatcharr comparison" : "theme.park preview";
@@ -209,7 +233,7 @@ function previewTheme(theme) {
   //
   // Themes without bundled screenshots use a live color preview.
   //
-  const hasPreview = theme.screenshots.length > 0;
+  const hasPreview = theme.id !== "default" && theme.screenshots.length > 0;
   document.querySelector(".poster").hidden = hasPreview;
   selectedPreview.hidden = !hasPreview;
 
@@ -285,6 +309,7 @@ function renderCatalog() {
     const title = document.createElement("span");
 
     card.className = "choice";
+    card.dataset.theme = theme.id;
     label.className = "select-theme";
     radio.type = "radio";
     radio.name = "theme";
@@ -303,7 +328,7 @@ function renderCatalog() {
     //
     // Keep screenshot browsing separate from palette selection.
     //
-    if (theme.screenshots.length) {
+    if (theme.screenshots.length && !theme.collection && theme.id !== "default") {
       const button = document.createElement("button");
       const banner = document.createElement("img");
       button.type = "button";
@@ -317,9 +342,19 @@ function renderCatalog() {
       button.addEventListener("click", () => openScreenshots(theme));
       card.append(button);
     } else if (theme.collection) {
-      const sample = document.createElement("span");
+      const sample = document.createElement(theme.screenshots.length ? "button" : "span");
       sample.className = "palette-banner";
-      sample.setAttribute("aria-hidden", "true");
+      if (sample instanceof HTMLButtonElement) {
+        sample.type = "button";
+        sample.setAttribute("aria-label", `View ${theme.name} screenshots`);
+        sample.setAttribute("aria-haspopup", "dialog");
+        const caption = document.createElement("span");
+        caption.textContent = "Screenshots";
+        sample.append(caption);
+        sample.addEventListener("click", () => openScreenshots(theme));
+      } else {
+        sample.setAttribute("aria-hidden", "true");
+      }
       sample.style.background = `linear-gradient(118deg, ${theme.swatches.join(", ")})`;
       card.append(sample);
     } else {
@@ -373,15 +408,112 @@ function renderCatalog() {
   extras.hidden = catalog.addons.length === 0;
   document.querySelector("#no-addons").hidden = catalog.addons.length > 0;
   document.querySelector("#addon-hint").hidden = catalog.addons.length === 0;
-  const appList = document.querySelector("#apps");
+  renderDiagnostics();
+  filterThemes();
+}
 
-  for (const name of catalog.apps) {
-    const item = document.createElement("li");
-    item.textContent = name;
-    appList.append(item);
+function filterThemes() {
+  const query = themeSearch.value.trim().toLowerCase();
+  const appearance = themeAppearance.value;
+  let matches = 0;
+  for (const card of choices.querySelectorAll(".choice")) {
+    const theme = themeById(card.dataset.theme);
+    card.hidden =
+      !theme.name.toLowerCase().includes(query) ||
+      Boolean(appearance && !theme.appearance.includes(appearance));
+    if (!card.hidden) {
+      matches += 1;
+    }
+  }
+  for (const group of choices.children) {
+    group.hidden = !group.querySelector(".choice:not([hidden])");
   }
 
-  document.querySelector("#coverage").hidden = catalog.apps.length === 0;
+  const results = document.querySelector("#theme-results");
+  results.textContent =
+    query || appearance
+      ? matches === 0
+        ? "No themes match. Try another name or appearance."
+        : `${matches} ${matches === 1 ? "theme" : "themes"} found.`
+      : "";
+  results.hidden = !results.textContent;
+}
+
+function renderDiagnostics() {
+  const setups = {
+    swatcharr: ["Local service", "Check the saved palette and local bundle below."],
+    homepage: ["Custom CSS", "Check the Swatcharr import in custom.css, then reload Homepage."],
+    jellyfin: [
+      "Manual setup",
+      "Check Branding → Custom CSS in Jellyfin Web, then reload the page."
+    ],
+    stash: [
+      "Plugin setup",
+      "Look for Swatcharr in Settings → Plugins and reload plugins if needed."
+    ],
+    whisparr: ["Startup hook", "Check the Whisparr startup log and the mounted Swatcharr hook."]
+  };
+  const appList = document.querySelector("#apps");
+  for (const id of catalog.app_ids) {
+    const [method, instructions] = setups[id === "whisparr-alt" ? "whisparr" : id] ?? [
+      "Startup hook",
+      "Check the Swatcharr mounts and startup log, then reload the app."
+    ];
+    const item = document.createElement("li");
+    const name = document.createElement("strong");
+    const badge = document.createElement("span");
+    const detail = document.createElement("small");
+    name.textContent = bundled.apps[id];
+    badge.className = "integration-method";
+    badge.textContent = method;
+    detail.textContent = instructions;
+    item.append(name, badge, detail);
+    appList.append(item);
+  }
+  coverage.hidden = false;
+  downloadDiagnostics.hidden = offline;
+  if (offline) {
+    diagnosticsStatus.textContent =
+      "Preview only. This list shows setup methods for supported apps.";
+  }
+}
+
+async function refreshDiagnostics() {
+  if (offline || !coverage.open) {
+    return;
+  }
+  const currentRequest = ++diagnosticRequest;
+  diagnosticReport = undefined;
+  downloadDiagnostics.disabled = true;
+  diagnosticsStatus.textContent = "Checking local files…";
+  try {
+    const response = await fetch("/api/diagnostics", { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error("Diagnostics unavailable.");
+    }
+    const report = await response.json();
+    if (currentRequest !== diagnosticRequest) {
+      return;
+    }
+    diagnosticReport = report;
+    const selection = {
+      ready: "Saved palette is readable and its directory is writable.",
+      missing: "The saved palette file is missing.",
+      unrecognized: "The saved palette format is unrecognized.",
+      unreadable: "The saved palette could not be read.",
+      "read-only": "The saved palette directory is read-only."
+    };
+    const version = report.version === "local" ? "" : ` (${report.version})`;
+    const bundle = report.bundle_present
+      ? `Local integration bundle${version} is present.`
+      : "The local integration bundle is incomplete.";
+    diagnosticsStatus.textContent = `${bundle} ${selection[report.selection]} Check each app separately.`;
+    downloadDiagnostics.disabled = false;
+  } catch {
+    if (currentRequest === diagnosticRequest) {
+      diagnosticsStatus.textContent = "Diagnostics couldn’t load. Close and reopen to retry.";
+    }
+  }
 }
 
 function refreshControls() {
@@ -398,21 +530,24 @@ function refreshControls() {
   }
 
   themes.disabled = busy;
+  document.querySelector("#choose-theme").hidden =
+    theme.id !== "default" || catalog.addons.length === 0;
   document.querySelector("#addon-hint").textContent =
     theme.id === "default"
-      ? "Choose a theme to enable optional app changes."
+      ? "Add-ons need an active palette."
       : "Optional changes for individual apps.";
   showActiveTheme();
   form.dataset.dirty = String(difference());
+  document.querySelector("#preview-label").textContent = difference()
+    ? "Previewing"
+    : "Active theme";
   apply.disabled = busy || !difference();
   revert.hidden = !saved || !difference();
   revert.disabled = busy;
 }
 
-async function requestPreference(options = {}) {
-  const response = await fetch("/api/theme", { cache: "no-store", ...options });
-
-  if (response.status === 409 && !options.method) {
+async function readPreference(response, allowUnknown = false) {
+  if (response.status === 409 && allowUnknown) {
     return null;
   }
 
@@ -444,15 +579,17 @@ async function requestPreference(options = {}) {
 async function initialize() {
   try {
     if (offline) {
-      const bundled = globalThis.swatcharrCatalog;
-      catalog = { ...bundled, apps: Object.values(bundled.apps) };
+      catalog = { ...bundled, app_ids: Object.keys(bundled.apps) };
       document.querySelector("#local-tag").hidden = false;
       document.querySelector("#intro").textContent =
         "Try a palette on this page. Your stacks stay unchanged.";
-      document.querySelector("#coverage summary").textContent = "Apps supported by Swatcharr";
+      coverage.querySelector("summary").textContent = "App setup guide";
       saved = copyPreference(draft);
     } else {
-      const response = await fetch("/api/catalog", { cache: "no-store" });
+      const [response, preference] = await Promise.all([
+        fetch("/api/catalog", { cache: "no-store" }),
+        fetch("/api/theme", { cache: "no-store" })
+      ]);
 
       if (!response.ok) {
         throw new Error("The Swatcharr catalog could not load.");
@@ -482,7 +619,7 @@ async function initialize() {
         document.title = `Swatcharr · ${catalog.preset}`;
       }
 
-      saved = await requestPreference();
+      saved = await readPreference(preference, true);
     }
 
     renderCatalog();
@@ -509,6 +646,9 @@ async function initialize() {
 
 form.addEventListener("change", (event) => {
   const input = event.target;
+  if (input.name !== "theme" && input.name !== "addon") {
+    return;
+  }
 
   if (input.name === "theme") {
     draft.theme = input.value;
@@ -534,7 +674,8 @@ revert.addEventListener("click", () => {
   if (location.hash === "#addons") {
     navLinks[1].focus();
   } else {
-    choices.querySelector("input:checked").focus();
+    const visibleSelection = choices.querySelector(".choice:not([hidden]) input:checked");
+    (visibleSelection ?? themeSearch).focus();
   }
 });
 
@@ -552,13 +693,16 @@ form.addEventListener("submit", async (event) => {
   try {
     saved = offline
       ? copyPreference(draft)
-      : await requestPreference({
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(draft)
-        });
+      : await readPreference(
+          await fetch("/api/theme", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(draft)
+          })
+        );
     draft = copyPreference(saved);
     message(offline ? "Applied to this preview." : "Saved. Reload your apps to see the change.");
+    refreshDiagnostics();
   } catch (error) {
     message(
       error instanceof PreferenceError
@@ -572,6 +716,35 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+themeSearch.addEventListener("input", filterThemes);
+themeSearch.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+  }
+});
+themeAppearance.addEventListener("change", filterThemes);
+coverage.addEventListener("toggle", refreshDiagnostics);
+downloadDiagnostics.addEventListener("click", () => {
+  const report = new Blob([JSON.stringify(diagnosticReport, null, 2) + "\n"], {
+    type: "application/json"
+  });
+  const href = URL.createObjectURL(report);
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = "swatcharr-diagnostics.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1_000);
+});
+viewerApp.addEventListener("change", () => {
+  screenshotIndex = viewerApp.selectedIndex;
+  showScreenshot();
+});
+viewerCompare.addEventListener("click", () => {
+  const pressed = viewerCompare.getAttribute("aria-pressed") === "true";
+  viewerCompare.setAttribute("aria-pressed", String(!pressed));
+  showScreenshot();
+});
+
 selectedPreview.addEventListener("click", () => openScreenshots(themeById(draft.theme)));
 document.querySelector("#viewer-close").addEventListener("click", () => viewer.close());
 viewer.addEventListener("close", () => {
@@ -583,7 +756,11 @@ viewer.addEventListener("close", () => {
 document.querySelector("#viewer-prev").addEventListener("click", () => moveScreenshot(-1));
 document.querySelector("#viewer-next").addEventListener("click", () => moveScreenshot(1));
 viewer.addEventListener("keydown", (event) => {
-  if (viewedTheme && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+  if (
+    viewedTheme &&
+    event.target !== viewerApp &&
+    (event.key === "ArrowLeft" || event.key === "ArrowRight")
+  ) {
     event.preventDefault();
     moveScreenshot(event.key === "ArrowLeft" ? -1 : 1);
   }

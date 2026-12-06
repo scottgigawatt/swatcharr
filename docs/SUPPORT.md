@@ -18,6 +18,18 @@ Check that the user and group in `SWATCHARR_UID` and `SWATCHARR_GID` can write t
 
 First reload Swatcharr. If it remembers your choice, [check the integration for the affected app](integrations.md#choose-the-client-integration). Verify that it can read the shared state directory and its styles. After changing container mounts, recreate the affected container and reload its web interface.
 
+## Check Swatcharr's local files
+
+Open **Apps and diagnostics** under the theme preview. Swatcharr checks the local integration bundle and shared palette file, then lists the setup steps for each app configured for the stack. The bundle version is the version expected on the clients. Reload the apps and use their setup steps to confirm that they loaded it.
+
+Use **Download report** to save the result, or run this command from the standalone Compose project:
+
+```sh
+docker compose run --rm --no-deps swatcharr --doctor
+```
+
+The report contains the Swatcharr version, local file status, and configured app IDs. It excludes server addresses, paths, credentials, and saved theme contents. The check reads local files without creating or changing the saved selection.
+
 ## Ask for help or report a problem
 
 For setup questions, use [Swatcharr Discussions](https://github.com/scottgigawatt/swatcharr/discussions). To [report a reproducible defect](https://github.com/scottgigawatt/swatcharr/issues/new?template=bug-report.md), include the Swatcharr version, affected web app and browser, and whether the preference survives a reload. Remove hostnames, credentials and private configuration. For suspected vulnerabilities, follow the [security policy](SECURITY.md).
