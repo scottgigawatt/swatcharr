@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import re
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 from pathlib import Path
@@ -31,6 +32,7 @@ class Theme(TypedDict):
     swatches: list[str]
     screenshots: list[str]
     collection: NotRequired[Literal["original", "gradient", "studio"]]
+    appearance: list[Literal["light", "dark", "gradient"]]
 
 
 class Addon(TypedDict):
@@ -49,6 +51,15 @@ class Catalog(TypedDict):
     themes: list[Theme]
     addons: list[Addon]
     apps: dict[str, str]
+
+
+class DoctorReport(TypedDict):
+    """Read-only findings for the local bundle and selection."""
+
+    version: str
+    bundle_present: bool
+    selection: Literal["ready", "missing", "unrecognized", "unreadable", "read-only"]
+    app_ids: list[str]
 
 
 class Selection(NamedTuple):
@@ -112,7 +123,9 @@ for theme in CATALOG["themes"]:
     if not theme["screenshots"]:
         continue
 
-    for subject in ("banner", *theme["screenshots"]):
+    has_banner = theme["id"] != "default" and "collection" not in theme
+    subjects = ["banner", *theme["screenshots"]] if has_banner else theme["screenshots"]
+    for subject in subjects:
         filename = f"previews/{theme['id']}-{subject}.webp"
         PUBLIC_FILES[f"/{filename}"] = (filename, "image/webp")
 
@@ -170,6 +183,38 @@ def save_theme(
         Path(temporary.name).unlink(missing_ok=True)
 
 
+def diagnose(selection: Path, bundle: Path, services: list[str], version: str) -> DoctorReport:
+    """Check local integration files and selection health without contacting apps or writing state."""
+    report: DoctorReport = {
+        "version": version,
+        "bundle_present": all(
+            (bundle / name).is_file()
+            for name in (
+                "hooks/90-swatcharr.sh",
+                "hooks/91-swatcharr.sh",
+                "assets/shared/original-base.css",
+                "integrations/stash/swatcharr.yml",
+            )
+        ),
+        "selection": "ready",
+        "app_ids": [key for key in CATALOG["apps"] if key in services],
+    }
+
+    try:
+        read_selection(selection)
+    except FileNotFoundError:
+        report["selection"] = "missing"
+    except ValueError:
+        report["selection"] = "unrecognized"
+    except OSError:
+        report["selection"] = "unreadable"
+    else:
+        if not os.access(selection.parent, os.W_OK | os.X_OK):
+            report["selection"] = "read-only"
+
+    return report
+
+
 def trusted_host(authority: str, allowed_host: str) -> bool:
     """Allow local names, literal addresses, or an explicitly configured DNS hostname."""
     if not re.fullmatch(r"[a-zA-Z0-9.:\[\]-]+", authority):
@@ -219,12 +264,17 @@ class PickerHandler(BaseHTTPRequestHandler):
     allowed_host = os.environ.get("SWATCHARR_ALLOWED_HOST", "")
     timeout = 10
 
-    def respond(self, status: int, content_type: str, body: bytes) -> None:
-        """Send a complete, non-cacheable response with an explicit content type."""
+    def respond(
+        self, status: int, content_type: str, body: bytes, *, etag: str | None = None
+    ) -> None:
+        """Send an API response or a bundled asset with a cache validator."""
         self.send_response(status)
         self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        if status != 304:
+            self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "private, no-cache" if etag else "no-store")
+        if etag:
+            self.send_header("ETag", etag)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
             "Content-Security-Policy",
@@ -232,7 +282,8 @@ class PickerHandler(BaseHTTPRequestHandler):
             "img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
         )
         self.end_headers()
-        self.wfile.write(body)
+        if body:
+            self.wfile.write(body)
 
     def json_response(
         self,
@@ -271,7 +322,15 @@ class PickerHandler(BaseHTTPRequestHandler):
                 themes=CATALOG["themes"],
                 addons=self.available_addons(),
                 apps=self.available_apps(),
+                app_ids=[key for key in CATALOG["apps"] if key in self.services],
             )
+            return
+
+        if path == "/api/diagnostics":
+            report = diagnose(
+                self.selection, self.app_dir.parent, self.services, self.build_version
+            )
+            self.respond(200, "application/json", json.dumps(report).encode("utf-8"))
             return
 
         if path == "/api/theme":
@@ -332,7 +391,12 @@ class PickerHandler(BaseHTTPRequestHandler):
             )
             return
 
-        self.respond(200, content_type, content)
+        etag = f'"{sha256(content).hexdigest()}"'
+        validators = self.headers.get("If-None-Match", "").split(",")
+        if any(value.strip().removeprefix("W/") in {etag, "*"} for value in validators):
+            self.respond(304, content_type, b"", etag=etag)
+        else:
+            self.respond(200, content_type, content, etag=etag)
 
     def do_POST(self) -> None:
         """Accept a supported theme from the picker origin."""
@@ -450,10 +514,25 @@ def main() -> None:
     parser.add_argument(
         "--state-dir", type=Path, default=Path("/state"), help="Writable theme state."
     )
+    parser.add_argument("--doctor", action="store_true", help="Print a redacted diagnostic report.")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
-    selection = Path(args.state_dir) / "selected.css"
+    selection = args.state_dir / "selected.css"
+    if args.doctor:
+        print(
+            json.dumps(
+                diagnose(
+                    selection,
+                    PickerHandler.app_dir.parent,
+                    PickerHandler.services,
+                    PickerHandler.build_version,
+                ),
+                indent=2,
+            )
+        )
+        return
+
     selection.parent.mkdir(parents=True, exist_ok=True)
 
     if not selection.exists():

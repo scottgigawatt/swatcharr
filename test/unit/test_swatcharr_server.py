@@ -9,6 +9,8 @@
 """Test the local Swatcharr picker with disposable files and an ephemeral loopback port."""
 
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from http.client import HTTPConnection
@@ -258,6 +260,78 @@ class SwatcharrServerTests(unittest.TestCase):
             )
         self.assertEqual(logs.records[0].getMessage(), "Saved theme nord (add-ons: none).")
         self.assertEqual(read_selection(self.selection).theme, "nord")
+
+    def test_bundled_assets_revalidate_and_preferences_stay_fresh(self) -> None:
+        """Revalidate cached assets without caching mutable stack state."""
+        asset = self.directory / "index.html"
+        asset.write_text("bundled picker")
+        connection = HTTPConnection("127.0.0.1", self.server.server_port, timeout=3)
+        self.addCleanup(connection.close)
+
+        connection.request("GET", "/")
+        response = connection.getresponse()
+        self.assertEqual(response.getheader("Cache-Control"), "private, no-cache")
+        validator = response.getheader("ETag")
+        assert validator is not None
+        self.assertEqual(response.read(), b"bundled picker")
+        self.assertEqual(
+            self.request("GET", "/", headers={"If-None-Match": f"W/{validator}"}), (304, b"")
+        )
+
+        asset.write_text("updated picker")
+        self.assertEqual(
+            self.request("GET", "/", headers={"If-None-Match": validator}),
+            (200, b"updated picker"),
+        )
+
+        for route in ("/api/catalog", "/api/theme", "/api/diagnostics"):
+            with self.subTest(route=route):
+                connection.request("GET", route, headers={"If-None-Match": "*"})
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                self.assertIsNone(response.getheader("ETag"))
+                response.read()
+
+    def test_diagnostics_report_is_redacted_and_read_only(self) -> None:
+        """Distinguish a working, missing, and invalid selection without modifying it."""
+        code, payload = self.request("GET", "/api/diagnostics")
+        self.assertEqual(code, 200)
+        report = json.loads(payload)
+        self.assertEqual(set(report), {"version", "bundle_present", "selection", "app_ids"})
+        self.assertEqual(report["selection"], "ready")
+        self.selection.unlink()
+        self.assertEqual(
+            json.loads(self.request("GET", "/api/diagnostics")[1])["selection"], "missing"
+        )
+        self.assertFalse(self.selection.exists())
+
+        self.selection.write_text("operator content")
+        self.assertEqual(
+            json.loads(self.request("GET", "/api/diagnostics")[1])["selection"], "unrecognized"
+        )
+        self.assertEqual(self.selection.read_text(), "operator content")
+
+    def test_doctor_command_does_not_initialize_state(self) -> None:
+        """Run the actual CLI with a missing selection directory."""
+        directory = self.directory / "missing"
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(PickerHandler.app_dir / "server.py"),
+                "--state-dir",
+                str(directory),
+                "--doctor",
+            ],
+            capture_output=True,
+            check=True,
+            timeout=5,
+        )
+        report = json.loads(result.stdout)
+        self.assertEqual(report["selection"], "missing")
+        self.assertTrue(report["bundle_present"])
+        self.assertFalse(directory.exists())
 
     def test_serves_only_picker_assets(self) -> None:
         """The page loads from the bundle, while state and Python source remain private."""

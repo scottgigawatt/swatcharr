@@ -64,16 +64,35 @@
           <section class="gallery" id="themes-page" aria-labelledby="themes-heading">
             <fieldset id="themes" disabled>
               <legend id="themes-heading">Themes</legend>
-              <p class="hint">
-                Select a swatch to preview it. Theme.park banners open app screenshots.
-              </p>
+              <p class="hint">Select a swatch to preview it, or open its app screenshots.</p>
+              <div class="theme-filters">
+                <label>
+                  Search themes
+                  <input type="search" id="theme-search" placeholder="Theme name" />
+                </label>
+                <label>
+                  Appearance
+                  <span class="select-control">
+                    <select id="theme-appearance">
+                      <option value="">All appearances</option>
+                      <option value="light">Light</option>
+                      <option value="dark">Dark</option>
+                      <option value="gradient">Gradient</option>
+                    </select>
+                  </span>
+                </label>
+              </div>
+              <p class="hint" id="theme-results" role="status"></p>
               <div id="choices"></div>
             </fieldset>
           </section>
 
           <section class="gallery" id="addons" aria-labelledby="addons-heading" hidden>
             <h2 id="addons-heading">Add-ons</h2>
-            <p class="hint" id="addon-hint">Optional changes for individual apps.</p>
+            <p class="hint">
+              <span id="addon-hint">Optional changes for individual apps.</span>
+              <a id="choose-theme" href="#themes" hidden>Choose a theme</a>
+            </p>
             <p id="no-addons" hidden>None of the apps in this stack have optional add-ons.</p>
             <div id="extras">
               <div id="addon-choices"></div>
@@ -91,7 +110,7 @@
                 <span>View screenshots</span>
               </button>
               <div class="summary-body">
-                <p class="section-label">Selected theme</p>
+                <p class="section-label" id="preview-label">Selected theme</p>
                 <h2 id="selected-name">Loading…</h2>
                 <div class="actions">
                   <button type="submit" id="apply" disabled>Apply theme</button>
@@ -101,8 +120,17 @@
               </div>
             </div>
             <details class="coverage" id="coverage" hidden>
-              <summary>Apps in this stack</summary>
-              <ul id="apps"></ul>
+              <summary>Apps and diagnostics</summary>
+              <div class="diagnostics">
+                <p class="hint" id="diagnostics-status" role="status"></p>
+                <button type="button" id="download-diagnostics" hidden disabled>
+                  Download report
+                </button>
+                <ul id="apps" aria-label="App setup methods"></ul>
+                <a class="hint" href="https://scottgigawatt.github.io/swatcharr/integrations/">
+                  Integration guide
+                </a>
+              </div>
             </details>
           </aside>
         </form>
@@ -160,6 +188,17 @@
       <div class="viewer-head">
         <h2 id="viewer-title">Theme screenshots</h2>
         <button type="button" id="viewer-close" autofocus>Close</button>
+      </div>
+      <div class="viewer-options" id="viewer-options" hidden>
+        <label>
+          App
+          <span class="select-control">
+            <select id="viewer-app"></select>
+          </span>
+        </label>
+        <button type="button" id="viewer-compare" aria-pressed="false" hidden>
+          Compare with App default
+        </button>
       </div>
       <figure class="viewer-frame">
         <figcaption id="viewer-caption" aria-live="polite"></figcaption>

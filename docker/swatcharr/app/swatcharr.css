@@ -392,6 +392,59 @@ legend {
   margin-bottom: 0.85rem;
 }
 
+.theme-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8.5rem, auto);
+  gap: 0.65rem;
+  margin-block: 0.75rem;
+}
+
+.theme-filters label,
+.viewer-options label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.theme-filters input,
+.select-control select {
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+
+/* Reserve space for the same inset chevron on every dropdown. */
+.select-control {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.select-control select {
+  appearance: none;
+  padding-inline-end: 2.25rem;
+}
+
+.select-control::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 1rem;
+  width: 0.46rem;
+  height: 0.46rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+  content: "";
+}
+
 .theme-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -438,7 +491,7 @@ legend {
   cursor: pointer;
 }
 
-/* The official artwork opens a screenshot viewer. The swatch below selects the palette. */
+/* The banner opens screenshots when available. The swatch selects the palette. */
 .theme-banner,
 .palette-banner,
 .native-banner {
@@ -451,6 +504,20 @@ legend {
   border: 0;
   border-radius: 0.74rem 0.74rem 0 0;
   overflow: hidden;
+}
+
+button.palette-banner {
+  text-align: start;
+}
+
+button.palette-banner span {
+  position: absolute;
+  inset: auto 0.35rem 0.35rem auto;
+  border-radius: 0.3rem;
+  padding: 0.12rem 0.35rem;
+  background: #151922ed;
+  color: #fff;
+  font-size: 0.72rem;
 }
 
 .theme-banner img {
@@ -733,6 +800,11 @@ summary:focus-visible,
   margin-bottom: 0.75rem;
 }
 
+#choose-theme {
+  color: var(--ink);
+  margin-inline-start: 0.2rem;
+}
+
 .addon-card {
   display: grid;
   grid-template-rows: auto 1fr;
@@ -822,11 +894,47 @@ summary:focus-visible,
   font-size: 0.87rem;
 }
 
+.diagnostics {
+  margin-top: 0.5rem;
+}
+
 #apps {
+  list-style: none;
+  columns: auto;
   margin: 0.65rem 0 0;
-  padding-left: 1.3rem;
-  columns: 2;
-  column-gap: 2rem;
+  padding: 0;
+}
+
+.diagnostics li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.45rem;
+  padding-block: 0.45rem;
+  border-top: 1px solid var(--line);
+}
+
+.diagnostics li strong {
+  color: var(--ink);
+}
+
+.diagnostics li small {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+}
+
+.integration-method {
+  font-size: 0.73rem;
+}
+
+#download-diagnostics {
+  min-height: 2.3rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.82rem;
 }
 
 /* Keep the entire screenshot visible beside its controls in landscape and portrait browsers. */
@@ -868,18 +976,30 @@ summary:focus-visible,
   color: var(--ink);
 }
 
+.viewer-options {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 0.7rem;
+}
+
+#viewer-compare[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
 .viewer-frame {
   margin: 0.65rem 0;
 }
 
 #viewer-image {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
   max-height: 65vh;
-  object-fit: contain;
+  margin-inline: auto;
   border-radius: 0.4rem;
-  background: #11151c;
 }
 
 #viewer-caption {
@@ -1041,8 +1161,10 @@ summary:focus-visible,
   .theme-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  #apps {
-    columns: 1;
+@media (max-width: 360px) {
+  .theme-filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
