@@ -40,8 +40,8 @@ body {
   isolation: isolate;
   min-height: 100vh;
   margin: 0;
-  background: var(--main-bg-color, #141821);
-  background-attachment: scroll;
+  background: var(--picker-background, var(--main-bg-color, #141821));
+  background-attachment: var(--picker-background-attachment, scroll);
   display: flex;
   flex-direction: column;
 }

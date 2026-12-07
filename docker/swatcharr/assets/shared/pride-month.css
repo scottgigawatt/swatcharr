@@ -10,18 +10,22 @@
 
 :root {
   color-scheme: dark;
-  --main-bg-color:
-    linear-gradient(
-        110deg,
-        #fd6d72 0 16.6%,
-        #fdaa64 16.6% 33.3%,
-        #ffe175 33.3% 50%,
-        #78d9a2 50% 66.6%,
-        #6dbbf0 66.6% 83.3%,
-        #bd92f6 83.3%
-      )
-      top / 100% 0.45rem no-repeat,
-    #20212b;
+  --pride-stripes: linear-gradient(
+    110deg,
+    #fd6d72 0 16.6%,
+    #fdaa64 16.6% 33.3%,
+    #ffe175 33.3% 50%,
+    #78d9a2 50% 66.6%,
+    #6dbbf0 66.6% 83.3%,
+    #bd92f6 83.3%
+  );
+  --main-bg-color: var(--pride-stripes) top / 100% 0.45rem no-repeat, #20212b;
+
+  /* Shade the full rainbow behind the picker's controls to keep text readable. */
+  --picker-background:
+    linear-gradient(rgb(20 24 33 / 65%), rgb(20 24 33 / 65%)), var(--pride-stripes);
+  --picker-background-attachment: fixed;
+
   --original-panel: #292936;
   --original-ribbon: #a58bfb;
   --button-color: #fbd581;
