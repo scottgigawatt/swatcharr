@@ -1,0 +1,46 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * base.css: Map the shared palette onto the stock qBittorrent Web UI.
+ */
+
+:root[data-swatcharr-app="qbittorrent"] {
+  --color-text-default: var(--text);
+  --color-text-disabled: var(--text-muted);
+  --color-text-blue: var(--link-color);
+  --color-text-white: var(--label-text-color);
+  --color-accent-blue: rgb(var(--accent-color));
+  --color-background-default: color-mix(in srgb, var(--text) 10%, transparent);
+  --color-background-blue: var(--button-color);
+  --color-background-hover: var(--button-color);
+  --color-border-default: color-mix(in srgb, var(--text) 28%, transparent);
+  --color-border-blue: rgb(var(--accent-color));
+}
+
+:root[data-swatcharr-app="qbittorrent"] body {
+  background: var(--main-bg-color);
+}
+
+/* Keep headers, controls, and dialogs readable over the palette background. */
+:root[data-swatcharr-app="qbittorrent"]
+  :is(
+    body:not(:has(#desktop)),
+    .mocha,
+    .contextMenu,
+    #desktopNavbar li ul,
+    .dynamicTableFixedHeaderDiv table,
+    select,
+    textarea,
+    button,
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])
+  ) {
+  background: var(--modal-bg-color);
+}
+
+/* Make focus visible against both light and dark palette surfaces. */
+:root[data-swatcharr-app="qbittorrent"] :focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -2px;
+}

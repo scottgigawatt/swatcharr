@@ -147,8 +147,9 @@ function showScreenshot() {
   }
   const comparing = viewerCompare.getAttribute("aria-pressed") === "true";
   const theme = comparing ? native : viewedTheme;
-  document.querySelector("#viewer-credit").textContent =
-    app === "radarr" ? "Captured by Swatcharr" : "Official theme.park preview";
+  document.querySelector("#viewer-credit").textContent = ["sonarr", "bazarr"].includes(app)
+    ? "Official theme.park preview"
+    : "Captured by Swatcharr";
   viewerApp.value = app;
   presentScreenshot(
     previewImage(theme, app),
@@ -574,6 +575,10 @@ function renderDiagnostics() {
     jellyfin: [
       "Manual setup",
       "Check Branding → Custom CSS in Jellyfin Web, then reload the page."
+    ],
+    qbittorrent: [
+      "Alternate Web UI",
+      "Check Use alternative Web UI and the version-matched Swatcharr folder in qBittorrent."
     ],
     stash: [
       "Plugin setup",

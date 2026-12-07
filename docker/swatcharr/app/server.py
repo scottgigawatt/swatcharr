@@ -194,6 +194,7 @@ def diagnose(selection: Path, bundle: Path, services: list[str], version: str) -
                 "hooks/91-swatcharr.sh",
                 "assets/shared/original-base.css",
                 "integrations/stash/swatcharr.yml",
+                "integrations/qbittorrent/prepare.py",
             )
         ),
         "selection": "ready",

@@ -32,3 +32,7 @@ Wikimedia Commons provides the poster files below with public-domain notices. Th
 | The Kid (1921) | [Wikimedia Commons file](https://commons.wikimedia.org/wiki/File:The_Kid_%281921%29_poster.jpg) |
 | The Navigator (1924) | [Wikimedia Commons file](https://commons.wikimedia.org/wiki/File:The_Navigator_%281924%29_Window_Card.jpg) |
 | The Phantom of the Opera (1925) | [Wikimedia Commons file](https://commons.wikimedia.org/wiki/File:Phantom_of_the_opera_1925_poster.jpg) |
+
+## qBittorrent gallery
+
+Swatcharr captured App default, Dracula, and Field Notes in the stock qBittorrent 5.3.1 Web UI with six synthetic torrents without trackers. The screenshots omit the storage and connection status bar.

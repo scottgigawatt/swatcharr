@@ -45,6 +45,8 @@ for attempt in range(30):
 bundle = Path("/opt/swatcharr")
 assert (bundle / "hooks/90-swatcharr.sh").stat().st_mode & 0o111
 assert (bundle / "assets/shared/dracula.css").is_file()
+assert (bundle / "assets/qbittorrent/base.css").is_file()
+assert (bundle / "integrations/qbittorrent/prepare.py").is_file()
 manifest = (bundle / "integrations/stash/swatcharr.yml").read_text()
 assert sys.argv[1] and f"version: {json.dumps(sys.argv[1])}" in manifest.split("\n")
 assert Path("/state/selected.css").is_file()
