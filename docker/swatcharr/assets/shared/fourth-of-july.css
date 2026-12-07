@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * fourth-of-july.css: Define the Fourth of July palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: linear-gradient(145deg, #253c6c, #182642 57%, #622d40);
+  --original-panel: #233453;
+  --original-ribbon: #ff8897;
+  --button-color: #f4f6ff;
+  --button-text: #181724;
+  --accent-color: 244, 246, 255;
+  --text: #fbf8ff;
+  --text-muted: #cad9ee;
+}

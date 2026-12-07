@@ -1,6 +1,6 @@
 # Swatcharr 🎨🏴‍☠️
 
-Swatcharr gives the web apps in a self-hosted media stack one shared palette. Preview eighteen original Swatcharr themes or eleven theme.park palettes, choose any add-ons, and reload participating apps after applying the selection. Each app serves the styles from its own address. Choose **App default** to restore its original appearance.
+Swatcharr gives the web apps in a self-hosted media stack one shared palette. Preview 42 original Swatcharr palettes or eleven theme.park palettes, choose any add-ons, and reload participating apps after applying the selection. Each app serves the styles from its own address. Choose **App default** to restore its original appearance.
 
 <!-- markdownlint-disable-next-line MD033 MD041 -->
 <hr />
@@ -75,7 +75,9 @@ Swatcharr gives the web apps in a self-hosted media stack one shared palette. Pr
 
 [Run Swatcharr standalone](#quickstart) or [enable Swatcharr in Plundarr](https://github.com/scottgigawatt/plundarr/tree/main/docker/services/swatcharr#enable-the-picker). If Swatcharr is already running, [connect your applications](https://scottgigawatt.github.io/swatcharr/integrations/#choose-the-client-integration).
 
-[![The standalone Swatcharr picker showing the palette choices and Apply theme control](docs/assets/images/picker.webp)](docs/assets/images/picker.webp)
+![Swatcharr switches between Sundial, Ice Relay, Oil Slick, and Paper Kites.](docs/assets/images/picker.gif)
+
+[View the still image](docs/assets/images/picker.webp) · [Compare all 54 palette choices](https://scottgigawatt.github.io/swatcharr/palette-gallery/)
 
 ## Quickstart
 
@@ -117,7 +119,7 @@ The picker saves the selection in `state/selected.css`. Back up that file to pre
 
 ## Choose an image and manage Swatcharr
 
-The standalone chart uses the stable `latest` tag from GHCR. For a repeatable deployment, set `SWATCHARR_TAG` in `.env` to an exact release such as `0.1.1`. To pull from Docker Hub, set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr`. Both registries publish the same image for `linux/amd64`, `linux/arm64`, and `linux/arm/v7`.
+The standalone chart uses the stable `latest` tag from GHCR. For a repeatable deployment, set `SWATCHARR_TAG` in `.env` to an exact [stable release](https://github.com/scottgigawatt/swatcharr/releases/latest) without the leading `v`. To pull from Docker Hub, set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr`. Both registries publish the same image for `linux/amd64`, `linux/arm64`, and `linux/arm/v7`.
 
 | Task | From the directory containing your Compose file |
 | --- | --- |

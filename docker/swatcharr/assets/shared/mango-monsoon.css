@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * mango-monsoon.css: Define the Mango Monsoon palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 97% 0%, #e9a43748, transparent 44%),
+    linear-gradient(130deg, #143040, #20554f 54%, #514328);
+  --original-panel: #183742;
+  --original-ribbon: #73d8bd;
+  --button-color: #ffca71;
+  --button-text: #181724;
+  --accent-color: 255, 202, 113;
+  --text: #fff4dd;
+  --text-muted: #d6dfd5;
+}

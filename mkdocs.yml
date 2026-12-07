@@ -34,6 +34,7 @@ edit_uri: edit/main/docs/
 nav:
   - Start here:
       - Overview: index.md
+      - Palette gallery: palette-gallery.md
       - Run the picker: quickstart.md
   - Connect apps:
       - App integrations: integrations.md
@@ -148,6 +149,13 @@ plugins:
             show_symbol_type_heading: true
             show_symbol_type_toc: true
             signature_crossrefs: true
+
+#
+# Publish the picker screenshots and render the stable image version.
+#
+hooks:
+  - overrides/palette-gallery.py
+  - overrides/release-version.py
 
 #
 # List every supported Markdown construct explicitly so rendering behavior is

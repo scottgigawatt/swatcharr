@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * dia-de-muertos.css: Define the Día de Muertos palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 87% 0%, #a35a435d, transparent 44%),
+    radial-gradient(ellipse at 20% 5%, #664084, transparent 49%), #282039;
+  --original-panel: #39273e;
+  --original-ribbon: #f18dbd;
+  --button-color: #ffba6e;
+  --button-text: #181724;
+  --accent-color: 255, 186, 110;
+  --text: #fdf0ff;
+  --text-muted: #e6cedf;
+}

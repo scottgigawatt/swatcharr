@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * halloween.css: Define the Halloween palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 84% 6%, #a14c384f, transparent 43%),
+    linear-gradient(144deg, #331744, #1d1328 65%);
+  --original-panel: #291c35;
+  --original-ribbon: #c592ff;
+  --button-color: #ffac55;
+  --button-text: #181724;
+  --accent-color: 255, 172, 85;
+  --text: #fff0e7;
+  --text-muted: #e8cce6;
+}

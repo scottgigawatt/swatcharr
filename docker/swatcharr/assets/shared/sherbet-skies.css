@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * sherbet-skies.css: Define the Sherbet Skies palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color: linear-gradient(128deg, #f4c1da 6%, #ffd9bc 48%, #d5c4ff 96%);
+  --original-panel: #fcf1fb;
+  --original-ribbon: #d881bc;
+  --button-color: #702674;
+  --button-text: #fff6e9;
+  --accent-color: 112, 38, 116;
+  --text: #362444;
+  --text-muted: #634e68;
+}

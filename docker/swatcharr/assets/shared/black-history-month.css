@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * black-history-month.css: Define the Black History Month palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: linear-gradient(143deg, #59272c, #1c1d1c 46%, #244535);
+  --original-panel: #252823;
+  --original-ribbon: #84c28b;
+  --button-color: #efd076;
+  --button-text: #181724;
+  --accent-color: 239, 208, 118;
+  --text: #fff5de;
+  --text-muted: #dcd7c3;
+}

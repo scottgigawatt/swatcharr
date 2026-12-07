@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * juneteenth.css: Define the Juneteenth palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: linear-gradient(151deg, #263e73 0 50%, #3d2a4c 50.2% 75%, #59283d 75.2%);
+  --original-panel: #28365a;
+  --original-ribbon: #ff8a9b;
+  --button-color: #f5f4ff;
+  --button-text: #181724;
+  --accent-color: 245, 244, 255;
+  --text: #fff3f5;
+  --text-muted: #dbdbf1;
+}

@@ -35,13 +35,9 @@ class SwatcharrAssetsTests(unittest.TestCase):
             for subject in theme["screenshots"]:
                 expected.add(f"{theme['id']}-{subject}.webp")
 
-        native = set(CATALOG["themes"][0]["screenshots"])
-        originals = [
-            theme for theme in CATALOG["themes"] if theme.get("collection") and theme["screenshots"]
-        ]
-        self.assertEqual(len(originals), 3)
-        for theme in originals:
-            self.assertTrue(set(theme["screenshots"]).issubset(native))
+        for theme in CATALOG["themes"]:
+            with self.subTest(theme=theme["id"]):
+                self.assertEqual(theme["screenshots"][0], "radarr")
 
         expected.update(f"addon-{addon['id']}.webp" for addon in CATALOG["addons"])
 
@@ -111,9 +107,9 @@ class SwatcharrAssetsTests(unittest.TestCase):
 
     def test_original_collections_use_local_color_roles(self) -> None:
         """Each original uses one palette file and the same local color contract."""
-        for collection in ("original", "gradient", "studio"):
+        for collection, count in (("original", 9), ("gradient", 9), ("studio", 9), ("holiday", 15)):
             themes = [theme for theme in CATALOG["themes"] if theme.get("collection") == collection]
-            self.assertEqual(len(themes), 6)
+            self.assertEqual(len(themes), count)
 
             for theme in themes:
                 with self.subTest(theme=theme["id"]):

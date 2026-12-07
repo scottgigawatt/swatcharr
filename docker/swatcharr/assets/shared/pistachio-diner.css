@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * pistachio-diner.css: Define the Pistachio Diner palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color: #e5edcf;
+  --original-panel: #fff6e2;
+  --original-ribbon: #81a96f;
+  --button-color: #941f37;
+  --button-text: #fff6e9;
+  --accent-color: 148, 31, 55;
+  --text: #302820;
+  --text-muted: #58453e;
+}

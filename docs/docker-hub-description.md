@@ -1,6 +1,6 @@
 # Swatcharr 🎨
 
-Preview eighteen original Swatcharr themes and eleven theme.park palettes. Share one selection across the web apps in your media stack. Swatcharr serves its gallery and styles locally. Each connected app reads the same saved selection.
+Preview 42 original Swatcharr palettes and eleven theme.park palettes. Share one selection across the web apps in your media stack. Swatcharr serves its gallery and styles locally. Each connected app reads the same saved selection.
 
 ## Run Swatcharr
 

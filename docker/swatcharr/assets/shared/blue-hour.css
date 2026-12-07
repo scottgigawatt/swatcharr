@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * blue-hour.css: Define the Blue Hour palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: linear-gradient(142deg, #233b7a 0%, #2b245c 49%, #542647 100%);
+  --original-panel: #28284f;
+  --original-ribbon: #e6a6ef;
+  --button-color: #bfcaff;
+  --button-text: #181724;
+  --accent-color: 191, 202, 255;
+  --text: #f5f1ff;
+  --text-muted: #d8cbe9;
+}

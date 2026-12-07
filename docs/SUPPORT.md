@@ -20,7 +20,7 @@ First reload Swatcharr. If it remembers your choice, [check the integration for 
 
 ## Check Swatcharr's local files
 
-Open **Apps and diagnostics** under the theme preview. Swatcharr checks the local integration bundle and shared palette file, then lists the setup steps for each app configured for the stack. The bundle version is the version expected on the clients. Reload the apps and use their setup steps to confirm that they loaded it.
+Open **Apps & diagnostics** from the top navigation. **Saved palette** shows whether Swatcharr can read the shared stylesheet and write to its directory. **Integration files** shows whether expected files are present in the Swatcharr container and identifies the version. Use the steps under **Apps in this stack** to check each client after reloading it.
 
 Use **Download report** to save the result, or run this command from the standalone Compose project:
 

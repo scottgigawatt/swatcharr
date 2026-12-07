@@ -1,12 +1,14 @@
 # Choose a palette for your media apps 🎨
 
-Swatcharr lets you preview eighteen original themes and eleven theme.park palettes, choose one, and apply it across the web apps in your media stack. Each connected app serves its styles locally. Choose **App default** whenever you want the apps to use their original colors.
+Swatcharr lets you preview 42 original Swatcharr palettes and eleven theme.park palettes, choose one, and apply it across the web apps in your media stack. Each connected app serves its styles locally. Choose **App default** whenever you want the apps to use their original colors.
 
 ## Start Swatcharr
 
 [Run Swatcharr with Docker Compose](quickstart.md) to open the gallery and save your first palette. If you use Plundarr, [enable Swatcharr in your generated stack](https://github.com/scottgigawatt/plundarr/tree/main/docker/services/swatcharr#enable-the-picker). Each stack keeps its own selection.
 
-[![Swatcharr's standalone gallery with palette choices and the Apply theme control](assets/images/picker.webp)](assets/images/picker.webp)
+![Swatcharr switches between Sundial, Ice Relay, Oil Slick, and Paper Kites.](assets/images/picker.gif)
+
+[View the still image](assets/images/picker.webp) · [Compare all 54 palette choices](palette-gallery.md)
 
 ## Connect and manage your apps
 

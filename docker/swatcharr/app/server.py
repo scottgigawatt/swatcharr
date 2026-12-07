@@ -31,7 +31,7 @@ class Theme(TypedDict):
     name: str
     swatches: list[str]
     screenshots: list[str]
-    collection: NotRequired[Literal["original", "gradient", "studio"]]
+    collection: NotRequired[Literal["original", "gradient", "studio", "holiday"]]
     appearance: list[Literal["light", "dark", "gradient"]]
 
 
