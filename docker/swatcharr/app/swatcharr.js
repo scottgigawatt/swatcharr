@@ -52,6 +52,8 @@ let visibleTheme;
 let requestedTheme;
 let previewRequest = 0;
 let runningTransition;
+let backgroundFade;
+let thumbnailFade;
 let viewedTheme;
 let screenshotIndex = 0;
 let screenshotRequest = 0;
@@ -228,7 +230,7 @@ function updateTransitionSettings(preference) {
   transitionDuration.setAttribute("aria-valuetext", duration);
   transitionDuration.disabled = reducedMotion.matches || preference.effect === "instant";
   document.querySelector("#motion-status").hidden = !reducedMotion.matches;
-  document.documentElement.style.setProperty("--palette-duration", duration);
+  document.documentElement.style.setProperty("--palette-duration", `${transitionDuration.value}ms`);
 }
 
 function restoreTransitionSettings() {
@@ -286,12 +288,30 @@ function paintTheme(theme) {
   }
 }
 
+// Keep the previous wallpaper behind the controls while the new palette takes over.
+function fadePreviousBackground() {
+  const backdrop = document.createElement("div");
+  backdrop.className = "previous-palette-background";
+  backdrop.setAttribute("aria-hidden", "true");
+  backdrop.style.background = getComputedStyle(document.body).background;
+  document.body.prepend(backdrop);
+
+  const animation = backdrop.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: Number(transitionDuration.value),
+    easing: "ease-in-out"
+  });
+  animation.finished.then(
+    () => backdrop.remove(),
+    () => backdrop.remove()
+  );
+  return animation;
+}
+
 function commitPreview(theme, link, request) {
   runningTransition?.skipTransition();
   const effect = !visibleTheme || reducedMotion.matches ? "instant" : transitionEffect.value;
   const root = document.documentElement;
-  root.dataset.previewEffect =
-    effect === "crossfade" && !document.startViewTransition ? "blend" : effect;
+  root.dataset.previewEffect = effect;
 
   const paint = () => {
     if (request !== previewRequest) {
@@ -319,8 +339,18 @@ function commitPreview(theme, link, request) {
         runningTransition = undefined;
       }
     });
-  } else {
-    paint();
+    return;
+  }
+
+  if (effect !== "instant") {
+    backgroundFade = fadePreviousBackground();
+  }
+  paint();
+  if (effect === "crossfade" && !selectedPreview.hidden) {
+    thumbnailFade = selectedPreview.querySelector("img").animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: Number(transitionDuration.value),
+      easing: "ease-in-out"
+    });
   }
 }
 
@@ -334,6 +364,8 @@ function previewTheme(theme) {
   pendingStylesheet?.remove();
   pendingStylesheet = null;
   runningTransition?.skipTransition();
+  backgroundFade?.cancel();
+  thumbnailFade?.cancel();
 
   if (theme.id === visibleTheme) {
     return;
@@ -977,6 +1009,8 @@ document.querySelector("#reset-transition").addEventListener("click", () => {
 reducedMotion.addEventListener("change", () => {
   if (reducedMotion.matches) {
     runningTransition?.skipTransition();
+    backgroundFade?.cancel();
+    thumbnailFade?.cancel();
   }
   updateTransitionSettings({
     effect: transitionEffect.value,
