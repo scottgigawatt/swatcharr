@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * hanukkah.css: Define the Hanukkah palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 81% 3%, #8584a054, transparent 47%),
+    linear-gradient(144deg, #284e91, #15294d 67%);
+  --original-panel: #20395d;
+  --original-ribbon: #bed9ff;
+  --button-color: #ffe2ad;
+  --button-text: #181724;
+  --accent-color: 255, 226, 173;
+  --text: #f1f7ff;
+  --text-muted: #cbdcf1;
+}

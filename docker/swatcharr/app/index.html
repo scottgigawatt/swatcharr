@@ -18,123 +18,146 @@
     <script src="swatcharr.js" defer></script>
   </head>
   <body>
-    <!--
-      Show the saved theme while another palette is being previewed.
-    -->
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="masthead">
       <div class="width masthead-inner">
-        <span class="brand">
+        <div class="brand">
           <span class="ribbon-mark" aria-hidden="true"><span></span></span>
-          <span id="preset-name">Theme gallery</span>
-        </span>
-        <span class="preview-mode" id="local-tag" hidden>Local preview</span>
-        <span class="active-status">
-          Active theme
-          <strong id="current">Loading…</strong>
-        </span>
-      </div>
-    </header>
-    <main class="width">
-      <h1>
-        <span class="ribbon-mark" aria-hidden="true"><span></span></span>Swatcharr
-      </h1>
-      <p class="intro" id="intro">Preview a palette, then apply it to the apps in this stack.</p>
-      <noscript>Enable JavaScript to preview and apply themes.</noscript>
-
-      <div class="workspace">
+          <span>Swatcharr</span>
+          <span class="stack" id="stack" hidden>
+            <span class="stack-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" id="stack-ribbon" hidden>
+                <path id="stack-letter-path" />
+                <path class="stack-fold" id="stack-fold-path" />
+              </svg>
+              <span id="stack-initial"></span>
+            </span>
+            <span class="stack-label">Stack <strong id="preset-name"></strong></span>
+          </span>
+          <span class="preview-mode" id="local-tag" hidden>Local preview</span>
+        </div>
         <nav class="app-nav" aria-label="Swatcharr navigation">
-          <button
-            type="button"
-            id="nav-toggle"
-            aria-label="Compact navigation"
-            aria-pressed="false"
-          >
-            <span aria-hidden="true">☰</span><span class="nav-label">Navigation</span>
+          <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="page-links">
+            Menu
           </button>
           <div id="page-links">
-            <a href="#themes" aria-label="Themes" aria-current="page">
-              <span aria-hidden="true">▦</span><span class="nav-label">Themes</span>
-            </a>
-            <a href="#addons" aria-label="Add-ons">
-              <span aria-hidden="true">✦</span><span class="nav-label">Add-ons</span>
-            </a>
+            <a href="#themes" aria-current="page">Themes</a>
+            <a href="#addons">Add-ons</a>
+            <a href="#diagnostics">Apps &amp; diagnostics</a>
+            <button type="button" class="settings-trigger" id="open-settings">Settings</button>
           </div>
         </nav>
-        <form id="picker" class="layout">
-          <section class="gallery" id="themes-page" aria-labelledby="themes-heading">
-            <fieldset id="themes" disabled>
-              <legend id="themes-heading">Themes</legend>
-              <p class="hint">Select a swatch to preview it, or open its app screenshots.</p>
-              <div class="theme-filters">
-                <label>
-                  Search themes
-                  <input type="search" id="theme-search" placeholder="Theme name" />
-                </label>
-                <label>
-                  Appearance
-                  <span class="select-control">
-                    <select id="theme-appearance">
-                      <option value="">All appearances</option>
-                      <option value="light">Light</option>
-                      <option value="dark">Dark</option>
-                      <option value="gradient">Gradient</option>
-                    </select>
-                  </span>
-                </label>
-              </div>
-              <p class="hint" id="theme-results" role="status"></p>
-              <div id="choices"></div>
-            </fieldset>
-          </section>
-
-          <section class="gallery" id="addons" aria-labelledby="addons-heading" hidden>
-            <h2 id="addons-heading">Add-ons</h2>
-            <p class="hint">
-              <span id="addon-hint">Optional changes for individual apps.</span>
-              <a id="choose-theme" href="#themes" hidden>Choose a theme</a>
-            </p>
-            <p id="no-addons" hidden>None of the apps in this stack have optional add-ons.</p>
-            <div id="extras">
-              <div id="addon-choices"></div>
-            </div>
-          </section>
-
-          <aside class="preview-column" aria-label="Theme preview and apps">
-            <div class="summary">
-              <div class="poster" aria-hidden="true">
-                <div class="contours"></div>
-                <div class="contours reflection"></div>
-                <span class="ribbon-mark"><span></span></span>
-              </div>
-              <button type="button" id="selected-preview" class="selected-preview" hidden>
-                <span>View screenshots</span>
-              </button>
-              <div class="summary-body">
-                <p class="section-label" id="preview-label">Selected theme</p>
-                <h2 id="selected-name">Loading…</h2>
-                <div class="actions">
-                  <button type="submit" id="apply" disabled>Apply theme</button>
-                  <button type="button" id="revert" hidden>Discard changes</button>
-                </div>
-                <p id="status" role="status" aria-live="polite"></p>
-              </div>
-            </div>
-            <details class="coverage" id="coverage" hidden>
-              <summary>Apps and diagnostics</summary>
-              <div class="diagnostics">
-                <p class="hint" id="diagnostics-status" role="status"></p>
-                <button type="button" id="download-diagnostics" hidden disabled>
-                  Download report
-                </button>
-                <ul id="apps" aria-label="App setup methods"></ul>
-                <a class="hint" href="https://scottgigawatt.github.io/swatcharr/integrations/">
-                  Integration guide
-                </a>
-              </div>
-            </details>
-          </aside>
-        </form>
+        <span class="active-status"> Applied theme <strong id="current">Loading…</strong> </span>
       </div>
+    </header>
+    <main class="width" id="main" tabindex="-1">
+      <h1 id="page-title" tabindex="-1">Themes</h1>
+      <p id="intro" class="intro">Preview a palette, then apply it to the apps in this stack.</p>
+      <noscript>Enable JavaScript to preview and apply themes.</noscript>
+
+      <form id="picker" class="layout">
+        <section class="gallery" id="themes-page" aria-labelledby="themes-heading">
+          <fieldset id="themes" disabled>
+            <legend id="themes-heading" class="visually-hidden">Choose a theme</legend>
+            <p class="hint">Select a swatch to preview it, or open its app screenshots.</p>
+            <div class="theme-filters">
+              <label>
+                Search themes
+                <input type="search" id="theme-search" placeholder="Theme name" />
+              </label>
+              <label>
+                Appearance
+                <span class="select-control">
+                  <select id="theme-appearance">
+                    <option value="">All appearances</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="gradient">Gradient</option>
+                  </select>
+                </span>
+              </label>
+            </div>
+            <p class="hint" id="theme-results" role="status"></p>
+            <div id="choices"></div>
+          </fieldset>
+        </section>
+
+        <section class="gallery" id="addons" aria-label="Add-ons" hidden>
+          <p class="hint">
+            <span id="addon-hint">Optional changes for individual apps.</span>
+            <a id="choose-theme" href="#themes" hidden>Choose a theme</a>
+          </p>
+          <p id="no-addons" hidden>None of the apps in this stack have optional add-ons.</p>
+          <div id="extras">
+            <div id="addon-choices"></div>
+          </div>
+        </section>
+
+        <aside class="preview-column" aria-label="Theme preview">
+          <div class="summary">
+            <div class="poster" aria-hidden="true">
+              <div class="contours"></div>
+              <div class="contours reflection"></div>
+              <span class="ribbon-mark"><span></span></span>
+            </div>
+            <button type="button" id="selected-preview" class="selected-preview" hidden>
+              <span>View screenshots</span>
+            </button>
+            <div class="summary-body">
+              <p class="mobile-applied">
+                Applied theme <strong id="mobile-current">Loading…</strong>
+              </p>
+              <p class="section-label" id="preview-label">Selected theme</p>
+              <h2 id="selected-name">Loading…</h2>
+              <div class="actions">
+                <button type="submit" id="apply" disabled>Apply theme</button>
+                <button type="button" id="revert" hidden>Discard changes</button>
+              </div>
+              <p id="status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </aside>
+      </form>
+
+      <section id="diagnostics-page" aria-label="Apps and diagnostics" hidden>
+        <div class="diagnostics-toolbar">
+          <p id="diagnostics-status" role="status">Loading app setup information…</p>
+          <div class="diagnostics-actions" id="diagnostics-actions" hidden>
+            <button type="button" id="refresh-diagnostics">Refresh checks</button>
+            <button type="button" id="download-diagnostics" disabled>Download report</button>
+          </div>
+        </div>
+        <div class="diagnostics-grid" id="diagnostics-checks" hidden>
+          <section class="diagnostics-card" aria-labelledby="saved-heading">
+            <h2 id="saved-heading">Saved palette</h2>
+            <strong id="saved-palette"></strong>
+            <p><code>/state/selected.css</code> is the default shared file in the container.</p>
+            <div class="diagnostics-links">
+              <a href="#themes">Open Themes</a>
+              <a
+                href="https://scottgigawatt.github.io/swatcharr/SUPPORT/#check-swatcharrs-local-files"
+              >
+                Troubleshoot the saved palette
+              </a>
+            </div>
+          </section>
+          <section class="diagnostics-card" aria-labelledby="bundle-heading">
+            <h2 id="bundle-heading">Integration files</h2>
+            <strong id="bundle-status"></strong>
+            <p>Swatcharr checks the expected files inside its own container.</p>
+            <a
+              href="https://scottgigawatt.github.io/swatcharr/integrations/#extract-the-integration-files"
+            >
+              Extract the integration files
+            </a>
+          </section>
+        </div>
+        <section class="app-integrations" aria-labelledby="apps-heading">
+          <h2 id="apps-heading">Apps in this stack</h2>
+          <p id="apps-intro">Check each configured integration in its own app.</p>
+          <ul id="apps"></ul>
+        </section>
+      </section>
     </main>
 
     <footer class="width site-footer">
@@ -184,6 +207,32 @@
     <!--
       The dialog returns focus to the control that opened it.
     -->
+    <dialog id="settings" aria-labelledby="settings-title">
+      <div class="viewer-head">
+        <h2 id="settings-title">Palette transitions</h2>
+        <form method="dialog">
+          <button type="submit" autofocus>Close</button>
+        </form>
+      </div>
+      <div class="settings-body">
+        <label for="transition-effect">Effect</label>
+        <span class="select-control">
+          <select id="transition-effect">
+            <option value="crossfade">Crossfade</option>
+            <option value="blend">Color blend</option>
+            <option value="instant">Instant</option>
+          </select>
+        </span>
+        <div class="duration-label">
+          <label for="transition-duration">Duration</label>
+          <output id="duration-value" for="transition-duration">180 ms</output>
+        </div>
+        <input id="transition-duration" type="range" min="100" max="400" step="10" value="180" />
+        <p id="motion-status" hidden>Transitions are off while your system uses reduced motion.</p>
+        <button type="button" id="reset-transition">Reset to default</button>
+      </div>
+    </dialog>
+
     <dialog id="viewer" aria-labelledby="viewer-title">
       <div class="viewer-head">
         <h2 id="viewer-title">Theme screenshots</h2>

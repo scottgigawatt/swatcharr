@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * riso-riot.css: Define the Riso Riot palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color:
+    radial-gradient(circle, #2640a32e 1px, transparent 1.4px) 0 0 / 7px 7px,
+    linear-gradient(136deg, #f7ead2 32%, #f2d5be 79%, #efc4b6);
+  --original-panel: #fbefdb;
+  --original-ribbon: #e84431;
+  --button-color: #142f98;
+  --button-text: #fff6e9;
+  --accent-color: 20, 47, 152;
+  --text: #201d35;
+  --text-muted: #514964;
+}

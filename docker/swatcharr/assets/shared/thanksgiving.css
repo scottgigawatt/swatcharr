@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * thanksgiving.css: Define the Thanksgiving palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: linear-gradient(146deg, #572b2c, #35231f 57%, #54391f);
+  --original-panel: #462d29;
+  --original-ribbon: #e47a83;
+  --button-color: #ffd183;
+  --button-text: #181724;
+  --accent-color: 255, 209, 131;
+  --text: #fff2da;
+  --text-muted: #ecd1ba;
+}

@@ -32,6 +32,8 @@ jobs:
       - name: Install the XML linter
         run: command -v xmllint >/dev/null || (sudo apt-get update && sudo apt-get install --yes libxml2-utils)
       - name: Test the crew and its cargo 🧰
+        env:
+          SWATCHARR_DOCS_RELEASE: v42.5.10
         run: make test test-image docs
       - name: Set up the web checks 🧰
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0

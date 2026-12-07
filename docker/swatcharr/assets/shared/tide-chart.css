@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * tide-chart.css: Define the Tide Chart palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: #152b3e;
+  --original-panel: #1c3647;
+  --original-ribbon: #86dec7;
+  --button-color: #ffac9b;
+  --button-text: #181724;
+  --accent-color: 255, 172, 155;
+  --text: #edfafa;
+  --text-muted: #bfd9e1;
+}

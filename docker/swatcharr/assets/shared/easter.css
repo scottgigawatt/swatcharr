@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * easter.css: Define the Easter palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: light;
+  --main-bg-color: linear-gradient(145deg, #e6daf9, #e9f6e7 58%, #fff0bd);
+  --original-panel: #f7f1fc;
+  --original-ribbon: #aecfb9;
+  --button-color: #5f3880;
+  --button-text: #fff6e9;
+  --accent-color: 95, 56, 128;
+  --text: #382d48;
+  --text-muted: #574862;
+}

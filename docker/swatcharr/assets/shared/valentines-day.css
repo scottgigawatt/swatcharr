@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * valentines-day.css: Define the Valentine’s Day palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: linear-gradient(138deg, #632439, #3d1b2b 62%, #482244);
+  --original-panel: #4b2538;
+  --original-ribbon: #f078a0;
+  --button-color: #ffb9cd;
+  --button-text: #181724;
+  --accent-color: 255, 185, 205;
+  --text: #fff1f4;
+  --text-muted: #efd0db;
+}

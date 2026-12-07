@@ -1,0 +1,29 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * midnight-matinee.css: Define the Midnight Matinee palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 68% 8%, #555b9466, transparent 51%),
+    repeating-linear-gradient(
+      92deg,
+      transparent 0 5rem,
+      #381d5240 6.5rem 7rem,
+      transparent 8.5rem 10rem
+    ),
+    #21182e;
+  --original-panel: #2e2240;
+  --original-ribbon: #b2baff;
+  --button-color: #ffd373;
+  --button-text: #181724;
+  --accent-color: 255, 211, 115;
+  --text: #fff3e9;
+  --text-muted: #dbcceb;
+}

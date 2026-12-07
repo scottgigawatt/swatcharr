@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * blackberry-ink.css: Define the Blackberry Ink palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: #211626;
+  --original-panel: #2a1e35;
+  --original-ribbon: #d696ec;
+  --button-color: #e8bfff;
+  --button-text: #181724;
+  --accent-color: 232, 191, 255;
+  --text: #f8edf9;
+  --text-muted: #dfc4e8;
+}

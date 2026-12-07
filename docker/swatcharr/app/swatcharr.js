@@ -18,7 +18,10 @@ const revert = document.querySelector("#revert");
 const statusMessage = document.querySelector("#status");
 const viewer = document.querySelector("#viewer");
 const selectedPreview = document.querySelector("#selected-preview");
-const coverage = document.querySelector("#coverage");
+const diagnosticsPage = document.querySelector("#diagnostics-page");
+const diagnosticsChecks = document.querySelector("#diagnostics-checks");
+const refreshChecks = document.querySelector("#refresh-diagnostics");
+const pageTitle = document.querySelector("#page-title");
 const diagnosticsStatus = document.querySelector("#diagnostics-status");
 const downloadDiagnostics = document.querySelector("#download-diagnostics");
 const themeSearch = document.querySelector("#theme-search");
@@ -31,12 +34,26 @@ const actionBar = document.querySelector(".actions");
 const navToggle = document.querySelector("#nav-toggle");
 const navLinks = [...document.querySelectorAll("#page-links a")];
 const offline = location.protocol === "file:";
+const settings = document.querySelector("#settings");
+const settingsTrigger = document.querySelector("#open-settings");
+const transitionEffect = document.querySelector("#transition-effect");
+const transitionDuration = document.querySelector("#transition-duration");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const defaultTransition = { effect: "crossfade", duration: 180 };
+const transitionStorageKey = "swatcharr.palette-transition";
 
 let catalog;
 let saved = null;
 let draft = { theme: "default", addons: [] };
 let busy = true;
 let stylesheet = null;
+let pendingStylesheet = null;
+let visibleTheme;
+let requestedTheme;
+let previewRequest = 0;
+let runningTransition;
+let backgroundFade;
+let thumbnailFade;
 let viewedTheme;
 let screenshotIndex = 0;
 let screenshotRequest = 0;
@@ -76,34 +93,10 @@ function previewImage(theme, kind) {
 // Keep the saved theme in the header while previewing another palette.
 //
 function showActiveTheme() {
-  const name = document.querySelector("#current");
   const theme = saved && themeById(saved.theme);
-  const id = theme?.id || "";
-
-  if (name.dataset.theme === id) {
-    return;
-  }
-
-  name.dataset.theme = id;
-  document.querySelector("#active-banner")?.remove();
-  name.hidden = false;
-  name.textContent = theme?.name || "Unknown";
-
-  //
-  // Keep the text label visible until the saved banner loads.
-  //
-  if (theme?.screenshots.length && !theme.collection && theme.id !== "default") {
-    const banner = new Image(144, 32);
-    banner.id = "active-banner";
-    banner.alt = theme.name;
-    banner.onload = () => {
-      if (name.dataset.theme === id && !name.hidden) {
-        name.after(banner);
-        name.hidden = true;
-      }
-    };
-    banner.src = previewImage(theme, "banner");
-  }
+  const name = theme?.name ?? "Unknown";
+  document.querySelector("#current").textContent = name;
+  document.querySelector("#mobile-current").textContent = name;
 }
 
 //
@@ -146,8 +139,16 @@ function showScreenshot() {
   const apps = viewedTheme.screenshots;
   const app = apps[screenshotIndex];
   const name = bundled.apps[app] ?? app;
+  const native = themeById("default");
+  const canCompare = viewedTheme !== native && native.screenshots.includes(app);
+  viewerCompare.hidden = !canCompare;
+  if (!canCompare) {
+    viewerCompare.setAttribute("aria-pressed", "false");
+  }
   const comparing = viewerCompare.getAttribute("aria-pressed") === "true";
-  const theme = comparing ? themeById("default") : viewedTheme;
+  const theme = comparing ? native : viewedTheme;
+  document.querySelector("#viewer-credit").textContent =
+    app === "radarr" ? "Captured by Swatcharr" : "Official theme.park preview";
   viewerApp.value = app;
   presentScreenshot(
     previewImage(theme, app),
@@ -164,13 +165,8 @@ function openScreenshots(theme) {
   viewerApp.replaceChildren(
     ...theme.screenshots.map((app) => new Option(bundled.apps[app] ?? app, app))
   );
-  viewerCompare.hidden = !theme.collection;
   viewerCompare.setAttribute("aria-pressed", "false");
   document.querySelector("#viewer-title").textContent = `${theme.name} screenshots`;
-  document.querySelector("#viewer-credit").textContent =
-    theme.collection || theme.id === "default"
-      ? "Captured by Swatcharr"
-      : "Official theme.park preview";
   viewer.showModal();
   showScreenshot();
 }
@@ -192,21 +188,31 @@ function openAddonPreview(addon) {
 
 // Keep one draft when switching pages, including in the file-based preview.
 function showPage() {
-  const showingAddons = location.hash === "#addons";
+  const activeLink = navLinks.find((link) => link.hash === location.hash) ?? navLinks[0];
+  const showingAddons = activeLink.hash === "#addons";
+  const showingDiagnostics = activeLink.hash === "#diagnostics";
+  form.hidden = showingDiagnostics;
+  diagnosticsPage.hidden = !showingDiagnostics;
   document.querySelector("#themes-page").hidden = showingAddons;
   document.querySelector("#addons").hidden = !showingAddons;
+  document.querySelector("#intro").hidden = activeLink.hash !== "#themes";
+  pageTitle.textContent = activeLink.textContent;
   apply.textContent = offline
     ? "Apply to preview"
     : showingAddons
       ? "Apply changes"
       : "Apply theme";
-  const currentPage = showingAddons ? "#addons" : "#themes";
   for (const link of navLinks) {
-    if (link.hash === currentPage) {
+    if (link === activeLink) {
       link.setAttribute("aria-current", "page");
     } else {
       link.removeAttribute("aria-current");
     }
+  }
+
+  navToggle.setAttribute("aria-expanded", "false");
+  if (showingDiagnostics && catalog) {
+    refreshDiagnostics();
   }
 }
 
@@ -216,10 +222,45 @@ function moveScreenshot(offset) {
   showScreenshot();
 }
 
-//
-// Report stylesheet failures only for the currently selected preview.
-//
-function previewTheme(theme) {
+function updateTransitionSettings(preference) {
+  transitionEffect.value = preference.effect;
+  transitionDuration.value = preference.duration;
+  const duration = `${transitionDuration.value} ms`;
+  document.querySelector("#duration-value").value = duration;
+  transitionDuration.setAttribute("aria-valuetext", duration);
+  transitionDuration.disabled = reducedMotion.matches || preference.effect === "instant";
+  document.querySelector("#motion-status").hidden = !reducedMotion.matches;
+  document.documentElement.style.setProperty("--palette-duration", `${transitionDuration.value}ms`);
+}
+
+function restoreTransitionSettings() {
+  try {
+    const preference = JSON.parse(localStorage.getItem(transitionStorageKey));
+    if (
+      ["crossfade", "blend", "instant"].includes(preference?.effect) &&
+      Number.isInteger(preference.duration) &&
+      preference.duration >= 100 &&
+      preference.duration <= 400 &&
+      preference.duration % 10 === 0
+    ) {
+      return preference;
+    }
+  } catch {
+    // File previews still work when the browser blocks storage.
+  }
+  return defaultTransition;
+}
+
+function changeTransitionSettings(preference) {
+  updateTransitionSettings(preference);
+  try {
+    localStorage.setItem(transitionStorageKey, JSON.stringify(preference));
+  } catch {
+    // Keep the in-page preference when the browser blocks storage.
+  }
+}
+
+function paintTheme(theme) {
   theme.swatches.forEach((color, index) => {
     document.documentElement.style.setProperty(["--chip-a", "--chip-b", "--chip-c"][index], color);
   });
@@ -233,7 +274,7 @@ function previewTheme(theme) {
   //
   // Themes without bundled screenshots use a live color preview.
   //
-  const hasPreview = theme.id !== "default" && theme.screenshots.length > 0;
+  const hasPreview = theme.screenshots.length > 0;
   document.querySelector(".poster").hidden = hasPreview;
   selectedPreview.hidden = !hasPreview;
 
@@ -245,31 +286,115 @@ function previewTheme(theme) {
     image.src = previewImage(theme, theme.screenshots[0]);
     selectedPreview.prepend(image);
   }
+}
 
-  if (stylesheet?.dataset.theme === theme.id) {
+// Keep the previous wallpaper behind the controls while the new palette takes over.
+function fadePreviousBackground() {
+  const backdrop = document.createElement("div");
+  backdrop.className = "previous-palette-background";
+  backdrop.setAttribute("aria-hidden", "true");
+  backdrop.style.background = getComputedStyle(document.body).background;
+  document.body.prepend(backdrop);
+
+  const animation = backdrop.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: Number(transitionDuration.value),
+    easing: "ease-in-out"
+  });
+  animation.finished.then(
+    () => backdrop.remove(),
+    () => backdrop.remove()
+  );
+  return animation;
+}
+
+function commitPreview(theme, link, request) {
+  runningTransition?.skipTransition();
+  const effect = !visibleTheme || reducedMotion.matches ? "instant" : transitionEffect.value;
+  const root = document.documentElement;
+  root.dataset.previewEffect = effect;
+
+  const paint = () => {
+    if (request !== previewRequest) {
+      link?.remove();
+      return;
+    }
+
+    // Keep the previous stylesheet active until its replacement is ready to paint.
+    stylesheet?.remove();
+    stylesheet = link;
+    pendingStylesheet = null;
+    if (link) {
+      link.media = "all";
+    }
+    paintTheme(theme);
+    visibleTheme = theme.id;
+  };
+
+  if (effect === "crossfade" && document.startViewTransition) {
+    const transition = document.startViewTransition(paint);
+    runningTransition = transition;
+    transition.ready.catch(() => {});
+    transition.finished.finally(() => {
+      if (runningTransition === transition) {
+        runningTransition = undefined;
+      }
+    });
     return;
   }
 
-  stylesheet?.remove();
-  stylesheet = null;
+  if (effect !== "instant") {
+    backgroundFade = fadePreviousBackground();
+  }
+  paint();
+  if (effect === "crossfade" && !selectedPreview.hidden) {
+    thumbnailFade = selectedPreview.querySelector("img").animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: Number(transitionDuration.value),
+      easing: "ease-in-out"
+    });
+  }
+}
 
+function previewTheme(theme) {
+  if (requestedTheme === theme.id) {
+    return;
+  }
+
+  requestedTheme = theme.id;
+  const request = ++previewRequest;
+  pendingStylesheet?.remove();
+  pendingStylesheet = null;
+  runningTransition?.skipTransition();
+  backgroundFade?.cancel();
+  thumbnailFade?.cancel();
+
+  if (theme.id === visibleTheme) {
+    return;
+  }
   if (theme.id === "default") {
+    commitPreview(theme, null, request);
     return;
   }
 
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.dataset.theme = theme.id;
+  link.media = "not all";
   const base = offline ? "../assets/shared/" : "/assets/shared/";
   link.href = base + encodeURIComponent(theme.id) + ".css";
 
+  link.addEventListener("load", () => {
+    if (pendingStylesheet === link) {
+      commitPreview(theme, link, request);
+    }
+  });
   link.addEventListener("error", () => {
-    if (stylesheet === link) {
+    if (pendingStylesheet === link) {
+      pendingStylesheet = null;
+      link.remove();
       message("The palette stylesheet could not load. Check the bundled Swatcharr files.", true);
     }
   });
 
-  stylesheet = link;
+  pendingStylesheet = link;
   document.head.append(link);
 }
 
@@ -286,6 +411,7 @@ function renderCatalog() {
     ["studio", "Swatcharr Studio"],
     ["original", "Swatcharr originals"],
     ["gradient", "Swatcharr gradients"],
+    ["holiday", "Holidays & observances"],
     ["gallery", "theme.park"]
   ]) {
     const section = document.createElement("section");
@@ -358,9 +484,13 @@ function renderCatalog() {
       sample.style.background = `linear-gradient(118deg, ${theme.swatches.join(", ")})`;
       card.append(sample);
     } else {
-      const native = document.createElement("span");
+      const native = document.createElement("button");
+      native.type = "button";
       native.className = "native-banner";
-      native.textContent = "Native theme";
+      native.textContent = "View screenshot";
+      native.setAttribute("aria-label", `View ${theme.name} screenshots`);
+      native.setAttribute("aria-haspopup", "dialog");
+      native.addEventListener("click", () => openScreenshots(theme));
       card.append(native);
     }
 
@@ -408,7 +538,6 @@ function renderCatalog() {
   extras.hidden = catalog.addons.length === 0;
   document.querySelector("#no-addons").hidden = catalog.addons.length > 0;
   document.querySelector("#addon-hint").hidden = catalog.addons.length === 0;
-  renderDiagnostics();
   filterThemes();
 }
 
@@ -441,7 +570,6 @@ function filterThemes() {
 
 function renderDiagnostics() {
   const setups = {
-    swatcharr: ["Local service", "Check the saved palette and local bundle below."],
     homepage: ["Custom CSS", "Check the Swatcharr import in custom.css, then reload Homepage."],
     jellyfin: [
       "Manual setup",
@@ -454,7 +582,7 @@ function renderDiagnostics() {
     whisparr: ["Startup hook", "Check the Whisparr startup log and the mounted Swatcharr hook."]
   };
   const appList = document.querySelector("#apps");
-  for (const id of catalog.app_ids) {
+  for (const id of catalog.app_ids.filter((app) => app !== "swatcharr")) {
     const [method, instructions] = setups[id === "whisparr-alt" ? "whisparr" : id] ?? [
       "Startup hook",
       "Check the Swatcharr mounts and startup log, then reload the app."
@@ -470,24 +598,36 @@ function renderDiagnostics() {
     item.append(name, badge, detail);
     appList.append(item);
   }
-  coverage.hidden = false;
-  downloadDiagnostics.hidden = offline;
   if (offline) {
+    document.querySelector("#apps-heading").textContent = "Supported apps";
+    document.querySelector("#apps-intro").textContent =
+      "Setup methods for apps Swatcharr supports.";
     diagnosticsStatus.textContent =
-      "Preview only. This list shows setup methods for supported apps.";
+      "Run Swatcharr to check the saved palette and integration files.";
+  } else {
+    document.querySelector("#diagnostics-actions").hidden = false;
+    if (!appList.children.length) {
+      document.querySelector("#apps-intro").textContent = "No client apps are configured.";
+    }
   }
 }
 
 async function refreshDiagnostics() {
-  if (offline || !coverage.open) {
+  if (offline || diagnosticsPage.hidden) {
     return;
   }
   const currentRequest = ++diagnosticRequest;
   diagnosticReport = undefined;
   downloadDiagnostics.disabled = true;
+  diagnosticsChecks.hidden = true;
   diagnosticsStatus.textContent = "Checking local files…";
   try {
-    const response = await fetch("/api/diagnostics", { cache: "no-store" });
+    const [response, currentPreference] = await Promise.all([
+      fetch("/api/diagnostics", { cache: "no-store" }),
+      fetch("/api/theme", { cache: "no-store" })
+        .then((result) => readPreference(result, true))
+        .catch(() => null)
+    ]);
     if (!response.ok) {
       throw new Error("Diagnostics unavailable.");
     }
@@ -496,24 +636,61 @@ async function refreshDiagnostics() {
       return;
     }
     diagnosticReport = report;
+    const paletteName = currentPreference && themeById(currentPreference.theme)?.name;
     const selection = {
-      ready: "Saved palette is readable and its directory is writable.",
+      ready: paletteName ? `${paletteName} · Readable and writable` : "Readable and writable",
       missing: "The saved palette file is missing.",
       unrecognized: "The saved palette format is unrecognized.",
       unreadable: "The saved palette could not be read.",
-      "read-only": "The saved palette directory is read-only."
+      "read-only": paletteName
+        ? `${paletteName} · Read-only directory`
+        : "The saved palette directory is read-only."
     };
-    const version = report.version === "local" ? "" : ` (${report.version})`;
-    const bundle = report.bundle_present
-      ? `Local integration bundle${version} is present.`
-      : "The local integration bundle is incomplete.";
-    diagnosticsStatus.textContent = `${bundle} ${selection[report.selection]} Check each app separately.`;
+    const version = report.version === "local" ? "Local build" : report.version;
+    document.querySelector("#saved-palette").textContent = selection[report.selection];
+    document.querySelector("#bundle-status").textContent = report.bundle_present
+      ? `Expected files found · ${version}`
+      : `Expected files missing · ${version}`;
+    diagnosticsChecks.hidden = false;
+    diagnosticsStatus.textContent = "Local checks complete.";
     downloadDiagnostics.disabled = false;
   } catch {
     if (currentRequest === diagnosticRequest) {
-      diagnosticsStatus.textContent = "Diagnostics couldn’t load. Close and reopen to retry.";
+      diagnosticsStatus.textContent = "Diagnostics couldn’t load. Use Refresh checks to retry.";
     }
   }
+}
+
+function showStack(preset) {
+  const name = preset?.trim();
+  if (!name) {
+    return;
+  }
+
+  const initial = Array.from(name)[0].toUpperCase();
+  const ribbons = {
+    P: ["M3 23V5l5-4h10l4 4v7l-5 4H9v4z M9 6v5h6l2-2V6z", "M17 6l5-1v7l-5 4H9v-5h6l2-2z"],
+    C: ["M22 1H8L2 7v11l5 5h15v-5H9l-2-2V9l2-3h13z", "M2 7l5 2v7l2 2H2z"],
+    D: ["M3 23V5l5-4h9l5 5v12l-5 5z M9 6v12h6l2-2V8l-2-2z", "m17 8 5-2v12l-5 5H9v-5h6l2-2z"],
+    J: ["M21 1h-7v16l-2 1H8l-1-2v-3H2v6l4 4h10l5-5z", "M2 13h5v3l1 2h4l-6 5-4-4z"],
+    W: ["M0 1h6l2 15 3-9h3l3 9 2-15h5l-4 22h-5l-3-8-3 8H4z", "M11 7h3l3 9-2 7-3-8-3 8-1-7z"],
+    B: [
+      "M3 23V5l5-4h9l4 4v5l-3 3 4 3v4l-4 3z M9 6v4h6l1-1V6z M9 15v4h7v-3l-2-1z",
+      "m18 13 4 3v4l-4 3H9v-4h7v-3l-2-1z"
+    ]
+  };
+  const ribbon = Object.hasOwn(ribbons, initial) ? ribbons[initial] : null;
+  if (ribbon) {
+    const [letter, fold] = ribbon;
+    document.querySelector("#stack-letter-path").setAttribute("d", letter);
+    document.querySelector("#stack-fold-path").setAttribute("d", fold);
+    document.querySelector("#stack-ribbon").removeAttribute("hidden");
+  } else {
+    document.querySelector("#stack-initial").textContent = initial;
+  }
+  document.querySelector("#stack").hidden = false;
+  document.querySelector("#preset-name").textContent = name;
+  document.title = `Swatcharr · ${name}`;
 }
 
 function refreshControls() {
@@ -583,7 +760,6 @@ async function initialize() {
       document.querySelector("#local-tag").hidden = false;
       document.querySelector("#intro").textContent =
         "Try a palette on this page. Your stacks stay unchanged.";
-      coverage.querySelector("summary").textContent = "App setup guide";
       saved = copyPreference(draft);
     } else {
       const [response, preference] = await Promise.all([
@@ -611,17 +787,18 @@ async function initialize() {
         version.querySelector(".footer-version-label").textContent = catalog.version;
       }
 
-      //
-      // Identify this stack when the picker is opened directly.
-      //
-      if (catalog.preset) {
-        document.querySelector("#preset-name").textContent = catalog.preset;
-        document.title = `Swatcharr · ${catalog.preset}`;
+      showStack(catalog.preset);
+      renderDiagnostics();
+      try {
+        saved = await readPreference(preference, true);
+      } finally {
+        refreshDiagnostics();
       }
-
-      saved = await readPreference(preference, true);
     }
 
+    if (offline) {
+      renderDiagnostics();
+    }
     renderCatalog();
 
     if (saved) {
@@ -633,7 +810,11 @@ async function initialize() {
     busy = false;
     refreshControls();
   } catch (error) {
+    if (!catalog) {
+      diagnosticsStatus.textContent = "The app setup information could not load. Reload to retry.";
+    }
     document.querySelector("#current").textContent = "Unavailable";
+    document.querySelector("#mobile-current").textContent = "Unavailable";
     document.querySelector("#selected-name").textContent = "Unavailable";
     message(
       error instanceof PreferenceError
@@ -723,7 +904,7 @@ themeSearch.addEventListener("keydown", (event) => {
   }
 });
 themeAppearance.addEventListener("change", filterThemes);
-coverage.addEventListener("toggle", refreshDiagnostics);
+refreshChecks.addEventListener("click", refreshDiagnostics);
 downloadDiagnostics.addEventListener("click", () => {
   const report = new Blob([JSON.stringify(diagnosticReport, null, 2) + "\n"], {
     type: "application/json"
@@ -745,7 +926,7 @@ viewerCompare.addEventListener("click", () => {
   showScreenshot();
 });
 
-selectedPreview.addEventListener("click", () => openScreenshots(themeById(draft.theme)));
+selectedPreview.addEventListener("click", () => openScreenshots(themeById(visibleTheme)));
 document.querySelector("#viewer-close").addEventListener("click", () => viewer.close());
 viewer.addEventListener("close", () => {
   if (!viewer.open) {
@@ -767,19 +948,75 @@ viewer.addEventListener("keydown", (event) => {
 });
 
 navToggle.addEventListener("click", () => {
-  const compact = navToggle.getAttribute("aria-pressed") === "true";
-  navToggle.setAttribute("aria-pressed", String(!compact));
+  const expanded = navToggle.getAttribute("aria-expanded") === "true";
+  navToggle.setAttribute("aria-expanded", String(!expanded));
+});
+
+document.querySelector(".app-nav").addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") {
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.focus();
+  }
+});
+
+for (const link of navLinks) {
+  link.addEventListener("click", (event) => {
+    if (event.button === 0 && !event.metaKey && !event.ctrlKey && link.hash === location.hash) {
+      navToggle.setAttribute("aria-expanded", "false");
+      pageTitle.focus();
+    }
+  });
+}
+
+document.querySelector(".skip-link").addEventListener("click", (event) => {
+  event.preventDefault();
+  document.querySelector("#main").focus();
 });
 
 //
-// Reserve the bar's actual height when the mobile actions wrap or text is enlarged.
+// Reserve space for the actual header and mobile action bar when text wraps or is enlarged.
 //
+const masthead = document.querySelector(".masthead");
+new ResizeObserver(() => {
+  const root = document.documentElement;
+  root.style.setProperty("--masthead-height", `${masthead.offsetHeight}px`);
+}).observe(masthead, { box: "border-box" });
 new ResizeObserver(() => {
   document.documentElement.style.setProperty("--action-bar-height", `${actionBar.offsetHeight}px`);
 }).observe(actionBar, { box: "border-box" });
 window.addEventListener("hashchange", () => {
   showPage();
   window.scrollTo(0, 0);
+  pageTitle.focus({ preventScroll: true });
 });
+settingsTrigger.addEventListener("click", () => settings.showModal());
+settings.addEventListener("close", () => settingsTrigger.focus());
+transitionEffect.addEventListener("change", () => {
+  changeTransitionSettings({
+    effect: transitionEffect.value,
+    duration: Number(transitionDuration.value)
+  });
+});
+transitionDuration.addEventListener("input", () => {
+  changeTransitionSettings({
+    effect: transitionEffect.value,
+    duration: Number(transitionDuration.value)
+  });
+});
+document.querySelector("#reset-transition").addEventListener("click", () => {
+  changeTransitionSettings(defaultTransition);
+});
+reducedMotion.addEventListener("change", () => {
+  if (reducedMotion.matches) {
+    runningTransition?.skipTransition();
+    backgroundFade?.cancel();
+    thumbnailFade?.cancel();
+  }
+  updateTransitionSettings({
+    effect: transitionEffect.value,
+    duration: Number(transitionDuration.value)
+  });
+});
+updateTransitionSettings(restoreTransitionSettings());
 showPage();
 initialize();

@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * lunar-new-year.css: Define the Lunar New Year palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 84% 7%, #a472455e, transparent 45%),
+    linear-gradient(145deg, #662c35, #3e1b23 61%);
+  --original-panel: #51242d;
+  --original-ribbon: #8ccda3;
+  --button-color: #ffdb83;
+  --button-text: #181724;
+  --accent-color: 255, 219, 131;
+  --text: #fff3d8;
+  --text-muted: #ead6be;
+}

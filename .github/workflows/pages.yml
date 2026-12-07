@@ -8,17 +8,28 @@
 
 name: Publish the charts 🗺️
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
+
+#
+# Resolve the latest release after entering the same queue for automatic and manual runs.
+#
+concurrency:
+  group: swatcharr-pages
+  cancel-in-progress: false
+
 jobs:
   #
   # Announce documentation updates without gating the build or deployment.
   #
   notify-start:
-    if: vars.DISCORD_NOTIFICATIONS == 'true'
+    if: >-
+      vars.DISCORD_NOTIFICATIONS == 'true' &&
+      ((github.event_name == 'release' && !github.event.release.prerelease) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     name: "Open the Reading Room 📣"
     runs-on: ubuntu-latest
     permissions:
@@ -56,19 +67,67 @@ jobs:
               --actor "${ACTOR}"
 
   build:
+    if: >-
+      (github.event_name == 'release' && !github.event.release.prerelease) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve the latest stable release 🔖
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" \
+              --jq 'select(.draft == false and .prerelease == false) | .tag_name')
+          if ! grep -Eq '^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$' <<< "$tag"; then
+              printf 'Expected a published stable vX.Y.Z release, got %s.\n' "$tag" >&2
+              exit 1
+          fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          ref: refs/tags/${{ steps.release.outputs.tag }}
           fetch-depth: 0
           persist-credentials: false
       - name: Verify the release tag 🔖
-        if: startsWith(github.ref, 'refs/tags/')
-        run: .github/scripts/validate-release-tag.sh --release-tag "$GITHUB_REF_NAME" --release-sha "$GITHUB_SHA"
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: .github/scripts/validate-release-tag.sh --release-tag "$RELEASE_TAG" --release-sha "$(git rev-parse HEAD)"
+
+      #
+      # A GitHub release can become visible while the exact image is still publishing.
+      #
+      - name: Wait for the exact GHCR image 🛟
+        timeout-minutes: 16
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${RELEASE_TAG#v}"
+          for attempt in {1..60}; do
+              if docker buildx imagetools inspect "$image" >/dev/null 2>&1; then
+                  exit 0
+              fi
+              printf 'Waiting for %s (%s/60).\n' "$image" "$attempt"
+              sleep 15
+          done
+          printf 'The image %s is unavailable. Rerun after image publication succeeds.\n' "$image" >&2
+          exit 1
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.15.2"
-      - run: make docs
+      - name: Build the stable documentation 🗺️
+        env:
+          SWATCHARR_DOCS_RELEASE: ${{ steps.release.outputs.tag }}
+        run: |
+          if [ ! -f overrides/release-version.py ]; then
+              printf 'Release %s predates versioned docs. Publish a release with the version hook first.\n' \
+                  "$SWATCHARR_DOCS_RELEASE" >&2
+              exit 1
+          fi
+          make docs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
         with:
           path: site
@@ -93,7 +152,7 @@ jobs:
   #
   notify:
     name: "Report from the Chart Room 🦜"
-    if: always() && vars.DISCORD_NOTIFICATIONS == 'true'
+    if: always() && vars.DISCORD_NOTIFICATIONS == 'true' && needs.build.result != 'skipped'
     needs:
       - notify-start
       - build

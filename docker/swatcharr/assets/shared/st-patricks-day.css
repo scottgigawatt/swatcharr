@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * st-patricks-day.css: Define the St. Patrick’s Day palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: radial-gradient(ellipse at 87% 0%, #6d8a4866, transparent 55%), #172f24;
+  --original-panel: #203b2c;
+  --original-ribbon: #98dc91;
+  --button-color: #efce85;
+  --button-text: #181724;
+  --accent-color: 239, 206, 133;
+  --text: #f6ffe9;
+  --text-muted: #d1e7d1;
+}

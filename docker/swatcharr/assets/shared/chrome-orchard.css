@@ -1,0 +1,29 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * chrome-orchard.css: Define the Chrome Orchard palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    linear-gradient(
+      155deg,
+      #41714840 0 21%,
+      transparent 22% 54%,
+      #abc7cc24 55% 57%,
+      transparent 58%
+    ),
+    radial-gradient(ellipse at 85% 0%, #425551, #171b1b 68%);
+  --original-panel: #252e2d;
+  --original-ribbon: #c4d5d3;
+  --button-color: #d8ff76;
+  --button-text: #181724;
+  --accent-color: 216, 255, 118;
+  --text: #eff8ef;
+  --text-muted: #c2d6c9;
+}

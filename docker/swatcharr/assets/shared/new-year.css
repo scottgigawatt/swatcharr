@@ -1,0 +1,23 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * new-year.css: Define the New Year palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color:
+    radial-gradient(ellipse at 91% 8%, #ba8b4152, transparent 41%),
+    linear-gradient(145deg, #293362, #171b35 57%);
+  --original-panel: #232747;
+  --original-ribbon: #d3dcf3;
+  --button-color: #ffe19a;
+  --button-text: #181724;
+  --accent-color: 255, 225, 154;
+  --text: #f7f7ff;
+  --text-muted: #d4d9ed;
+}

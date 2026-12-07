@@ -1,0 +1,21 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * christmas.css: Define the Christmas palette.
+ */
+
+@import url("./original-base.css");
+
+:root {
+  color-scheme: dark;
+  --main-bg-color: radial-gradient(ellipse at 77% 0%, #af3a4b48, transparent 47%), #172b24;
+  --original-panel: #243a31;
+  --original-ribbon: #f08c9b;
+  --button-color: #ffe1a1;
+  --button-text: #181724;
+  --accent-color: 255, 225, 161;
+  --text: #fff7e6;
+  --text-muted: #d4e2d4;
+}
