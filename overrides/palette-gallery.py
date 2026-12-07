@@ -55,7 +55,7 @@ def on_files(files: Files, config: MkDocsConfig) -> Files:
             (
                 f"## {heading}",
                 '<div class="grid cards" markdown>',
-                "\n".join(sections[collection]),
+                "\n\n".join(sections[collection]),
                 "</div>",
             )
         )
