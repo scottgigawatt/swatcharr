@@ -35,6 +35,8 @@ python3.15 -m http.server --bind 127.0.0.1 --directory site 8000
 
 Open `http://127.0.0.1:8000` and follow the changed instructions. Check desktop and mobile navigation, both themes, the gallery tabs and lightbox, and Copy as Markdown. Stop the preview with Ctrl+C. Edit the README snippet for the shared quickstart, the server docstrings for the [API reference](reference.md), and the maintained Markdown for the other pages. The gallery uses the picker catalog and its Radarr screenshots. Follow the [writing standards](documentation-style.md).
 
+The documentation check runs on pull requests and main builds, including changes that only touch theme overrides. Pages publishes the theme and guides from the same stable tag as the picker image.
+
 Set `SWATCHARR_DOCS_RELEASE` to the exact stable Git tag to preview the published header and Dockerfile pin. Without that setting, supply `SWATCHARR_VERSION` when building the example.
 
 ## Release an image
