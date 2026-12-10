@@ -120,6 +120,16 @@ icon = "fontawesome/brands/discord"
 link = "https://discord.gg/BpEGzWwGYf"
 name = "Hades Discord community"
 
+[[project.extra.social]]
+icon = "fontawesome/brands/docker"
+link = "https://hub.docker.com/r/scottgigawatt/swatcharr"
+name = "Swatcharr on Docker Hub"
+
+[[project.extra.social]]
+icon = "fontawesome/solid/tag"
+link = "https://github.com/scottgigawatt/swatcharr/releases"
+name = "Swatcharr releases on GitHub"
+
 #
 # Keep tab and sidebar icons independent of child pages.
 #
