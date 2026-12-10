@@ -100,7 +100,8 @@ TOOLS        = docker run --rm --network none \
 # files, including new sources; the documentation build checks its own sitemap.
 #
 PYTHON    ?= python3
-DOCS_BIN   = .venv-docs/bin
+DOCS_VENV  = .venv-zensical
+DOCS_BIN   = $(DOCS_VENV)/bin
 XML_FILES  = git ls-files --cached --others --exclude-standard -z -- '*.xml' '*.svg'
 PRETTIER   = node_modules/.bin/prettier
 
@@ -258,8 +259,8 @@ $(TEST_TYPES):
 #   $(LINT_XML) - Check well-formedness of project XML and SVG without network access.
 #
 $(LINT): $(TEST_TYPES) $(LINT_XML)
-	$(TOOLS) ruff check docker test
-	$(TOOLS) ruff format --check docker test
+	$(TOOLS) ruff check docker scripts test
+	$(TOOLS) ruff format --check docker scripts test
 	$(TOOLS) sh -c 'find docker .github test -name "*.sh" -exec shellcheck {} +'
 	$(TOOLS) actionlint
 	$(TOOLS) markdownlint-cli2
@@ -311,7 +312,7 @@ $(TEST_PRECOMMIT):
 # Dependencies: None.
 #
 $(DOCS_INSTALL):
-	$(PYTHON) -m venv .venv-docs
+	$(PYTHON) -m venv "$(DOCS_VENV)"
 	$(DOCS_BIN)/python -m pip install --require-hashes -r requirements-docs.txt
 
 #
@@ -321,5 +322,5 @@ $(DOCS_INSTALL):
 #   $(DOCS_INSTALL) - Prepare the virtual environment with hash-verified documentation tools.
 #
 $(DOCS): $(DOCS_INSTALL)
-	$(DOCS_BIN)/mkdocs build --strict
+	$(DOCS_BIN)/python scripts/docs/build.py
 	$(DOCS_BIN)/python -c 'from xml.etree import ElementTree; ElementTree.parse("site/sitemap.xml")'

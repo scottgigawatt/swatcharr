@@ -33,6 +33,10 @@ __pycache__/
 node_modules/
 
 #
-# MkDocs rebuilds the published documentation and sitemap from tracked sources.
+# Zensical rebuilds the site from tracked documentation and disposable staging files.
 #
 site/
+/.cache/
+/.docs-build-*/
+/.zensical-*.toml
+/docs/assets/palettes

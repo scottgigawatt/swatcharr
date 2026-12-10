@@ -3,75 +3,76 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  *
- * extra.css: Swatcharr palette and Material component refinements.
+ * extra.css: Swatcharr palette and Zensical Modern component refinements.
  */
 
-/* Shared brand tokens and privacy-friendly system font stacks. */
+/* Use system fonts and keep the gallery artwork in its original colors. */
 :root {
-  --swatcharr-ink: #201722;
-  --swatcharr-plum: #44273e;
-  --swatcharr-garnet: #844a60;
-  --swatcharr-rose: #d99ba9;
-  --swatcharr-accent: #f0b88d;
-  --swatcharr-paper: #fff7f1;
   --md-text-font: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   --md-code-font: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
-/* Warm paper surfaces with plum navigation and garnet links. */
+/* Use cool paper and deep olive accents in bright rooms. */
 [data-md-color-scheme="default"] {
-  --swatcharr-nav-heading-background: #f1dfe2;
-  --md-primary-fg-color: #513049;
-  --md-primary-fg-color--light: #824c69;
-  --md-primary-fg-color--dark: #44273e;
-  --md-accent-fg-color: #853b54;
-  --md-accent-fg-color--transparent: rgb(133 59 84 / 12%);
-  --md-default-bg-color: #fff7f1;
-  --md-default-fg-color: #33242e;
-  --md-typeset-a-color: #853b54;
-  --md-code-bg-color: #f4e9e7;
-  --md-code-fg-color: #33242e;
-  --swatcharr-border: rgb(132 74 96 / 22%);
-  --swatcharr-shadow: rgb(32 23 34 / 10%);
-  --swatcharr-surface: rgb(255 255 255 / 72%);
+  --swatcharr-nav-heading-background: #e5e9d7;
+  --swatcharr-border: #c6cbbd;
+  --swatcharr-shadow: rgb(26 32 24 / 12%);
+  --swatcharr-surface: #fcfcf7;
+  --swatcharr-chrome: rgb(244 246 237 / 94%);
+  --swatcharr-footer: #e6e9de;
+  --swatcharr-lime: #536810;
+  --swatcharr-violet: #6953aa;
+  --swatcharr-wash: rgb(105 83 170 / 8%);
+  --swatcharr-accent-text: #fff;
+  --md-primary-fg-color: #435510;
+  --md-primary-fg-color--light: #5f7620;
+  --md-primary-fg-color--dark: #2c3908;
+  --md-accent-fg-color: #536810;
+  --md-accent-fg-color--transparent: rgb(83 104 16 / 12%);
+  --md-default-bg-color: #f4f6ed;
+  --md-default-fg-color: #20241e;
+  --md-default-fg-color--light: #51594b;
+  --md-typeset-a-color: #435510;
+  --md-code-bg-color: #e6eadf;
+  --md-code-fg-color: #242e1b;
+  --md-footer-bg-color: #e6e9de;
 }
 
-/* Ink and plum surfaces with warm text and peach links. */
+/* Use charcoal, violet shadows, and lime accents in dark mode. */
 [data-md-color-scheme="slate"] {
-  --swatcharr-nav-heading-background: #432e3c;
   color-scheme: dark;
-  --md-hue: 325;
-  --md-primary-fg-color: #201722;
-  --md-primary-fg-color--light: #62425b;
-  --md-primary-fg-color--dark: #19141c;
-  --md-accent-fg-color: #ffccac;
-  --md-accent-fg-color--transparent: rgb(255 204 172 / 12%);
-  --md-default-bg-color: #231c26;
-  --md-default-fg-color: #fff7f1;
-  --md-typeset-a-color: #f5b698;
-  --md-code-bg-color: #19141c;
-  --md-code-fg-color: #f5e8df;
-  --md-footer-bg-color: #19141c;
-  --swatcharr-border: rgb(217 155 169 / 20%);
-  --swatcharr-shadow: rgb(0 0 0 / 28%);
-  --swatcharr-surface: rgb(57 39 53 / 76%);
+  --swatcharr-nav-heading-background: #262a36;
+  --swatcharr-border: #414550;
+  --swatcharr-shadow: rgb(0 0 0 / 38%);
+  --swatcharr-surface: #1a1e27;
+  --swatcharr-chrome: rgb(13 15 21 / 94%);
+  --swatcharr-footer: #0d0f15;
+  --swatcharr-lime: #d7fa52;
+  --swatcharr-violet: #ac9aff;
+  --swatcharr-wash: rgb(126 99 232 / 14%);
+  --swatcharr-accent-text: #151908;
+  --md-hue: 230;
+  --md-primary-fg-color: #d7fa52;
+  --md-primary-fg-color--light: #e6ff89;
+  --md-primary-fg-color--dark: #adc647;
+  --md-accent-fg-color: #d7fa52;
+  --md-accent-fg-color--transparent: rgb(215 250 82 / 12%);
+  --md-default-bg-color: #11131a;
+  --md-default-fg-color: #f1f2f7;
+  --md-default-fg-color--light: #b7bbca;
+  --md-typeset-a-color: #d7fa52;
+  --md-code-bg-color: #0d0f15;
+  --md-code-fg-color: #edf0da;
+  --md-footer-bg-color: #0d0f15;
 }
 
-/*
- * Pin the decorative chart-room glow to the viewport so long documentation
- * pages scroll over one continuous, non-repeating background.
- */
+/* Keep the glow fixed so it does not repeat behind long gallery pages. */
 body {
   isolation: isolate;
 }
 
 body::before {
-  background-image:
-    radial-gradient(circle at 10% 5%, rgb(217 155 169 / 8%), transparent 25rem),
-    radial-gradient(circle at 92% 12%, rgb(240 184 141 / 8%), transparent 22rem);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
+  background-image: radial-gradient(ellipse at 78% 0%, var(--swatcharr-wash), transparent 38rem);
   content: "";
   inset: 0;
   pointer-events: none;
@@ -80,46 +81,46 @@ body::before {
 }
 
 ::selection {
-  background: rgb(217 155 169 / 28%);
+  background: var(--swatcharr-lime);
+  color: var(--swatcharr-accent-text);
 }
 
-/* Give the global chrome a plum-to-garnet gradient. */
-.md-header,
-.md-tabs {
-  background-image: linear-gradient(115deg, #231923 0%, #453046 62%, #754755 100%);
-}
-
+/* Repeat the main accent on the project mark and active navigation. */
 .md-header {
-  border-bottom: 1px solid rgb(240 184 141 / 34%);
-  box-shadow: 0 0.35rem 1.4rem rgb(25 20 28 / 20%);
+  background-color: var(--swatcharr-chrome);
+  border-bottom: 1px solid var(--swatcharr-border);
+  box-shadow: 0 0.2rem 1rem var(--swatcharr-shadow);
 }
 
 .md-header__button.md-logo {
-  color: var(--swatcharr-accent);
-  filter: drop-shadow(0 0.15rem 0.25rem rgb(0 0 0 / 28%));
+  color: var(--swatcharr-lime);
 }
 
 .md-header__topic {
-  font-weight: 700;
+  font-weight: 750;
   letter-spacing: 0.01em;
 }
 
 .md-tabs {
-  border-bottom: 1px solid rgb(217 155 169 / 12%);
+  border-bottom: 1px solid var(--swatcharr-border);
 }
 
 .md-tabs__link {
-  opacity: 0.78;
+  opacity: 0.85;
 }
 
 .md-tabs__link:is(:focus, :hover),
-.md-tabs__link--active {
-  color: #fff;
+.md-tabs__item--active .md-tabs__link {
+  color: var(--swatcharr-lime);
   opacity: 1;
 }
 
-.md-tabs__link--active {
-  box-shadow: inset 0 -0.15rem var(--swatcharr-accent);
+.md-tabs__item--active {
+  border-bottom-color: var(--swatcharr-lime);
+}
+
+.js .md-typeset .tabbed-labels::before {
+  background-color: var(--swatcharr-lime);
 }
 
 /* Refine long-form reading without narrowing code or reference pages. */
@@ -152,7 +153,7 @@ body::before {
 }
 
 .md-typeset h1::after {
-  background: linear-gradient(90deg, var(--swatcharr-accent), var(--swatcharr-rose), transparent);
+  background: linear-gradient(90deg, var(--swatcharr-lime), var(--swatcharr-violet), transparent);
   border-radius: 999px;
   content: "";
   display: block;
@@ -179,6 +180,29 @@ body::before {
   text-decoration-color: currentcolor;
 }
 
+/* Frame gallery previews with neutral surfaces and distinct hover and focus states. */
+.md-typeset .grid.cards > ul > li {
+  background: var(--swatcharr-surface);
+  border-color: var(--swatcharr-border);
+  border-radius: 0.7rem;
+  box-shadow: 0 0.35rem 1.15rem var(--swatcharr-shadow);
+}
+
+.md-typeset .grid.cards > ul > li:is(:hover, :focus-within) {
+  border-color: var(--swatcharr-lime);
+}
+
+.md-typeset .grid.cards .glightbox {
+  border-radius: 0.4rem;
+  cursor: zoom-in;
+  display: block;
+}
+
+.md-typeset .grid.cards .glightbox img {
+  border-radius: inherit;
+  display: block;
+}
+
 /* Elevate dense technical components without turning them into decoration. */
 .md-typeset .admonition,
 .md-typeset details,
@@ -194,7 +218,7 @@ body::before {
   box-shadow: 0 0.45rem 1.35rem var(--swatcharr-shadow);
 }
 
-/* Map GitHub-only alert types onto Material colors and bundled icons. */
+/* Map GitHub-only alert types onto theme colors and bundled icons. */
 .md-typeset .admonition.important,
 .md-typeset details.important {
   border-color: rgb(130 80 223);
@@ -237,12 +261,12 @@ body::before {
 }
 
 .md-typeset table:not([class]) th {
-  background: linear-gradient(110deg, rgb(132 74 96 / 14%), rgb(217 155 169 / 8%));
+  background: var(--swatcharr-nav-heading-background);
   color: var(--md-default-fg-color);
 }
 
 .md-typeset table:not([class]) tr:hover td {
-  background: rgb(217 155 169 / 6%);
+  background: var(--md-accent-fg-color--transparent);
 }
 
 .md-typeset .highlight {
@@ -296,13 +320,13 @@ body::before {
 }
 
 .md-search__form {
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 1px solid var(--swatcharr-border);
   border-radius: 0.5rem;
 }
 
 .md-footer {
-  background-image: linear-gradient(115deg, #19141c, #44273e);
-  border-top: 1px solid rgb(240 184 141 / 20%);
+  background: var(--swatcharr-footer);
+  border-top: 1px solid var(--swatcharr-border);
 }
 
 :focus-visible {
