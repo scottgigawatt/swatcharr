@@ -15,7 +15,7 @@ services:
 The image supplies a stable directory layout for downstream builds. Use the same release for Swatcharr and its integration files. If your picker runs a different release, pass its image tag without the leading `v` as the `SWATCHARR_VERSION` build argument.
 
 ```dockerfile
-ARG SWATCHARR_VERSION
+--8<-- "image-version.txt"
 FROM ghcr.io/scottgigawatt/swatcharr:${SWATCHARR_VERSION} AS swatcharr
 FROM alpine:3.25
 COPY --from=swatcharr /opt/swatcharr/assets /bundle/assets

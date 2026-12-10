@@ -122,8 +122,8 @@ jobs:
         env:
           SWATCHARR_DOCS_RELEASE: ${{ steps.release.outputs.tag }}
         run: |
-          if [ ! -f overrides/release-version.py ]; then
-              printf 'Release %s predates versioned docs. Publish a release with the version hook first.\n' \
+          if [ ! -f zensical.toml ]; then
+              printf 'Release %s predates the Zensical docs. Publish a stable release from the migrated source.\n' \
                   "$SWATCHARR_DOCS_RELEASE" >&2
               exit 1
           fi

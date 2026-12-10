@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  *
- * extra.css: Swatcharr palette and Material component refinements.
+ * extra.css: Swatcharr palette and Zensical Modern component refinements.
  */
 
 /* Shared brand tokens and privacy-friendly system font stacks. */
@@ -41,7 +41,7 @@
   --swatcharr-nav-heading-background: #432e3c;
   color-scheme: dark;
   --md-hue: 325;
-  --md-primary-fg-color: #201722;
+  --md-primary-fg-color: #ffccac;
   --md-primary-fg-color--light: #62425b;
   --md-primary-fg-color--dark: #19141c;
   --md-accent-fg-color: #ffccac;
@@ -83,20 +83,14 @@ body::before {
   background: rgb(217 155 169 / 28%);
 }
 
-/* Give the global chrome a plum-to-garnet gradient. */
-.md-header,
-.md-tabs {
-  background-image: linear-gradient(115deg, #231923 0%, #453046 62%, #754755 100%);
-}
-
+/* Keep the Modern header and use the plum palette for the project mark. */
 .md-header {
-  border-bottom: 1px solid rgb(240 184 141 / 34%);
-  box-shadow: 0 0.35rem 1.4rem rgb(25 20 28 / 20%);
+  border-bottom: 1px solid var(--swatcharr-border);
+  box-shadow: 0 0.2rem 1rem var(--swatcharr-shadow);
 }
 
 .md-header__button.md-logo {
-  color: var(--swatcharr-accent);
-  filter: drop-shadow(0 0.15rem 0.25rem rgb(0 0 0 / 28%));
+  color: var(--md-typeset-a-color);
 }
 
 .md-header__topic {
