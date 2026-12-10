@@ -93,8 +93,8 @@ media = "(prefers-color-scheme: light)"
 scheme = "default"
 primary = "custom"
 accent = "custom"
-toggle.icon = "material/weather-night"
-toggle.name = "Dim the lanterns"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
 
 #
 # Use the slate palette with a manual toggle.
@@ -104,8 +104,8 @@ media = "(prefers-color-scheme: dark)"
 scheme = "slate"
 primary = "custom"
 accent = "custom"
-toggle.icon = "material/white-balance-sunny"
-toggle.name = "Raise the sun"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
 
 #
 # Keep tab and sidebar icons independent of child pages.
