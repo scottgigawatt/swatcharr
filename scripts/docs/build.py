@@ -14,7 +14,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from textwrap import indent
@@ -101,22 +100,11 @@ def _stage_gallery(stage: Path, assets: Path) -> None:
     (stage / "palette-sections.md").write_text("\n\n".join(parts) + "\n", encoding="utf-8")
 
 
-def _build_config(stage: Path, tag: str) -> str:
-    """Point Zensical at the staging tree and retain the published release in the title."""
+def _build_config(stage: Path) -> str:
+    """Point Zensical snippets at the staging tree."""
     text = (ROOT / "zensical.toml").read_text(encoding="utf-8")
     relative = stage.relative_to(ROOT).as_posix()
-    text = text.replace('base_path = ["."]', f'base_path = [".", "{relative}"]', 1)
-    if tag:
-        title: object = tomllib.loads(text)["project"]["site_name"]
-        if not isinstance(title, str):
-            raise ValueError("Zensical site_name must be a string.")
-        text = text.replace(
-            f"site_name = {json.dumps(title)}",
-            f"site_name = {json.dumps(f'{title} · {tag}', ensure_ascii=False)}",
-            1,
-        )
-
-    return text
+    return text.replace('base_path = ["."]', f'base_path = [".", "{relative}"]', 1)
 
 
 def main() -> None:
@@ -140,7 +128,7 @@ def main() -> None:
         (stage / "image-version.txt").write_text(
             f"ARG SWATCHARR_VERSION{version}\n", encoding="utf-8"
         )
-        config.write(_build_config(stage, tag))
+        config.write(_build_config(stage))
         config.flush()
         #
         # Write only gallery assets to a directory this build owns. Keep the
