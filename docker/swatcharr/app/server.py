@@ -13,11 +13,12 @@ import json
 import logging
 import os
 import re
+from errno import EEXIST, ENOTEMPTY
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import Literal, NamedTuple, NotRequired, TypedDict, cast
 from urllib.parse import urlsplit
 
@@ -181,6 +182,80 @@ def save_theme(
             os.replace(temporary.name, selection)
     finally:
         Path(temporary.name).unlink(missing_ok=True)
+
+
+def publish_assets(bundle: Path, destination: Path) -> str:
+    """Publish an immutable client asset revision and switch its public manifest.
+
+    Only browser assets and license notices are exported. The stable destination
+    can be mounted read-only by clients. A failed export leaves the active
+    manifest unchanged, and previous revisions remain available for rollback.
+    """
+    if destination.resolve().is_relative_to(bundle.resolve()):
+        raise ValueError("The export directory must be outside the Swatcharr bundle.")
+
+    assets = bundle / "assets"
+    if assets.is_symlink() or not (assets / "shared/load-theme.js").is_file():
+        raise ValueError("The Swatcharr bundle is missing the shared browser loader.")
+    license_file = bundle / "LICENSE"
+    if not license_file.is_file():
+        raise ValueError("The Swatcharr bundle is missing its license notice.")
+
+    paths = sorted(assets.rglob("*"))
+    revisions = destination / "revisions"
+    revisions.mkdir(parents=True, exist_ok=True)
+    digest = sha256()
+
+    #
+    # Stage on the same filesystem and hash the exact bytes that will be published.
+    #
+    with TemporaryDirectory(dir=revisions, prefix=".staging-") as temporary:
+        staged = Path(temporary) / "revision"
+        staged.mkdir()
+        for entry in [license_file, *paths]:
+            if entry.is_symlink():
+                raise ValueError("The Swatcharr asset bundle must not contain symbolic links.")
+            if entry.is_dir():
+                continue
+            relative = entry.relative_to(bundle)
+            content = entry.read_bytes()
+            target = staged / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+            target.chmod(0o644)
+            digest.update(relative.as_posix().encode("utf-8") + b"\0")
+            digest.update(sha256(content).digest())
+
+        revision = digest.hexdigest()
+        published = revisions / revision
+        try:
+            staged.rename(published)
+        except OSError as error:
+            #
+            # Another startup can finish publishing the same complete revision first.
+            #
+            if (
+                error.errno not in {EEXIST, ENOTEMPTY}
+                or not published.is_dir()
+                or published.is_symlink()
+            ):
+                raise
+
+    #
+    # Switch readers only after every file is available through the stable mount.
+    #
+    manifest = NamedTemporaryFile(dir=destination, delete=False, mode="w", encoding="utf-8")
+    temporary_manifest = Path(manifest.name)
+    try:
+        with manifest:
+            manifest.write(f"{revision}\n")
+            os.fchmod(manifest.fileno(), 0o644)
+
+        temporary_manifest.replace(destination / "revision.txt")
+    finally:
+        temporary_manifest.unlink(missing_ok=True)
+
+    return revision
 
 
 def diagnose(selection: Path, bundle: Path, services: list[str], version: str) -> DoctorReport:
@@ -514,6 +589,11 @@ def main() -> None:
     parser.add_argument(
         "--state-dir", type=Path, default=Path("/state"), help="Writable theme state."
     )
+    parser.add_argument(
+        "--publish-dir",
+        type=Path,
+        help="Publish client browser assets into this writable directory.",
+    )
     parser.add_argument("--doctor", action="store_true", help="Print a redacted diagnostic report.")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -537,6 +617,10 @@ def main() -> None:
 
     if not selection.exists():
         save_theme(selection, "default", only_if_missing=True)
+
+    if args.publish_dir is not None:
+        revision = publish_assets(PickerHandler.app_dir.parent, args.publish_dir)
+        LOGGER.info("Published client assets for revision %s.", revision)
 
     PickerHandler.selection = selection
 

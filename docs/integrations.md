@@ -27,6 +27,12 @@ COPY --from=swatcharr /opt/swatcharr/LICENSE /bundle/LICENSE
 
 Copy these files to an operator-owned location before starting participating containers. Preserve executable bits on hooks. Keep integration files writable only by trusted operators. Give Swatcharr write access to its own state directory. Mount that directory read-only in each participating client so an atomic replacement of `selected.css` is visible on reload. Seed the default stylesheet only for a new deployment.
 
+## Publish browser assets at startup
+
+Integration developers can pass `--publish-dir /published` to the Swatcharr container and mount a writable directory at `/published`. At startup Swatcharr publishes its browser assets and license notices from the same image as the picker. The export uses `revisions/<sha256>/assets/` and `revisions/<sha256>/LICENSE`. The `revision.txt` file contains the active hash and changes only after the complete revision is available. Earlier revisions stay available for rollback. Keep the export writable only by Swatcharr's configured user and trusted operators.
+
+A compatible client mounts the export directory read-only and resolves the active revision inside it. Keep the picker's `/state` and trusted integration hooks separate from this export. The existing client charts still use the extraction workflow until their integration supports the published revision.
+
 ## Choose the client integration
 
 The [Plundarr service charts](https://github.com/scottgigawatt/plundarr/tree/main/docker/services) contain the host and container paths for each supported application. Radarr, Sonarr, Sonarr Anime, Lidarr, Prowlarr, Whisparr, Whisparr Alt, Bazarr and NZBGet load their bundled assets at startup.
