@@ -10,7 +10,7 @@
 # Set the public identity and preserve existing routes and source links.
 #
 [project]
-site_name = "Swatcharr Documentation"
+site_name = "Swatcharr"
 site_description = "Run the Swatcharr theme picker, connect media apps, and maintain a shared palette."
 site_url = "https://scottgigawatt.github.io/swatcharr/"
 copyright = "Copyright &copy; 2025-2026 Scott Gigawatt"
