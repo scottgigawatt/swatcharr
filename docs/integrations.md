@@ -29,9 +29,11 @@ Copy these files to an operator-owned location before starting participating con
 
 ## Publish browser assets at startup
 
-Integration developers can pass `--publish-dir /published` to the Swatcharr container and mount a writable directory at `/published`. At startup Swatcharr publishes its browser assets and license notices from the same image as the picker. The export uses `revisions/<sha256>/assets/` and `revisions/<sha256>/LICENSE`. The `revision.txt` file contains the active hash and changes only after the complete revision is available. Earlier revisions stay available for rollback. Keep the export writable only by Swatcharr's configured user and trusted operators.
+Integration developers can set `SWATCHARR_PUBLISH_DIR=/published` or pass `--publish-dir /published` to the Swatcharr container and mount a writable directory at `/published`. At startup Swatcharr publishes its browser assets and license notices from the same image as the picker. The export uses `revisions/<sha256>/assets/` and `revisions/<sha256>/LICENSE`. The `revision.txt` file contains the active hash and changes only after the complete revision is available. Earlier revisions stay available for rollback. Keep the export writable only by Swatcharr's configured user and trusted operators.
 
-A compatible client mounts the export directory read-only and resolves the active revision inside it. Keep the picker's `/state` and trusted integration hooks separate from this export. The existing client charts still use the extraction workflow until their integration supports the published revision.
+Mount the export read-only at a client path named `published`. Mount `/published/selection/<app>/` from the publisher as a sibling directory named `state` in the client's HTTP root. Each client's `state/selected.css` imports its layout, palette, and add-ons from the current asset revision. Sonarr v5 uses `state/selected-v5.css`. Keep the picker's `/state` and executable startup hooks separate from this export.
+
+Install both mounts once. Recreate the picker with a new compatible image and reload participating apps to see refreshed themes at their original same-origin URLs. A pull by itself leaves the running container on the old image. To keep using an older pinned Swatcharr image, keep the extract-and-mount setup above.
 
 ## Choose the client integration
 

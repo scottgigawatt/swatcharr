@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from docker.swatcharr.app.server import publish_assets
+from docker.swatcharr.app.server import ClientAssets, Selection, publish_assets, read_selection
 
 
 class SwatcharrExportTests(unittest.TestCase):
@@ -88,3 +88,48 @@ class SwatcharrExportTests(unittest.TestCase):
             publish_assets(self.bundle, self.published)
 
         self.assertEqual(self.manifest.read_text().strip(), first)
+
+    def test_client_imports_reference_the_active_revision_and_sonarr_layout(self) -> None:
+        """Legacy client entry points follow the image while retaining the same palette."""
+        first = publish_assets(self.bundle, self.published)
+        ClientAssets(self.published, first).apply(Selection("dracula"), selection=self.saved)
+        sonarr = self.published / "selection/sonarr"
+        self.assertIn("sonarr/sonarr-base.css", (sonarr / "selected.css").read_text())
+        self.assertIn("sonarr/sonarr-v5-base.css", (sonarr / "selected-v5.css").read_text())
+        client = self.published / "selection/radarr/selected.css"
+        self.assertIn(f"/{first}/assets/shared/dracula.css", client.read_text())
+
+        self.loader.write_text("console.log('updated');", encoding="utf-8")
+        second = publish_assets(self.bundle, self.published)
+        ClientAssets(self.published, second).apply(read_selection(self.saved))
+
+        self.assertIn(f"/{second}/assets/shared/dracula.css", client.read_text())
+        self.assertNotIn(first, client.read_text())
+        self.assertEqual(read_selection(self.saved), Selection("dracula"))
+
+    def test_failed_commit_restores_changed_clients_and_canonical_selection(self) -> None:
+        """A preference save with a failed rename can be retried without losing the old choice."""
+        revision = publish_assets(self.bundle, self.published)
+        assets = ClientAssets(self.published, revision)
+        assets.apply(Selection("dracula"), selection=self.saved)
+        root = self.published / "selection"
+        original = {path: path.read_text() for path in root.rglob("*.css")}
+        replace_file = Path.replace
+
+        def fail_jellyfin(path: Path, target: Path) -> Path:
+            """Fail after the earlier clients have already switched."""
+            if target == root / "jellyfin/selected.css":
+                raise OSError("client export denied")
+            return replace_file(path, target)
+
+        with (
+            patch.object(Path, "replace", autospec=True, side_effect=fail_jellyfin),
+            self.assertRaisesRegex(OSError, "client export denied"),
+        ):
+            assets.apply(Selection("default"), selection=self.saved)
+
+        self.assertEqual(read_selection(self.saved), Selection("dracula"))
+        self.assertEqual({path: path.read_text() for path in root.rglob("*.css")}, original)
+        assets.apply(Selection("default"), selection=self.saved)
+        self.assertEqual(read_selection(self.saved), Selection("default"))
+        self.assertNotIn("@import", (root / "radarr/selected.css").read_text())

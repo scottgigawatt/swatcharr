@@ -13,12 +13,14 @@ import json
 import logging
 import os
 import re
+from contextlib import ExitStack
 from errno import EEXIST, ENOTEMPTY
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from threading import Lock
 from typing import Literal, NamedTuple, NotRequired, TypedDict, cast
 from urllib.parse import urlsplit
 
@@ -244,18 +246,104 @@ def publish_assets(bundle: Path, destination: Path) -> str:
     #
     # Switch readers only after every file is available through the stable mount.
     #
-    manifest = NamedTemporaryFile(dir=destination, delete=False, mode="w", encoding="utf-8")
-    temporary_manifest = Path(manifest.name)
-    try:
-        with manifest:
-            manifest.write(f"{revision}\n")
-            os.fchmod(manifest.fileno(), 0o644)
-
-        temporary_manifest.replace(destination / "revision.txt")
-    finally:
-        temporary_manifest.unlink(missing_ok=True)
-
+    _write_public_file(destination / "revision.txt", f"{revision}\n")
     return revision
+
+
+def _stage_public_file(path: Path, content: str, cleanup: ExitStack) -> Path:
+    """Prepare the complete replacement beside the currently visible file."""
+    pending = NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8")
+    temporary_path = Path(pending.name)
+    cleanup.callback(temporary_path.unlink, missing_ok=True)
+    with pending:
+        pending.write(content)
+        os.fchmod(pending.fileno(), 0o644)
+
+    return temporary_path
+
+
+def _write_public_file(path: Path, content: str) -> None:
+    """Replace a public stylesheet or manifest without exposing partial content."""
+    with ExitStack() as cleanup:
+        _stage_public_file(path, content, cleanup).replace(path)
+
+
+def _restore_public_file(path: Path, previous: str | None) -> None:
+    """Best-effort restore after a failed save; restart reconciles from canonical state."""
+    try:
+        if previous is None:
+            path.unlink(missing_ok=True)
+        else:
+            _write_public_file(path, previous)
+    except OSError:
+        LOGGER.exception("Could not restore a client stylesheet. Restart Swatcharr to reconcile.")
+
+
+#
+# Each client serves the same export from its own origin and has its own layout CSS.
+#
+CLIENT_LAYOUTS = {
+    "bazarr": "bazarr/base.css",
+    "homepage": "homepage/base.css",
+    "jellyfin": "jellyfin/base.css",
+    "lidarr": "lidarr/base.css",
+    "nzbget": "nzbget/base.css",
+    "prowlarr": "prowlarr/base.css",
+    "radarr": "radarr/base.css",
+    "sonarr": "sonarr/sonarr-base.css",
+    "sonarr-v5": "sonarr/sonarr-v5-base.css",
+    "stash": "stash/base.css",
+    "whisparr": "whisparr/base.css",
+}
+
+
+class ClientAssets(NamedTuple):
+    """Versioned browser assets shared with downstream clients."""
+
+    directory: Path
+    revision: str
+
+    def apply(self, choice: Selection, *, selection: Path | None = None) -> None:
+        """Switch complete client sheets before saving the authoritative preference.
+
+        Startup uses the saved choice without rewriting it. An explicit picker update
+        rolls back changed client sheets if publication or the final state save fails.
+        """
+        with ExitStack() as cleanup, ExitStack() as rollback:
+            staged = self._stage_stylesheets(choice, cleanup)
+            for target, pending in staged:
+                try:
+                    previous = target.read_text(encoding="utf-8")
+                except FileNotFoundError:
+                    previous = None
+
+                pending.replace(target)
+                rollback.callback(_restore_public_file, target, previous)
+
+            if selection is not None:
+                save_theme(selection, choice.theme, choice.addons)
+            rollback.pop_all()
+
+    def _stage_stylesheets(self, choice: Selection, cleanup: ExitStack) -> list[tuple[Path, Path]]:
+        """Check every output directory before changing any live stylesheet."""
+        asset_url = f"../published/revisions/{self.revision}/assets"
+        staged: list[tuple[Path, Path]] = []
+        for app, layout in CLIENT_LAYOUTS.items():
+            client = "sonarr" if app == "sonarr-v5" else app
+            filename = "selected-v5.css" if app == "sonarr-v5" else "selected.css"
+            target = self.directory / "selection" / client / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+
+            stylesheet = DEFAULT_SHEET
+            if choice.theme != "default":
+                imports = [layout, f"shared/{choice.theme}.css"]
+                imports.extend(f"shared/{addon}.css" for addon in choice.addons)
+                stylesheet += "\n" + "".join(
+                    f'@import url("{asset_url}/{item}");\n' for item in imports
+                )
+
+            staged.append((target, _stage_public_file(target, stylesheet, cleanup)))
+        return staged
 
 
 def diagnose(selection: Path, bundle: Path, services: list[str], version: str) -> DoctorReport:
@@ -331,6 +419,8 @@ class PickerHandler(BaseHTTPRequestHandler):
 
     app_dir = Path(__file__).resolve().parent
     selection = Path("/state/selected.css")
+    client_assets: ClientAssets | None = None
+    selection_lock = Lock()
     shared_dir = app_dir.parent / "assets/shared"
     preset = os.environ.get("SWATCHARR_PRESET", "")
     build_version = os.environ.get("SWATCHARR_BUILD_VERSION") or "local"
@@ -569,12 +659,17 @@ class PickerHandler(BaseHTTPRequestHandler):
         addons = tuple(key for key in ADDON_RULES if key in items)
 
         try:
-            save_theme(self.selection, theme, addons)
+            with self.selection_lock:
+                if self.client_assets:
+                    self.client_assets.apply(Selection(theme, addons), selection=self.selection)
+                else:
+                    save_theme(self.selection, theme, addons)
         except OSError:
-            LOGGER.exception("Could not save the theme. Check state directory permissions.")
-            self.json_response(
-                500, error="Could not save the theme. Check state directory permissions."
-            )
+            message = "Could not save the theme. Check state directory permissions."
+            if self.client_assets:
+                message = "Could not publish the theme. Check state and asset permissions."
+            LOGGER.exception(message)
+            self.json_response(500, error=message)
             return
 
         LOGGER.info("Saved theme %s (add-ons: %s).", theme, ", ".join(addons) or "none")
@@ -592,7 +687,8 @@ def main() -> None:
     parser.add_argument(
         "--publish-dir",
         type=Path,
-        help="Publish client browser assets into this writable directory.",
+        default=os.environ.get("SWATCHARR_PUBLISH_DIR"),
+        help="Publish client browser assets to a writable directory (SWATCHARR_PUBLISH_DIR).",
     )
     parser.add_argument("--doctor", action="store_true", help="Print a redacted diagnostic report.")
     args = parser.parse_args()
@@ -620,6 +716,18 @@ def main() -> None:
 
     if args.publish_dir is not None:
         revision = publish_assets(PickerHandler.app_dir.parent, args.publish_dir)
+        client_assets = ClientAssets(args.publish_dir, revision)
+        try:
+            choice = read_selection(selection)
+        except ValueError:
+            #
+            # An older image may not know a newly selected theme. Preserve the operator file.
+            #
+            LOGGER.warning("The saved theme is unrecognized. Using app styles in the export.")
+            choice = Selection("default")
+
+        client_assets.apply(choice)
+        PickerHandler.client_assets = client_assets
         LOGGER.info("Published client assets for revision %s.", revision)
 
     PickerHandler.selection = selection
