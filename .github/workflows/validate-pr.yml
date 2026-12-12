@@ -57,6 +57,7 @@ jobs:
   # Validate theme-only changes independently while Pages publishes tagged docs.
   #
   docs:
+    if: github.event_name == 'pull_request'
     name: Build the documentation charts
     runs-on: ubuntu-latest
     steps:

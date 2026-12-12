@@ -7,18 +7,21 @@
 #
 
 name: Publish the charts 🗺️
+#
+# Pull requests validate separately. Only published stable releases build Pages.
+#
 on:
   release:
     types: [published]
-  workflow_dispatch:
+
 permissions:
   contents: read
 
 #
-# Resolve the latest release after entering the same queue for automatic and manual runs.
+# Keep prerelease events outside the stable publication queue.
 #
 concurrency:
-  group: swatcharr-pages
+  group: github-pages-${{ github.event.release.prerelease && github.run_id || 'stable' }}
   cancel-in-progress: false
 
 jobs:
@@ -26,10 +29,7 @@ jobs:
   # Announce documentation updates without gating the build or deployment.
   #
   notify-start:
-    if: >-
-      vars.DISCORD_NOTIFICATIONS == 'true' &&
-      ((github.event_name == 'release' && !github.event.release.prerelease) ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    if: vars.DISCORD_NOTIFICATIONS == 'true' && github.event.release.prerelease == false
     name: "Open the Reading Room 📣"
     runs-on: ubuntu-latest
     permissions:
@@ -67,12 +67,15 @@ jobs:
               --actor "${ACTOR}"
 
   build:
-    if: >-
-      (github.event_name == 'release' && !github.event.release.prerelease) ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.event.release.prerelease == false
     runs-on: ubuntu-latest
+    outputs:
+      release-tag: ${{ steps.release.outputs.tag }}
     steps:
-      - name: Resolve the latest stable release 🔖
+      #
+      # Resolve after queueing so backfilled releases cannot roll Pages back.
+      #
+      - name: "Resolve the latest stable release 🔖"
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,7 +83,7 @@ jobs:
           set -eu
           tag=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" \
               --jq 'select(.draft == false and .prerelease == false) | .tag_name')
-          if ! grep -Eq '^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$' <<< "$tag"; then
+          if ! [[ "$tag" =~ ^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$ ]]; then
               printf 'Expected a published stable vX.Y.Z release, got %s.\n' "$tag" >&2
               exit 1
           fi
@@ -94,28 +97,35 @@ jobs:
           ref: refs/tags/${{ steps.release.outputs.tag }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify the release tag 🔖
+      - name: "Verify the annotated stable tag 🔖"
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: .github/scripts/validate-release-tag.sh --release-tag "$RELEASE_TAG" --release-sha "$(git rev-parse HEAD)"
 
       #
-      # A GitHub release can become visible while the exact image is still publishing.
+      # Wait for the exact image and verify the source revision on every platform.
       #
-      - name: Wait for the exact GHCR image 🛟
-        timeout-minutes: 16
+      - name: "Wait for the matching GHCR image 🛟"
+        timeout-minutes: 26
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}:${RELEASE_TAG#v}"
-          for attempt in {1..60}; do
-              if docker buildx imagetools inspect "$image" >/dev/null 2>&1; then
+          set -euo pipefail
+          image="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]'):${RELEASE_TAG#v}"
+          revision=$(git rev-parse HEAD)
+          for attempt in {1..100}; do
+              if docker buildx imagetools inspect "$image" --format '{{json .Image}}' 2>/dev/null |
+                  jq -e --arg revision "$revision" '
+                      to_entries
+                      | length > 0 and all(.[].value;
+                          .config.Labels["org.opencontainers.image.revision"] == $revision)
+                  ' >/dev/null; then
                   exit 0
               fi
-              printf 'Waiting for %s (%s/60).\n' "$image" "$attempt"
+              printf 'Waiting for %s at %s (%s/100).\n' "$image" "$revision" "$attempt"
               sleep 15
           done
-          printf 'The image %s is unavailable. Rerun after image publication succeeds.\n' "$image" >&2
+          printf 'The exact release image for %s is unavailable. Rerun after it publishes.\n' "$revision" >&2
           exit 1
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
@@ -146,7 +156,25 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - id: publish
+      #
+      # A newer stable release may have arrived while the artifact was building.
+      #
+      - name: "Recheck the latest stable release 🔖"
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT_TAG: ${{ needs.build.outputs.release-tag }}
+        run: |
+          set -eu
+          latest=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)
+          if [ "$latest" = "$BUILT_TAG" ]; then
+              printf 'publish=true\n' >> "$GITHUB_OUTPUT"
+          else
+              printf 'Skipping %s because the latest stable release is now %s.\n' "$BUILT_TAG" "$latest"
+          fi
+
+      - if: steps.latest.outputs.publish == 'true'
+        id: publish
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5
 
   #
