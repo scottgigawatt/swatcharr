@@ -12,7 +12,7 @@ globalThis.swatcharrCatalog = {
       "id": "default",
       "name": "App default",
       "swatches": ["#20252d", "#667789", "#a3bed1"],
-      "screenshots": ["radarr"],
+      "screenshots": ["radarr", "qbittorrent"],
       "appearance": []
     },
     {
@@ -33,7 +33,7 @@ globalThis.swatcharrCatalog = {
       "id": "dracula",
       "name": "Dracula",
       "swatches": ["#282a36", "#44475a", "#50fa7b"],
-      "screenshots": ["radarr", "sonarr", "bazarr"],
+      "screenshots": ["radarr", "sonarr", "bazarr", "qbittorrent"],
       "appearance": ["dark"]
     },
     {
@@ -96,7 +96,7 @@ globalThis.swatcharrCatalog = {
       "id": "field-notes",
       "name": "Field Notes",
       "swatches": ["#e8dfc5", "#657044", "#92291f"],
-      "screenshots": ["radarr"],
+      "screenshots": ["radarr", "qbittorrent"],
       "collection": "original",
       "appearance": ["light", "gradient"]
     },
@@ -485,6 +485,7 @@ globalThis.swatcharrCatalog = {
     "prowlarr": "Prowlarr",
     "bazarr": "Bazarr",
     "nzbget": "NZBGet",
+    "qbittorrent": "qBittorrent",
     "jellyfin": "Jellyfin Web",
     "stash": "Stash",
     "whisparr": "Whisparr",

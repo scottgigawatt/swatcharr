@@ -1,5 +1,5 @@
 {
-    "include": ["docker/swatcharr/app", "scripts/docs", "test"],
+    "include": ["docker/swatcharr/app", "docker/swatcharr/integrations", "scripts/docs", "test"],
     "stubPath": "test/typing",
     "typeCheckingMode": "strict",
     "pythonVersion": "3.14",

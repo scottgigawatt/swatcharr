@@ -136,12 +136,15 @@ class SwatcharrExportTests(unittest.TestCase):
         self.assertIn("sonarr/sonarr-v5-base.css", (sonarr / "selected-v5.css").read_text())
         client = self.published / "selection/radarr/selected.css"
         self.assertIn(f"/{first}/assets/shared/dracula.css", client.read_text())
+        qbittorrent = self.published / "selection/qbittorrent/selected.css"
+        self.assertIn(f"/{first}/assets/qbittorrent/base.css", qbittorrent.read_text())
 
         self.loader.write_text("console.log('updated');", encoding="utf-8")
         second = publish_assets(self.bundle, self.published, read_selection(self.saved))
 
         self.assertIn(f"/{second}/assets/shared/dracula.css", client.read_text())
         self.assertNotIn(first, client.read_text())
+        self.assertIn(f"/{second}/assets/qbittorrent/base.css", qbittorrent.read_text())
         self.assertEqual(read_selection(self.saved), Selection("dracula"))
 
     def test_failed_commit_restores_changed_clients_and_canonical_selection(self) -> None:

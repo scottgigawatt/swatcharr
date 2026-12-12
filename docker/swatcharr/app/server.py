@@ -289,6 +289,7 @@ CLIENT_LAYOUTS = {
     "lidarr": "lidarr/base.css",
     "nzbget": "nzbget/base.css",
     "prowlarr": "prowlarr/base.css",
+    "qbittorrent": "qbittorrent/base.css",
     "radarr": "radarr/base.css",
     "sonarr": "sonarr/sonarr-base.css",
     "sonarr-v5": "sonarr/sonarr-v5-base.css",
@@ -366,6 +367,7 @@ def diagnose(selection: Path, bundle: Path, services: list[str], version: str) -
                 "hooks/91-swatcharr.sh",
                 "assets/shared/original-base.css",
                 "integrations/stash/swatcharr.yml",
+                "integrations/qbittorrent/prepare.py",
             )
         ),
         "selection": "ready",
