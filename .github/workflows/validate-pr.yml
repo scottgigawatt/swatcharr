@@ -6,7 +6,7 @@
 # validate-pr.yml: Validate the picker and downstream files using read-only repository permissions.
 #
 
-name: Inspect the swatches 🎨
+name: "Validate pull requests"
 on:
   pull_request:
     branches: [main]
@@ -19,33 +19,33 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the charts 🗺️
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Install the Python tools interpreter 🐍
+      - name: "Install the Python tools interpreter"
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.15.3"
-      - name: Rig the builder ⚓
+      - name: "Set up Docker Buildx"
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
-      - name: Install the XML linter
+      - name: "Install the XML linter"
         run: command -v xmllint >/dev/null || (sudo apt-get update && sudo apt-get install --yes libxml2-utils)
-      - name: Test the crew and its cargo 🧰
+      - name: "Test the application and container image"
         run: make test test-image
-      - name: Set up the web checks 🧰
+      - name: "Set up the web checks"
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "26"
           package-manager-cache: false
-      - name: Install locked browser tools ⚓
+      - name: "Install locked browser tools"
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Check the hooks and release helpers 🪝
+      - name: "Check the hooks and release helpers"
         run: |
           python -m venv .venv-tools
           .venv-tools/bin/pip install --require-hashes -r test/requirements-tools.txt
           .venv-tools/bin/pre-commit run --all-files
-      - name: Inspect the final image 🔍
+      - name: "Inspect the final image"
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
           image-ref: swatcharr:local
@@ -58,19 +58,19 @@ jobs:
   #
   docs:
     if: github.event_name == 'pull_request'
-    name: Build the documentation charts
+    name: "Validate documentation"
     runs-on: ubuntu-latest
     steps:
-      - name: Check out documentation and its Git history
+      - name: "Check out documentation and its Git history"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Install the documentation interpreter
+      - name: "Install the documentation interpreter"
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.15.3"
-      - name: Build Zensical with a stable release fixture
+      - name: "Build Zensical with a stable release fixture"
         env:
           SWATCHARR_DOCS_RELEASE: v42.5.10
         run: make docs

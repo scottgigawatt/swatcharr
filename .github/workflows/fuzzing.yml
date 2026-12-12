@@ -6,7 +6,7 @@
 # fuzzing.yml: Fuzz Swatcharr's saved palette format on relevant pull requests.
 #
 
-name: "Rattle Swatcharr's Rigging 🐒"
+name: "Run fuzz tests"
 
 on:
   pull_request:
@@ -33,7 +33,7 @@ jobs:
   # within a bounded pull-request runtime.
   #
   fuzz-swatcharr:
-    name: "Shuffle the Swatch Deck 🗺️"
+    name: "Fuzz palette selections"
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -46,7 +46,7 @@ jobs:
       # Use a named checkout path so ClusterFuzzLite can distinguish the
       # project from its own build and corpus working directories.
       #
-      - name: "Grab the Treasure Map 🗺️"
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: swatcharr
@@ -56,7 +56,7 @@ jobs:
       # Build the Python harness with AddressSanitizer instrumentation.
       # The immutable commit resolves ClusterFuzzLite's signed v1 tag.
       #
-      - name: "Pack the Fuzzing Cannon 🧨"
+      - name: "Build the fuzz targets"
         id: build
         uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1  # v1
         with:
@@ -69,7 +69,7 @@ jobs:
       # Spend two focused minutes exploring changed parser paths. Any
       # reproducible crash fails the job without granting write access.
       #
-      - name: "Shuffle Palette Selections 💥"
+      - name: "Fuzz palette selections"
         id: run
         uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1  # v1
         with:
