@@ -39,8 +39,6 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
-        # MkDocs uses a trusted Python tag for the Mermaid fence; yamllint still checks its structure.
-        exclude: ^mkdocs\.yml$
       - id: end-of-file-fixer
       - id: trailing-whitespace
         args: ["--markdown-linebreak-ext=md"]
@@ -107,16 +105,16 @@ repos:
         entry: node_modules/.bin/prettier --check
         language: system
         files: '\.(?:html?|css|xml|svg|[cm]?js)$'
-        # MkDocs renders these Jinja templates into full pages during the strict site build.
-        exclude: '^overrides/partials/(nav-item|tabs)\.html$'
+        # Zensical renders these MiniJinja templates during the strict site build.
+        exclude: '^overrides/(main|partials/(nav-item|tabs))\.html$'
 
       - id: web-html
         name: validate HTML structure and accessibility
         entry: node_modules/.bin/html-validate
         language: system
         files: '\.html?$'
-        # These navigation partials use Jinja control flow rather than standalone HTML.
-        exclude: '^overrides/partials/(nav-item|tabs)\.html$'
+        # These theme templates use MiniJinja control flow.
+        exclude: '^overrides/(main|partials/(nav-item|tabs))\.html$'
 
       - id: web-css
         name: lint CSS

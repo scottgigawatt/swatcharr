@@ -22,7 +22,7 @@ Swatcharr owns the standalone theme picker, bundled gallery and client integrati
 | `test/unit/`, `test/runtime/` | Picker and integration contracts, disposable container smoke test |
 | `test/helpers/`, `test/stubs/`, `test/policy/` | Workflow fixtures, deterministic commands and repository checks |
 | `.clusterfuzzlite/`, `test/fuzz/`, `test/typing/` | Isolated fuzz builder, saved-selection harness and native engine type declarations |
-| `docs/`, `overrides/`, `mkdocs.yml` | Operator and contributor guides, Material navigation and generated API reference |
+| `docs/`, `overrides/`, `scripts/docs/`, `zensical.toml` | Operator and contributor guides, gallery staging, and Zensical navigation and API reference |
 | `.github/`, `.vscode/` | Validation and publishing workflows, Renovate, community templates and editor settings |
 
 ## Scope and working tree
@@ -78,7 +78,7 @@ Keep each short explanatory sentence on one comment line. Test shell helpers wit
 
 Python modules and tests start with the copyright, `SPDX-License-Identifier: Apache-2.0`, and filename summary block, followed by a useful module docstring. Prefer small functions, explicit types at application boundaries, standard-library facilities, validated dynamic input, narrowed optional values, and explicit collection and callback contracts. Avoid blanket `Any` annotations or broad exceptions that conceal errors.
 
-`ruff.toml` owns lint and formatting rules, including import order, four-space indentation, and Unix line endings. Editors, pre-commit, and PR validation must use this same `ruff.toml` for both Ruff lint and format checks. Run both Ruff lint and format checks through `make lint`; that target also runs strict Pyright and ShellCheck. `pyrightconfig.json` covers all project-owned Python modules and tests under `docker/swatcharr/app/` and `test/`. `make test-types` runs the pinned containerized checker; `make test`, pre-commit, and PR/main/release validation must enforce strict Python checking. Document any targeted diagnostic exception beside the intentional test.
+`ruff.toml` owns lint and formatting rules, including import order, four-space indentation, and Unix line endings. Editors, pre-commit, and PR validation must use this same `ruff.toml` for both Ruff lint and format checks. Run both Ruff lint and format checks through `make lint`; that target also runs strict Pyright and ShellCheck. `pyrightconfig.json` covers all project-owned Python modules and tests under `docker/swatcharr/app/`, `scripts/docs/`, and `test/`. `make test-types` runs the pinned containerized checker; `make test`, pre-commit, and PR/main/release validation must enforce strict Python checking. Document any targeted diagnostic exception beside the intentional test.
 
 Public modules, classes, methods, and functions use concise Google-style docstrings when useful. Explain contracts and intent without duplicating the implementation. Describe meaning, side effects, invariants, and failure behavior; type annotations remain the source of truth for types. Use `Args`, `Returns`, `Raises`, `Attributes`, and `Note` sections only when applicable. Do not add empty sections, restate a parameter name as its description, or repeat a type already expressed by the signature. Give every non-obvious private helper a concise docstring stating its transformation or safety rule, even though mkdocstrings filters names beginning with `_`. Add inline comments at decision points where the reason cannot be inferred from the code. Do not duplicate generated API reference by hand.
 
@@ -125,7 +125,7 @@ Keep the project title and purpose above the README's centered badge and communi
 
 ## Dependencies and GitHub Actions
 
-Renovate owns dependency updates. Keep image digests, exact package versions, lock files and hash-verified Python requirements synchronized. Pin external Actions to full commit SHAs with readable version comments. Start jobs with read-only permissions and grant writes only to the job that needs them. Keep untrusted pull request code separate from publishing credentials. Preserve validation, CodeQL, Scorecard, Trivy scanning, provenance and SBOM generation.
+Renovate owns dependency updates. Keep image digests, exact package versions, lock files and hash-verified Python requirements synchronized. Pin external Actions to full commit SHAs with readable version comments. Start jobs with read-only permissions and grant writes only to the job that needs them. Keep untrusted pull request code separate from publishing credentials. Use concise, descriptive names for GitHub Actions workflows and steps. Preserve required check contexts when editing display labels. Preserve validation, CodeQL, Scorecard, Trivy scanning, provenance and SBOM generation.
 
 Main publishes `edge` and commit tags. Release tags and titles use `vX.Y.Z`; image tags omit the leading `v`. Keep exact, minor and latest stable aliases on one digest, plus the major alias starting at version 1. Keep prereleases on exact and commit tags. Mirror each GHCR index to Docker Hub and verify the digest before updating the overview. Treat an already-published stable digest as a downstream dependency when choosing how to retry failed jobs.
 
@@ -139,7 +139,7 @@ Read the recipes before running them. A first run can download pinned tools or i
 | Picker or integration | `make test` covers chart syntax, unit tests, strict Python types, lint, workflow fixtures and spelling. |
 | Packaging or exported files | `make test-image` builds and exercises the picker in a read-only, network-isolated container. `make build-platforms` checks all published architectures. |
 | Web, editor or repository configuration | Install the locked Node dependencies and run `make test-precommit`. Use `git diff --check` to inspect whitespace. |
-| Documentation or API docstrings | `make docs` builds MkDocs in strict mode and parses the sitemap. Verify links, anchors, navigation and the changed reader task. |
+| Documentation or API docstrings | `make docs` builds Zensical in strict mode and parses the sitemap. Verify links, anchors, navigation and the changed reader task. |
 | Workflow helpers | `make test-workflows` uses fixtures for tag handling, notifications and mirror verification. |
 
 Use the [contributor guide](docs/CONTRIBUTING.md#validate-a-change) for prerequisites. In the handoff, name the branch, head SHA, PR, changed behavior and exact checks run. Record skips and their reasons. Distinguish fixture results, container checks, live verification and any remaining review or publishing steps.

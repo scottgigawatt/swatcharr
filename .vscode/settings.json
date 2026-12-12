@@ -15,6 +15,7 @@
         "Buccaneerr",
         "hostnames",
         "pathlib",
+        "pipefail",
         "urlopen",
         "dbaeumer",
         "htmlvalidate",
@@ -229,6 +230,13 @@
         "Missin",
         "mkdocs",
         "mkdocstrings",
+        "Zensical",
+        "MiniJinja",
+        "glightbox",
+        "llmstxt",
+        "lightbox",
+        "lucide",
+        "tomli",
         "mknod",
         "mktemp",
         "Moby",
@@ -560,11 +568,8 @@
     "shellcheck.enable": true,
 
     //
-    // Teach the YAML extension about MkDocs' Python tag and repository schemas.
+    // Disable automatic schema matching for workflow formats with explicit schemas.
     //
-    "yaml.customTags": [
-        "tag:yaml.org,2002:python/name:pymdownx.superfences.fence_code_format"
-    ],
     "yaml.disableSchemaDetection": [
         "**/.github/workflows/*.yml",
         "**/.github/workflows/*.yaml",
