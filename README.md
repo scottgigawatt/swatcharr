@@ -54,7 +54,7 @@ Swatcharr gives the web apps in a self-hosted media stack one shared palette. Pr
 
 <p align="center">
   <a href="https://github.com/scottgigawatt/swatcharr/actions/workflows/build-and-push.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/swatcharr/build-and-push.yml?branch=main&amp;label=Image%20build&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=7C3BB3&amp;labelColor=7C3BB3" alt="Swatcharr build status on main" /></a>
-  <a href="https://github.com/scottgigawatt/swatcharr/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/swatcharr/pages.yml?label=Docs%20deploy&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=8D34AC&amp;labelColor=8D34AC" alt="Latest documentation deployment status" /></a>
+  <a href="https://github.com/scottgigawatt/swatcharr/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/swatcharr/pages.yml?label=Docs%20deploy&amp;event=release&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=8D34AC&amp;labelColor=8D34AC" alt="Latest release-triggered documentation workflow status" /></a>
   <a href="https://github.com/scottgigawatt/swatcharr/pkgs/container/swatcharr"><img src="https://img.shields.io/badge/Platforms-amd64%20%7C%20arm64%20%7C%20arm%2Fv7-A32BA3?style=flat&amp;logo=docker&amp;logoColor=white&amp;color=9D2DA5&amp;labelColor=9D2DA5" alt="Swatcharr images for amd64, arm64, and arm/v7" /></a>
 </p>
 
