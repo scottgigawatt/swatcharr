@@ -6,7 +6,7 @@
 # build-and-push.yml: Publish validated multi-architecture images and attest their provenance.
 #
 
-name: Publish Swatcharr 🏴‍☠️
+name: "Build and publish container images"
 on:
   push:
     branches: [main]
@@ -21,7 +21,7 @@ jobs:
   # Delivery failures never change publication results or stop another destination.
   #
   notify-start:
-    name: "Open the Image Wardrobe 📣 (${{ matrix.image-name }}, ${{ matrix.profile }})"
+    name: "Send image start notification (${{ matrix.image-name }}, ${{ matrix.profile }})"
     if: vars.DISCORD_NOTIFICATIONS == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -43,7 +43,7 @@ jobs:
       #
       # Read notification assets without retaining repository credentials.
       #
-      - name: "Unpack the Notification Wardrobe 🧰"
+      - name: "Check out notification helper"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -52,7 +52,7 @@ jobs:
       # Name only the two notification secrets and keep webhook values out of logs.
       # Guard both routes so an unset webhook cannot select the other server.
       #
-      - name: "Notify Discord: image pipeline started 📣"
+      - name: "Notify Discord: image pipeline started"
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ matrix.profile == 'image-primary' && secrets.DISCORD_WEBHOOK_URL || matrix.profile == 'image-secondary' && secrets.DISCORD_HADES_HOOK_URL || '' }}
@@ -99,19 +99,19 @@ jobs:
     env:
       IMAGE: ghcr.io/scottgigawatt/swatcharr
     steps:
-      - name: Check out the source charts 🗺️
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Verify the release tag 🔖
+      - name: "Verify the release tag"
         if: startsWith(github.ref, 'refs/tags/')
         run: .github/scripts/validate-release-tag.sh --release-tag "$GITHUB_REF_NAME" --release-sha "$GITHUB_SHA"
-      - name: Prepare the emulators ⚙️
+      - name: "Set up cross-platform emulation"
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4
-      - name: Rig the builder ⚓
+      - name: "Set up Docker Buildx"
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
-      - name: Open the registry hold 🗝️
+      - name: "Sign in to GHCR"
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
           registry: ghcr.io
@@ -121,14 +121,14 @@ jobs:
       #
       # Use the Dockerfile label for both the platform images and the GHCR index.
       #
-      - name: "Read the Swatcharr cargo description 🏷️"
+      - name: "Read the Swatcharr image description"
         id: read-swatcharr
         shell: bash
         run: |
           description=$(sed -n 's/^[[:space:]]*org\.opencontainers\.image\.description="\([^"]*\)".*/\1/p' docker/Dockerfile)
           printf 'description=%s\n' "${description:?Missing Swatcharr Dockerfile description}" >> "$GITHUB_OUTPUT"
 
-      - name: Chart the image tags 🗺️
+      - name: "Generate Swatcharr image metadata"
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6
         with:
@@ -141,7 +141,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}},enable=${{ !startsWith(github.ref, 'refs/tags/v0.') }}
-      - name: Ship the palettes 🎨
+      - name: "Publish Swatcharr to GHCR"
         id: publish
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7
         with:
@@ -160,7 +160,7 @@ jobs:
           sbom: true
           provenance: mode=max
 
-      - name: "Check the Swatcharr cargo description 🏷️"
+      - name: "Verify the Swatcharr index description"
         env:
           IMAGE_REF: ${{ env.IMAGE }}
           IMAGE_DIGEST: ${{ steps.publish.outputs.digest }}
@@ -172,7 +172,7 @@ jobs:
               ($expected | length > 0) and (.manifests | length > 0) and
               .annotations["org.opencontainers.image.description"] == $expected'
 
-      - name: Stamp the cargo manifest 🧾
+      - name: "Attest Swatcharr build provenance"
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4
         with:
           subject-name: ${{ env.IMAGE }}
@@ -182,9 +182,9 @@ jobs:
       #
       # Copy the published index to Docker Hub and verify every alias against GHCR.
       #
-      - name: Install registry tools 🪞
+      - name: "Install Skopeo"
         run: sudo apt-get update && sudo apt-get install --yes skopeo
-      - name: Mirror and compare registry manifests 🪞
+      - name: "Mirror and compare registry manifests"
         id: mirror
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -198,7 +198,7 @@ jobs:
                   --ghcr-username "$GITHUB_ACTOR" --dockerhub-username "$HUB_USER" \
                   --published-tags "$TAGS"
           done
-      - name: Update the Docker Hub overview 📚
+      - name: "Update the Docker Hub overview"
         uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa  # v5.0.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -206,7 +206,7 @@ jobs:
           repository: ${{ github.repository }}
           short-description: ${{ steps.read-swatcharr.outputs.description }}
           readme-filepath: docs/docker-hub-description.md
-      - name: Record the published tags 🏷️
+      - name: "Record the published tags"
         id: tags
         if: always() && steps.publish.outcome == 'success'
         env:
@@ -220,7 +220,7 @@ jobs:
   # Delivery failures never change publication results or stop another destination.
   #
   notify-result:
-    name: "Read the Image Receipts 📣 (${{ matrix.image-name }}, ${{ matrix.profile }})"
+    name: "Send image result notification (${{ matrix.image-name }}, ${{ matrix.profile }})"
     if: always() && vars.DISCORD_NOTIFICATIONS == 'true'
     needs: [notify-start, validate, publish]
     runs-on: ubuntu-latest
@@ -243,7 +243,7 @@ jobs:
       #
       # Read notification assets without retaining repository credentials.
       #
-      - name: "Unpack the Notification Wardrobe 🧰"
+      - name: "Check out notification helper"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -252,7 +252,7 @@ jobs:
       # Name only the two notification secrets and keep webhook values out of logs.
       # Guard both routes so an unset webhook cannot select the other server.
       #
-      - name: "Notify Discord: image pipeline result 📣"
+      - name: "Notify Discord: image pipeline result"
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ matrix.profile == 'image-primary' && secrets.DISCORD_WEBHOOK_URL || matrix.profile == 'image-secondary' && secrets.DISCORD_HADES_HOOK_URL || '' }}

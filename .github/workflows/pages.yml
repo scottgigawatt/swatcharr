@@ -6,7 +6,8 @@
 # pages.yml: Publish the strict documentation build through GitHub Pages.
 #
 
-name: Publish the charts 🗺️
+name: "Publish documentation to GitHub Pages"
+
 #
 # Pull requests validate separately. Only published stable releases build Pages.
 #
@@ -30,7 +31,7 @@ jobs:
   #
   notify-start:
     if: vars.DISCORD_NOTIFICATIONS == 'true' && github.event.release.prerelease == false
-    name: "Open the Reading Room 📣"
+    name: "Send documentation start notification"
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,7 +39,7 @@ jobs:
       #
       # Read only the notification helper and presentation assets.
       #
-      - name: "Fetch the Reading List 🧰"
+      - name: "Check out notification helper"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -46,7 +47,7 @@ jobs:
       #
       # Documentation notices use only the private Asteres destination.
       #
-      - name: "Notify Asteres: documentation started 📣"
+      - name: "Notify Asteres: documentation started"
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -67,6 +68,7 @@ jobs:
               --actor "${ACTOR}"
 
   build:
+    name: "Build the stable documentation"
     if: github.event.release.prerelease == false
     runs-on: ubuntu-latest
     outputs:
@@ -75,7 +77,7 @@ jobs:
       #
       # Resolve after queueing so backfilled releases cannot roll Pages back.
       #
-      - name: "Resolve the latest stable release 🔖"
+      - name: "Resolve the latest stable release"
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -92,12 +94,13 @@ jobs:
       #
       # Publish the documentation and theme overrides from the same release as the image.
       #
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: "Check out the stable release"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: refs/tags/${{ steps.release.outputs.tag }}
           fetch-depth: 0
           persist-credentials: false
-      - name: "Verify the annotated stable tag 🔖"
+      - name: "Verify the annotated stable tag"
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: .github/scripts/validate-release-tag.sh --release-tag "$RELEASE_TAG" --release-sha "$(git rev-parse HEAD)"
@@ -105,7 +108,7 @@ jobs:
       #
       # Wait for the exact image and verify the source revision on every platform.
       #
-      - name: "Wait for the matching GHCR image 🛟"
+      - name: "Wait for the matching GHCR image"
         timeout-minutes: 26
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
@@ -131,7 +134,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.15.3"
-      - name: Build the stable documentation 🗺️
+      - name: "Build the stable documentation"
         env:
           SWATCHARR_DOCS_RELEASE: ${{ steps.release.outputs.tag }}
         run: |
@@ -141,15 +144,19 @@ jobs:
               exit 1
           fi
           make docs
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
+      - name: "Upload the Pages artifact"
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
         with:
           path: site
   deploy:
+    name: "Deploy GitHub Pages"
     outputs:
       page-url: ${{ steps.publish.outputs.page_url }}
+      publish-result: ${{ steps.publish.outcome }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -159,7 +166,7 @@ jobs:
       #
       # A newer stable release may have arrived while the artifact was building.
       #
-      - name: "Recheck the latest stable release 🔖"
+      - name: "Recheck the latest stable release"
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -173,7 +180,8 @@ jobs:
               printf 'Skipping %s because the latest stable release is now %s.\n' "$BUILT_TAG" "$latest"
           fi
 
-      - if: steps.latest.outputs.publish == 'true'
+      - name: "Deploy GitHub Pages"
+        if: steps.latest.outputs.publish == 'true'
         id: publish
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5
 
@@ -182,7 +190,7 @@ jobs:
   # skipped deployments still reach the optional primary Discord destination.
   #
   notify:
-    name: "Report from the Chart Room 🦜"
+    name: "Send documentation result notification"
     if: always() && vars.DISCORD_NOTIFICATIONS == 'true' && needs.build.result != 'skipped'
     needs:
       - notify-start
@@ -196,7 +204,7 @@ jobs:
       #
       # Check out only the helper needed to report the independent job results.
       #
-      - name: "Grab the Notification Helper 🧰"
+      - name: "Check out notification helper"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -204,16 +212,16 @@ jobs:
       #
       # Report build and deployment outcomes to the optional Discord destination.
       #
-      - name: "Notify Asteres: documentation verdict 📣"
+      - name: "Notify Asteres: documentation verdict"
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DOCS_BUILD_STATUS: ${{ needs.build.result }}
-          DOCS_DEPLOY_STATUS: ${{ needs.deploy.result }}
+          DOCS_DEPLOY_STATUS: ${{ needs.deploy.outputs.publish-result || needs.deploy.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SITE_URL: ${{ needs.deploy.outputs.page-url }}
           REPOSITORY: ${{ github.repository }}
-          REF_NAME: ${{ github.ref_name }}
+          REF_NAME: ${{ needs.build.outputs.release-tag || github.ref_name }}
           WORKFLOW_NAME: ${{ github.workflow }}
           ACTOR: ${{ github.actor }}
         run: |

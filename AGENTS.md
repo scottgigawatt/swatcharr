@@ -125,7 +125,7 @@ Keep the project title and purpose above the README's centered badge and communi
 
 ## Dependencies and GitHub Actions
 
-Renovate owns dependency updates. Keep image digests, exact package versions, lock files and hash-verified Python requirements synchronized. Pin external Actions to full commit SHAs with readable version comments. Start jobs with read-only permissions and grant writes only to the job that needs them. Keep untrusted pull request code separate from publishing credentials. Preserve validation, CodeQL, Scorecard, Trivy scanning, provenance and SBOM generation.
+Renovate owns dependency updates. Keep image digests, exact package versions, lock files and hash-verified Python requirements synchronized. Pin external Actions to full commit SHAs with readable version comments. Start jobs with read-only permissions and grant writes only to the job that needs them. Keep untrusted pull request code separate from publishing credentials. Use concise, descriptive names for GitHub Actions workflows and steps. Preserve required check contexts when editing display labels. Preserve validation, CodeQL, Scorecard, Trivy scanning, provenance and SBOM generation.
 
 Main publishes `edge` and commit tags. Release tags and titles use `vX.Y.Z`; image tags omit the leading `v`. Keep exact, minor and latest stable aliases on one digest, plus the major alias starting at version 1. Keep prereleases on exact and commit tags. Mirror each GHCR index to Docker Hub and verify the digest before updating the overview. Treat an already-published stable digest as a downstream dependency when choosing how to retry failed jobs.
 
