@@ -15,6 +15,7 @@
         "Buccaneerr",
         "hostnames",
         "pathlib",
+        "pipefail",
         "urlopen",
         "dbaeumer",
         "htmlvalidate",
