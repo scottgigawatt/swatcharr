@@ -49,6 +49,7 @@ assert (bundle / "assets/shared/dracula.css").is_file()
 manifest = (bundle / "integrations/stash/swatcharr.yml").read_text()
 assert sys.argv[1] and f"version: {json.dumps(sys.argv[1])}" in manifest.split("\n")
 assert Path("/state/selected.css").is_file()
+assert (bundle / "integrations/.publish-dir-v1").read_text().strip() == sys.argv[1]
 
 published = Path("/published")
 revision = (published / "revision.txt").read_text().strip()
@@ -57,6 +58,7 @@ snapshot = published / "revisions" / revision
 assert (snapshot / "assets/shared/dracula.css").is_file()
 assert (snapshot / "LICENSE").is_file()
 assert not (snapshot / "hooks").exists()
+assert not (snapshot / "integrations").exists()
 assert (published / "selection/radarr/selected.css").is_file()
 assert (published / "selection/sonarr/selected-v5.css").is_file()
 ' "$version" "$release_tag"

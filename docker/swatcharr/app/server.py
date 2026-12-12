@@ -186,7 +186,7 @@ def save_theme(
         Path(temporary.name).unlink(missing_ok=True)
 
 
-def publish_assets(bundle: Path, destination: Path) -> str:
+def publish_assets(bundle: Path, destination: Path, choice: Selection) -> str:
     """Publish an immutable client asset revision and switch its public manifest.
 
     Only browser assets and license notices are exported. The stable destination
@@ -244,15 +244,15 @@ def publish_assets(bundle: Path, destination: Path) -> str:
                 raise
 
     #
-    # Switch readers only after every file is available through the stable mount.
+    # Declare the revision active once its complete set of client sheets is visible.
     #
-    _write_public_file(destination / "revision.txt", f"{revision}\n")
+    ClientAssets(destination, revision).apply(choice, activate=True)
     return revision
 
 
-def _stage_public_file(path: Path, content: str, cleanup: ExitStack) -> Path:
+def _stage_public_file(path: Path, content: bytes, cleanup: ExitStack) -> Path:
     """Prepare the complete replacement beside the currently visible file."""
-    pending = NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8")
+    pending = NamedTemporaryFile(dir=path.parent, delete=False)
     temporary_path = Path(pending.name)
     cleanup.callback(temporary_path.unlink, missing_ok=True)
     with pending:
@@ -262,13 +262,13 @@ def _stage_public_file(path: Path, content: str, cleanup: ExitStack) -> Path:
     return temporary_path
 
 
-def _write_public_file(path: Path, content: str) -> None:
+def _write_public_file(path: Path, content: bytes) -> None:
     """Replace a public stylesheet or manifest without exposing partial content."""
     with ExitStack() as cleanup:
         _stage_public_file(path, content, cleanup).replace(path)
 
 
-def _restore_public_file(path: Path, previous: str | None) -> None:
+def _restore_public_file(path: Path, previous: bytes | None) -> None:
     """Best-effort restore after a failed save; restart reconciles from canonical state."""
     try:
         if previous is None:
@@ -303,17 +303,21 @@ class ClientAssets(NamedTuple):
     directory: Path
     revision: str
 
-    def apply(self, choice: Selection, *, selection: Path | None = None) -> None:
-        """Switch complete client sheets before saving the authoritative preference.
-
-        Startup uses the saved choice without rewriting it. An explicit picker update
-        rolls back changed client sheets if publication or the final state save fails.
-        """
+    def apply(
+        self, choice: Selection, *, selection: Path | None = None, activate: bool = False
+    ) -> None:
+        """Commit client sheets before recording the active revision or saving a choice."""
         with ExitStack() as cleanup, ExitStack() as rollback:
             staged = self._stage_stylesheets(choice, cleanup)
+            if activate:
+                manifest = self.directory / "revision.txt"
+                staged.append(
+                    (manifest, _stage_public_file(manifest, f"{self.revision}\n".encode(), cleanup))
+                )
+
             for target, pending in staged:
                 try:
-                    previous = target.read_text(encoding="utf-8")
+                    previous = target.read_bytes()
                 except FileNotFoundError:
                     previous = None
 
@@ -326,6 +330,7 @@ class ClientAssets(NamedTuple):
 
     def _stage_stylesheets(self, choice: Selection, cleanup: ExitStack) -> list[tuple[Path, Path]]:
         """Check every output directory before changing any live stylesheet."""
+        asset_root = self.directory / "revisions" / self.revision / "assets"
         asset_url = f"../published/revisions/{self.revision}/assets"
         staged: list[tuple[Path, Path]] = []
         for app, layout in CLIENT_LAYOUTS.items():
@@ -338,11 +343,15 @@ class ClientAssets(NamedTuple):
             if choice.theme != "default":
                 imports = [layout, f"shared/{choice.theme}.css"]
                 imports.extend(f"shared/{addon}.css" for addon in choice.addons)
+                for item in imports:
+                    if not (asset_root / item).is_file():
+                        raise FileNotFoundError(f"The Swatcharr export is missing asset {item}.")
+
                 stylesheet += "\n" + "".join(
                     f'@import url("{asset_url}/{item}");\n' for item in imports
                 )
 
-            staged.append((target, _stage_public_file(target, stylesheet, cleanup)))
+            staged.append((target, _stage_public_file(target, stylesheet.encode(), cleanup)))
         return staged
 
 
@@ -709,25 +718,29 @@ def main() -> None:
         )
         return
 
+    if args.publish_dir is not None:
+        published = args.publish_dir.resolve()
+        state = selection.parent.resolve()
+        if published.is_relative_to(state) or state.is_relative_to(published):
+            parser.error("The asset export and theme state must use separate directories.")
+
     selection.parent.mkdir(parents=True, exist_ok=True)
 
     if not selection.exists():
         save_theme(selection, "default", only_if_missing=True)
 
     if args.publish_dir is not None:
-        revision = publish_assets(PickerHandler.app_dir.parent, args.publish_dir)
-        client_assets = ClientAssets(args.publish_dir, revision)
         try:
             choice = read_selection(selection)
         except ValueError:
             #
-            # An older image may not know a newly selected theme. Preserve the operator file.
+            # Preserve the unrecognized selection for diagnosis and recovery.
             #
             LOGGER.warning("The saved theme is unrecognized. Using app styles in the export.")
             choice = Selection("default")
 
-        client_assets.apply(choice)
-        PickerHandler.client_assets = client_assets
+        revision = publish_assets(PickerHandler.app_dir.parent, args.publish_dir, choice)
+        PickerHandler.client_assets = ClientAssets(args.publish_dir, revision)
         LOGGER.info("Published client assets for revision %s.", revision)
 
     PickerHandler.selection = selection
