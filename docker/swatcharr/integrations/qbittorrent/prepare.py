@@ -106,11 +106,15 @@ def prepare(source: Path, destination: Path, version: str, lrelease: str | None 
         for license_file in source.glob("COPYING*"):
             if license_file.is_file():
                 shutil.copyfile(license_file, ready / license_file.name)
-        assets = ready / "private/swatcharr"
-        assets.mkdir()
-        shutil.copytree(BUNDLE / "assets/qbittorrent", assets / "assets")
-        shutil.copytree(BUNDLE / "assets/shared", assets / "shared")
-        (assets / "state").mkdir()
+        #
+        # Keep the loader with the UI and reserve separate mounts for published styles.
+        #
+        integration = ready / "private/swatcharr"
+        loader = integration / "shared/load-theme.js"
+        loader.parent.mkdir(parents=True)
+        shutil.copyfile(BUNDLE / "assets/shared/load-theme.js", loader)
+        (integration / "state").mkdir()
+        (integration / "published").mkdir()
 
         if lrelease:
             translations = ready / "translations"

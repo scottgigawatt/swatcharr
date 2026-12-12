@@ -18,7 +18,8 @@ release_tag=${2:-}
 # The temporary filesystem is discarded with this container. Publish no host ports.
 #
 container=$(docker run -d --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
-    --tmpfs /state:uid=1000,gid=1000,mode=0700 "$image")
+    --tmpfs /state:uid=1000,gid=1000,mode=0700 \
+    --tmpfs /published:uid=1000,gid=1000,mode=0755 "$image" --publish-dir /published)
 trap 'docker rm -f "$container" >/dev/null' EXIT
 version=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$image")
 docker exec "$container" python3 -B -c '
@@ -50,6 +51,18 @@ assert (bundle / "integrations/qbittorrent/prepare.py").is_file()
 manifest = (bundle / "integrations/stash/swatcharr.yml").read_text()
 assert sys.argv[1] and f"version: {json.dumps(sys.argv[1])}" in manifest.split("\n")
 assert Path("/state/selected.css").is_file()
+assert (bundle / "integrations/.publish-dir-v1").read_text().strip() == sys.argv[1]
+
+published = Path("/published")
+revision = (published / "revision.txt").read_text().strip()
+assert len(revision) == 64 and all(character in "0123456789abcdef" for character in revision)
+snapshot = published / "revisions" / revision
+assert (snapshot / "assets/shared/dracula.css").is_file()
+assert (snapshot / "LICENSE").is_file()
+assert not (snapshot / "hooks").exists()
+assert not (snapshot / "integrations").exists()
+assert (published / "selection/radarr/selected.css").is_file()
+assert (published / "selection/sonarr/selected-v5.css").is_file()
 ' "$version" "$release_tag"
 
 #

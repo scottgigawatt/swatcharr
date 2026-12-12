@@ -1,6 +1,14 @@
 # Connect applications to Swatcharr
 
-Run one Swatcharr instance for each group of apps that shares a palette. The standalone gallery lists all supported clients. In a custom Compose chart, you can set the following container environment values to show only the apps you use. Each client also needs the integration files mounted in its own web root.
+Run one Swatcharr instance for each group of apps that shares a palette. The standalone gallery lists all supported clients.
+
+## Use Swatcharr with Plundarr
+
+The [Plundarr service charts](https://github.com/scottgigawatt/plundarr/tree/main/docker/services) configure Swatcharr and the client mounts. Swatcharr publishes browser assets from its image when it starts. Recreate the Swatcharr container with your selected image, then reload the client web interface to see the theme.
+
+## Configure a custom Compose chart
+
+Set these environment values to show only the apps you use.
 
 ```yaml
 services:
@@ -25,48 +33,53 @@ COPY --from=swatcharr /opt/swatcharr/state /bundle/state
 COPY --from=swatcharr /opt/swatcharr/LICENSE /bundle/LICENSE
 ```
 
-Copy these files to an operator-owned location before starting participating containers. Preserve executable bits on hooks. Keep integration files writable only by trusted operators. Give Swatcharr write access to its own state directory. Mount that directory read-only in each participating client so an atomic replacement of `selected.css` is visible on reload. Seed the default stylesheet only for a new deployment.
+Keep extracted integration files in an operator-owned location and preserve the executable bits on hooks. Give Swatcharr write access to its `/state` mount, where it saves the selected palette.
+
+## Publish browser assets at startup
+
+Mount a directory at `/published` with write access for Swatcharr and set `SWATCHARR_PUBLISH_DIR=/published`. At startup Swatcharr publishes the browser assets and license notices under `revisions/<sha256>/`. The `revision.txt` file identifies the active revision. The publisher keeps earlier asset revisions available for rollback.
+
+Mount the export read-only at a client path named `published`. Mount `/published/selection/<app>/` from the publisher as a sibling directory named `state` in the client's HTTP root. Each client's `state/selected.css` imports its layout, palette, and add-ons from the current asset revision. Sonarr v5 uses `state/selected-v5.css`. Keep the picker's `/state` and executable startup hooks separate from this export.
 
 ## Choose the client integration
 
-The [Plundarr service charts](https://github.com/scottgigawatt/plundarr/tree/main/docker/services) contain the host and container paths for each supported application. Radarr, Sonarr, Sonarr Anime, Lidarr, Prowlarr, Whisparr, Whisparr Alt, Bazarr and NZBGet load their bundled assets at startup.
+Radarr, Sonarr, Sonarr Anime, Lidarr, Prowlarr, Whisparr, Whisparr Alt, Bazarr and NZBGet load their client integration at startup.
 
 - [Homepage](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/homepage/config/README.md#follow-the-stack-palette) uses a CSS import. A Swatcharr palette replaces the configured wallpaper on screen. Choose **App default** to restore the wallpaper. Keep the existing settings and custom CSS.
 - [Jellyfin Web](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/jellyfin/config/web/README.md#follow-the-stack-palette) uses **Branding** → **Custom CSS**. Native Jellyfin apps use their own settings.
 - [Stash](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/stash/config/README.md#follow-the-stack-palette) discovers the bundled plugin when the container starts.
-- [qBittorrent](#connect-qbittorrent) uses a version-matched copy of its stock browser interface.
-
-Use a new versioned asset path when upgrading Servarr clients to invalidate cached styles. Keep the selection directory in place. Recreate affected containers when mounts change, then reload their web interfaces.
+- [qBittorrent](#connect-qbittorrent) uses an alternate Web UI prepared from its matching source release.
 
 ## Connect qBittorrent
 
-You need a working qBittorrent Web UI, Python 3.11 or later on the machine that prepares the files, the extracted Swatcharr integration bundle, and the official qBittorrent source release that matches your running image. The integration was tested with LinuxServer qBittorrent 5.2.4 and 5.3.1. qBittorrent accepts one [alternate Web UI](https://github.com/qbittorrent/wiki/blob/master/Alternate-WebUI-usage.md) at a time. Keep the setup you already use if you want to continue using VueTorrent or another alternate interface.
+You need a working qBittorrent Web UI, Python 3.11 or later, the extracted Swatcharr integration bundle, and the [qBittorrent source release](https://github.com/qbittorrent/qBittorrent/releases) that matches your running image. qBittorrent supports one [alternate Web UI](https://github.com/qbittorrent/wiki/blob/master/Alternate-WebUI-usage.md) at a time.
 
-1. Back up qBittorrent's configuration and record your current custom HTTP headers. With the built-in Web UI open, use your browser's Network panel to record the main page's `Content-Security-Policy`, `Cross-Origin-Opener-Policy`, and `Referrer-Policy` response headers. The alternate interface needs these as custom response headers to preserve the built-in policy.
-2. Download and extract the [matching qBittorrent source release](https://github.com/qbittorrent/qBittorrent/releases). Run the preparation command from the directory containing `bundle/` and that source tree. Use the actual version shown in qBittorrent. For a non-English Web UI, supply `--lrelease /path/to/lrelease` to compile its Qt translation catalogs. Without compiled catalogs, the interface uses English.
+1. Back up qBittorrent's configuration and record your current custom HTTP headers. With the built-in Web UI open, use your browser's Network panel to record the main page's `Content-Security-Policy`, `Cross-Origin-Opener-Policy`, and `Referrer-Policy` response headers.
+2. From the directory containing `bundle/` and the extracted qBittorrent source, prepare a Web UI for the version your image runs. For a localized Web UI, supply `--lrelease /path/to/lrelease` to compile the Qt translation catalogs.
 
     ```sh
     python3 bundle/integrations/qbittorrent/prepare.py --version 5.3.1 qBittorrent-release-5.3.1 qbittorrent-webui-5.3.1
     ```
 
-3. Add these mounts under your existing qBittorrent service. Set the second source path to the same state directory Swatcharr writes. Recreate only the qBittorrent container to apply the mounts.
+3. Start Swatcharr with [browser asset publication enabled](#publish-browser-assets-at-startup) and check that `published/selection/qbittorrent/selected.css` exists. Mount that export and the prepared Web UI in qBittorrent. Set both `./published` source paths to Swatcharr's actual export directory, then recreate qBittorrent.
 
     ```yaml
     services:
       qbittorrent:
         volumes:
           - ./qbittorrent-webui-5.3.1:/swatcharr-qbittorrent:ro
-          - ./state:/swatcharr-qbittorrent/private/swatcharr/state:ro
+          - ./published:/swatcharr-qbittorrent/private/swatcharr/published:ro
+          - ./published/selection/qbittorrent:/swatcharr-qbittorrent/private/swatcharr/state:ro
     ```
 
-4. In qBittorrent **Tools → Options → Web UI**, enable **Add custom HTTP headers** and enter the three recorded headers in `Name: value` form, one per line. Preserve existing custom headers and keep authentication, CSRF protection, host validation, and clickjacking protection enabled. Enable **Use alternative Web UI**, set the files location to `/swatcharr-qbittorrent`, and save.
-5. Apply a palette in Swatcharr and reload qBittorrent. Choose **App default** to restore its original appearance. If your picker sets `SWATCHARR_SERVICES`, add `qbittorrent` to show it in the app list.
+4. Open **Tools** → **Options** → **Web UI**. Under **Add custom HTTP headers**, enter the recorded headers as one header per line and keep your existing headers. Keep authentication, CSRF protection, host validation, and clickjacking protection enabled. Enable **Use alternative Web UI**, enter `/swatcharr-qbittorrent`, and save.
+5. Select a palette in Swatcharr and reload qBittorrent. If your picker uses `SWATCHARR_SERVICES`, include `qbittorrent` in the list. Swatcharr publishes updated theme files when its container starts.
 
-### Upgrade or restore the built-in Web UI
+### Maintain the alternate Web UI
 
-Before upgrading the qBittorrent image, turn off **Use alternative Web UI** and restore your original custom header settings. Prepare a new directory from the new image's matching source release, update the read-only bundle mount, and recreate the container. Then repeat the Web UI setup with the new version's built-in response headers. Keep the shared Swatcharr state mount in place so the saved palette carries over.
+Prepare a matching Web UI directory when you change the qBittorrent version. Use the built-in interface to check the new version's response headers before enabling the newly prepared UI.
 
-To remove the integration, disable **Use alternative Web UI** and restore your original custom headers. If the alternate page cannot load, stop qBittorrent, set `WebUI\AlternativeUIEnabled=false` in `qBittorrent.conf`, restore the original custom-header settings, and start it again. After confirming that the built-in interface opens, remove the two Swatcharr mounts and recreate qBittorrent. Leave the shared state directory in place for your other apps.
+To restore the built-in interface, disable **Use alternative Web UI** and restore your original custom headers. If the page is unavailable, stop qBittorrent, set `WebUI\AlternativeUIEnabled=false` in `qBittorrent.conf`, restore the original header settings, and start qBittorrent. Confirm that the built-in interface opens before removing the mounts.
 
 ## Choose optional add-ons
 

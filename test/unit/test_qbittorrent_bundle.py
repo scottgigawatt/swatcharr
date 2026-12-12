@@ -54,7 +54,7 @@ class QBittorrentBundleTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def test_prepare_local_assets_and_private_pages(self) -> None:
+    def test_prepare_private_pages_and_theme_mounts(self) -> None:
         """Keep the public login intact and load the palette in the main page and dialog."""
         prepare(self.source, self.output, "5.3.1")
         private = self.output / "private"
@@ -64,9 +64,10 @@ class QBittorrentBundleTests(unittest.TestCase):
         self.assertEqual((private / "views/options.html").read_text(), "<div>Settings</div>\n")
         self.assertFalse((private / "unused.html").exists())
         self.assertEqual((self.output / "COPYING").read_text(), "Upstream license notice\n")
-        self.assertTrue((private / "swatcharr/assets/base.css").is_file())
-        self.assertTrue((private / "swatcharr/shared/load-theme.js").is_file())
-        self.assertEqual(list((private / "swatcharr/state").iterdir()), [])
+        integration = private / "swatcharr"
+        self.assertTrue((integration / "shared/load-theme.js").is_file())
+        for mount in ("state", "published"):
+            self.assertEqual(list((integration / mount).iterdir()), [])
         self.assertEqual((self.web / "private/index.html").read_text(), self.html)
 
     def test_protect_existing_destination(self) -> None:
