@@ -13,11 +13,14 @@ import json
 import logging
 import os
 import re
+from contextlib import ExitStack
+from errno import EEXIST, ENOTEMPTY
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+from threading import Lock
 from typing import Literal, NamedTuple, NotRequired, TypedDict, cast
 from urllib.parse import urlsplit
 
@@ -183,6 +186,175 @@ def save_theme(
         Path(temporary.name).unlink(missing_ok=True)
 
 
+def publish_assets(bundle: Path, destination: Path, choice: Selection) -> str:
+    """Publish an immutable client asset revision and switch its public manifest.
+
+    Only browser assets and license notices are exported. The stable destination
+    can be mounted read-only by clients. A failed export leaves the active
+    manifest unchanged, and previous revisions remain available for rollback.
+    """
+    if destination.resolve().is_relative_to(bundle.resolve()):
+        raise ValueError("The export directory must be outside the Swatcharr bundle.")
+
+    assets = bundle / "assets"
+    if assets.is_symlink() or not (assets / "shared/load-theme.js").is_file():
+        raise ValueError("The Swatcharr bundle is missing the shared browser loader.")
+    license_file = bundle / "LICENSE"
+    if not license_file.is_file():
+        raise ValueError("The Swatcharr bundle is missing its license notice.")
+
+    paths = sorted(assets.rglob("*"))
+    revisions = destination / "revisions"
+    revisions.mkdir(parents=True, exist_ok=True)
+    digest = sha256()
+
+    #
+    # Stage on the same filesystem and hash the exact bytes that will be published.
+    #
+    with TemporaryDirectory(dir=revisions, prefix=".staging-") as temporary:
+        staged = Path(temporary) / "revision"
+        staged.mkdir()
+        for entry in [license_file, *paths]:
+            if entry.is_symlink():
+                raise ValueError("The Swatcharr asset bundle must not contain symbolic links.")
+            if entry.is_dir():
+                continue
+            relative = entry.relative_to(bundle)
+            content = entry.read_bytes()
+            target = staged / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+            target.chmod(0o644)
+            digest.update(relative.as_posix().encode("utf-8") + b"\0")
+            digest.update(sha256(content).digest())
+
+        revision = digest.hexdigest()
+        published = revisions / revision
+        try:
+            staged.rename(published)
+        except OSError as error:
+            #
+            # Another startup can finish publishing the same complete revision first.
+            #
+            if (
+                error.errno not in {EEXIST, ENOTEMPTY}
+                or not published.is_dir()
+                or published.is_symlink()
+            ):
+                raise
+
+    #
+    # Declare the revision active once its complete set of client sheets is visible.
+    #
+    ClientAssets(destination, revision).apply(choice, activate=True)
+    return revision
+
+
+def _stage_public_file(path: Path, content: bytes, cleanup: ExitStack) -> Path:
+    """Prepare the complete replacement beside the currently visible file."""
+    pending = NamedTemporaryFile(dir=path.parent, delete=False)
+    temporary_path = Path(pending.name)
+    cleanup.callback(temporary_path.unlink, missing_ok=True)
+    with pending:
+        pending.write(content)
+        os.fchmod(pending.fileno(), 0o644)
+
+    return temporary_path
+
+
+def _write_public_file(path: Path, content: bytes) -> None:
+    """Replace a public stylesheet or manifest without exposing partial content."""
+    with ExitStack() as cleanup:
+        _stage_public_file(path, content, cleanup).replace(path)
+
+
+def _restore_public_file(path: Path, previous: bytes | None) -> None:
+    """Best-effort restore after a failed save; restart reconciles from canonical state."""
+    try:
+        if previous is None:
+            path.unlink(missing_ok=True)
+        else:
+            _write_public_file(path, previous)
+    except OSError:
+        LOGGER.exception("Could not restore a client stylesheet. Restart Swatcharr to reconcile.")
+
+
+#
+# Each client serves the same export from its own origin and has its own layout CSS.
+#
+CLIENT_LAYOUTS = {
+    "bazarr": "bazarr/base.css",
+    "homepage": "homepage/base.css",
+    "jellyfin": "jellyfin/base.css",
+    "lidarr": "lidarr/base.css",
+    "nzbget": "nzbget/base.css",
+    "prowlarr": "prowlarr/base.css",
+    "radarr": "radarr/base.css",
+    "sonarr": "sonarr/sonarr-base.css",
+    "sonarr-v5": "sonarr/sonarr-v5-base.css",
+    "stash": "stash/base.css",
+    "whisparr": "whisparr/base.css",
+}
+
+
+class ClientAssets(NamedTuple):
+    """Versioned browser assets shared with downstream clients."""
+
+    directory: Path
+    revision: str
+
+    def apply(
+        self, choice: Selection, *, selection: Path | None = None, activate: bool = False
+    ) -> None:
+        """Commit client sheets before recording the active revision or saving a choice."""
+        with ExitStack() as cleanup, ExitStack() as rollback:
+            staged = self._stage_stylesheets(choice, cleanup)
+            if activate:
+                manifest = self.directory / "revision.txt"
+                staged.append(
+                    (manifest, _stage_public_file(manifest, f"{self.revision}\n".encode(), cleanup))
+                )
+
+            for target, pending in staged:
+                try:
+                    previous = target.read_bytes()
+                except FileNotFoundError:
+                    previous = None
+
+                pending.replace(target)
+                rollback.callback(_restore_public_file, target, previous)
+
+            if selection is not None:
+                save_theme(selection, choice.theme, choice.addons)
+            rollback.pop_all()
+
+    def _stage_stylesheets(self, choice: Selection, cleanup: ExitStack) -> list[tuple[Path, Path]]:
+        """Check every output directory before changing any live stylesheet."""
+        asset_root = self.directory / "revisions" / self.revision / "assets"
+        asset_url = f"../published/revisions/{self.revision}/assets"
+        staged: list[tuple[Path, Path]] = []
+        for app, layout in CLIENT_LAYOUTS.items():
+            client = "sonarr" if app == "sonarr-v5" else app
+            filename = "selected-v5.css" if app == "sonarr-v5" else "selected.css"
+            target = self.directory / "selection" / client / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+
+            stylesheet = DEFAULT_SHEET
+            if choice.theme != "default":
+                imports = [layout, f"shared/{choice.theme}.css"]
+                imports.extend(f"shared/{addon}.css" for addon in choice.addons)
+                for item in imports:
+                    if not (asset_root / item).is_file():
+                        raise FileNotFoundError(f"The Swatcharr export is missing asset {item}.")
+
+                stylesheet += "\n" + "".join(
+                    f'@import url("{asset_url}/{item}");\n' for item in imports
+                )
+
+            staged.append((target, _stage_public_file(target, stylesheet.encode(), cleanup)))
+        return staged
+
+
 def diagnose(selection: Path, bundle: Path, services: list[str], version: str) -> DoctorReport:
     """Check local integration files and selection health without contacting apps or writing state."""
     report: DoctorReport = {
@@ -256,6 +428,8 @@ class PickerHandler(BaseHTTPRequestHandler):
 
     app_dir = Path(__file__).resolve().parent
     selection = Path("/state/selected.css")
+    client_assets: ClientAssets | None = None
+    selection_lock = Lock()
     shared_dir = app_dir.parent / "assets/shared"
     preset = os.environ.get("SWATCHARR_PRESET", "")
     build_version = os.environ.get("SWATCHARR_BUILD_VERSION") or "local"
@@ -494,12 +668,17 @@ class PickerHandler(BaseHTTPRequestHandler):
         addons = tuple(key for key in ADDON_RULES if key in items)
 
         try:
-            save_theme(self.selection, theme, addons)
+            with self.selection_lock:
+                if self.client_assets:
+                    self.client_assets.apply(Selection(theme, addons), selection=self.selection)
+                else:
+                    save_theme(self.selection, theme, addons)
         except OSError:
-            LOGGER.exception("Could not save the theme. Check state directory permissions.")
-            self.json_response(
-                500, error="Could not save the theme. Check state directory permissions."
-            )
+            message = "Could not save the theme. Check state directory permissions."
+            if self.client_assets:
+                message = "Could not publish the theme. Check state and asset permissions."
+            LOGGER.exception(message)
+            self.json_response(500, error=message)
             return
 
         LOGGER.info("Saved theme %s (add-ons: %s).", theme, ", ".join(addons) or "none")
@@ -513,6 +692,12 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8080, help="TCP port to listen on.")
     parser.add_argument(
         "--state-dir", type=Path, default=Path("/state"), help="Writable theme state."
+    )
+    parser.add_argument(
+        "--publish-dir",
+        type=Path,
+        default=os.environ.get("SWATCHARR_PUBLISH_DIR"),
+        help="Publish client browser assets to a writable directory (SWATCHARR_PUBLISH_DIR).",
     )
     parser.add_argument("--doctor", action="store_true", help="Print a redacted diagnostic report.")
     args = parser.parse_args()
@@ -533,10 +718,30 @@ def main() -> None:
         )
         return
 
+    if args.publish_dir is not None:
+        published = args.publish_dir.resolve()
+        state = selection.parent.resolve()
+        if published.is_relative_to(state) or state.is_relative_to(published):
+            parser.error("The asset export and theme state must use separate directories.")
+
     selection.parent.mkdir(parents=True, exist_ok=True)
 
     if not selection.exists():
         save_theme(selection, "default", only_if_missing=True)
+
+    if args.publish_dir is not None:
+        try:
+            choice = read_selection(selection)
+        except ValueError:
+            #
+            # Preserve the unrecognized selection for diagnosis and recovery.
+            #
+            LOGGER.warning("The saved theme is unrecognized. Using app styles in the export.")
+            choice = Selection("default")
+
+        revision = publish_assets(PickerHandler.app_dir.parent, args.publish_dir, choice)
+        PickerHandler.client_assets = ClientAssets(args.publish_dir, revision)
+        LOGGER.info("Published client assets for revision %s.", revision)
 
     PickerHandler.selection = selection
 

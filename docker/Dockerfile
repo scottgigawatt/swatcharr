@@ -17,16 +17,18 @@ FROM --platform=$BUILDPLATFORM python:${PYTHON_TAG} AS bundle
 ARG IMAGE_VERSION
 WORKDIR /opt/swatcharr
 COPY swatcharr/ ./
-RUN python -B app/server.py --help >/dev/null && \
+RUN python -B app/server.py --help >/tmp/swatcharr-help && \
+    grep -F -- --publish-dir /tmp/swatcharr-help >/dev/null && \
     test -x hooks/90-swatcharr.sh && test -x hooks/91-swatcharr.sh
 
 #
-# Record the bundle version in the manifest read by Stash's plugin list.
+# Record the bundle version for Stash and for generators that use the publication interface.
 #
 RUN python -B -c 'import json, os; from pathlib import Path; \
     path = Path("integrations/stash/swatcharr.yml"); \
     version = json.dumps(os.environ["IMAGE_VERSION"]); \
-    path.write_text(path.read_text().replace("version: \"local\"\n", f"version: {version}\n", 1))'
+    path.write_text(path.read_text().replace("version: \"local\"\n", f"version: {version}\n", 1)); \
+    Path("integrations/.publish-dir-v1").write_text(os.environ["IMAGE_VERSION"] + "\n")'
 
 #
 # Stage 2 ships Alpine's Python runtime and the verified bundle without pip or the build toolchain.
@@ -43,7 +45,7 @@ LABEL org.opencontainers.image.title="Swatcharr" \
 
 #
 # Python reads source with -B. Omit Alpine’s optional precompiled standard library.
-# Only the selection directory needs to be writable by the unprivileged runtime user.
+# Create the writable selection directory. An asset export uses a separate mount.
 #
 RUN apk upgrade --no-cache && \
     apk add --no-cache python3 '!python3-pyc' && \
