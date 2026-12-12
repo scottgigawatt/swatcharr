@@ -16,12 +16,12 @@ services:
   #
   swatcharr:
     # Docker image build and container information
-    image: swatcharr:local  # Keep local builds separate from published images
-    pull_policy: build      # Build the checkout when starting with this overlay
-    build:                  # Define the source tree and build arguments
+    image: swatcharr:local    # Keep local builds separate from published images
+    pull_policy: build        # Build the checkout when starting with this overlay
+    build:                    # Define the source tree and build arguments
       context: docker         # Directory containing the picker and integration files
       dockerfile: Dockerfile  # Assemble the Python bundle and package the Alpine runtime
       args:                   # Build-time settings from the project environment
-        PYTHON_TAG:      # Optional Python build-stage override; defaults to the Dockerfile pin
-        ALPINE_TAG:      # Optional Alpine runtime override; defaults to the Dockerfile pin
-        IMAGE_REVISION:  # Optional source commit recorded in the local OCI image
+        PYTHON_TAG:           # Optional Python build-stage override; defaults to the Dockerfile pin
+        ALPINE_TAG:           # Optional Alpine runtime override; defaults to the Dockerfile pin
+        IMAGE_REVISION:       # Optional source commit recorded in the local OCI image
