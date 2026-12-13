@@ -90,7 +90,7 @@ PLATFORMS        ?= linux/amd64,linux/arm64,linux/arm/v7
 #
 # Mount source read-only and keep developer tools outside the production image.
 #
-TOOLS_IMAGE ?= ghcr.io/scottgigawatt/buccaneerr:2.5.3@sha256:1591826fc4d345da0446eed27ef7c31ad3961669a95694847450291d4c26939e
+TOOLS_IMAGE ?= ghcr.io/scottgigawatt/buccaneerr:2.5.4@sha256:a609037a3a81c3302edba5edc2a225287cac56af147ac0bc43eefd67a59f3907
 TOOLS        = docker run --rm --network none \
 	--mount "type=bind,source=$(CURDIR),target=/repo,readonly" --workdir /repo \
 	-e RUFF_NO_CACHE=true $(TOOLS_IMAGE)
