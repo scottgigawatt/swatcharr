@@ -112,7 +112,7 @@ The picker saves the selection in `state/selected.css`. Back up that file to pre
 
 ## Connect your apps
 
-[Choose the integration for your app](https://scottgigawatt.github.io/swatcharr/integrations/#choose-the-client-integration). Swatcharr writes one stylesheet. Each participating app needs access to that selection and its own copy or mount of the bundled styles. In a Plundarr deployment, Maraudarr generates the mounts when you select Swatcharr.
+[Choose the integration for your app](https://scottgigawatt.github.io/swatcharr/integrations/#choose-the-client-integration). Swatcharr saves the shared palette in `/state/selected.css`. With [browser asset publication enabled](https://scottgigawatt.github.io/swatcharr/integrations/#publish-browser-assets-at-startup), it exports versioned assets and a stylesheet for each app under `/published`. In a Plundarr deployment, Maraudarr generates the mounts when you select Swatcharr. Follow the [generated deployment setup](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/swatcharr/README.md) for apps that need a one-time connection.
 
 <!-- markdownlint-disable-next-line MD033 -->
 <a id="choose-an-image-and-manage-the-picker"></a>
