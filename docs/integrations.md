@@ -4,7 +4,7 @@ Run one Swatcharr instance for each group of apps that shares a palette. The sta
 
 ## Use Swatcharr with Plundarr
 
-The [Plundarr service charts](https://github.com/scottgigawatt/plundarr/tree/main/docker/services) configure Swatcharr and the client mounts. Swatcharr publishes browser assets from its image when it starts. Recreate the Swatcharr container with your selected image, then reload the client web interface to see the theme.
+Follow the [Plundarr Swatcharr setup](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/swatcharr/README.md) for generated deployments, including apps that need a one-time connection. Maraudarr prepares the client mounts and Swatcharr publishes browser assets from its image when it starts. Recreate the Swatcharr container with your selected image, then reload the client web interface to see the theme. The remaining instructions cover custom deployments.
 
 ## Configure a custom Compose chart
 
