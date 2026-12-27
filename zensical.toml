@@ -24,8 +24,9 @@ docs_dir = "docs"
 
 # Keep guide and API routes in their established order.
 nav = [
+  { "Home" = "index.md" },
   { "Start here" = [
-    { "Overview" = "index.md" },
+    { "Overview" = "start-here.md" },
     { "Palette gallery" = "palette-gallery.md" },
     { "Run the picker" = "quickstart.md" },
   ] },
@@ -135,6 +136,7 @@ name = "Swatcharr releases on GitHub"
 # Keep tab and sidebar icons independent of child pages.
 #
 [project.extra.nav_icons]
+"Home" = "material/home"
 "Start here" = "material/palette"
 "Connect apps" = "material/connection"
 "Develop" = "material/compass-outline"
@@ -158,7 +160,7 @@ enable_creation_date = true
 # Export the public documentation so links in copied Markdown remain usable.
 #
 [project.plugins.llmstxt.sections]
-Guides = ["index.md", "quickstart.md", "palette-gallery.md", "integrations.md"]
+Guides = ["index.md", "start-here.md", "quickstart.md", "palette-gallery.md", "integrations.md"]
 Development = ["CONTRIBUTING.md", "reference.md", "documentation-style.md"]
 "Project information" = ["SUPPORT.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "docker-hub-description.md"]
 

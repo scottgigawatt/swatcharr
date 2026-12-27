@@ -336,6 +336,9 @@
     };
   }
 
+  // Keep bookmarks to the guide sections that previously appeared below the artwork.
+  const guideAnchors = ["#start-swatcharr", "#connect-and-manage-your-apps"];
+
   //
   // Zensical replaces the article during instant navigation. Release the old
   // canvas and observers even when navigating away without a full page load.
@@ -343,6 +346,11 @@
   let active, teardown;
   document$.subscribe(() => {
     const art = document.querySelector(".landing-art");
+    if (art && guideAnchors.includes(location.hash)) {
+      location.replace(new URL(`start-here/${location.hash}`, location.href));
+      return;
+    }
+
     if (art === active) return;
     teardown?.();
     active = art;
