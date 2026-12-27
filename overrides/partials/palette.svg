@@ -1,0 +1,114 @@
+<!--
+  Copyright 2025-2026 Scott Gigawatt
+
+  SPDX-License-Identifier: Apache-2.0
+
+  palette.svg: Original Swatcharr artwork for SVG and WebGL.
+-->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 800 660"
+  fill="none"
+  stroke="currentColor"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+>
+  <defs>
+    <path
+      id="glint"
+      d="M0-10Q1 0 8 0Q0 1 0 10Q-1 0-8 0Q0-1 0-10"
+      fill="currentColor"
+      stroke="none"
+    />
+  </defs>
+  <g class="stars">
+    <use href="#glint" x="153" y="146" />
+    <use href="#glint" x="624" y="93" />
+    <use href="#glint" x="262" y="82" />
+    <use href="#glint" x="699" y="259" />
+    <use href="#glint" x="564" y="474" />
+    <use href="#glint" x="470" y="609" />
+    <use href="#glint" x="143" y="522" />
+    <use href="#glint" x="77" y="267" />
+  </g>
+  <!-- Registration marks surround the paint wells and brush. -->
+  <g class="backdrop">
+    <circle cx="395" cy="328" r="283" stroke-dasharray="1 10" />
+    <circle cx="395" cy="328" r="257" stroke-dasharray="35 12 2 9" />
+    <path
+      d="M83 164V88H159M642 88H718V164M83 501V577H159M642 577H718V501M395 18V75M395 581V638M54 328H139M648 328H747"
+    />
+  </g>
+  <g class="traces">
+    <g class="detail">
+      <path
+        d="M593 173C494 55 277 76 176 209C25 407 250 632 449 572C552 542 436 471 538 421C602 388 685 413 673 306Q669 272 643 237"
+      />
+      <path d="M576 189C450 59 251 127 180 254C90 416 267 607 452 552Q479 546 477 513" />
+      <path d="M295 363a60 38 -31 1 0 103 -62a60 38 -31 1 0 -103 62Z" />
+      <path d="M305 357a48 27 -31 1 0 82 -49a48 27 -31 1 0 -82 49Z" />
+    </g>
+    <g class="accent fine trim">
+      <path d="M523 408Q569 380 619 376Q676 367 640 273M479 536Q488 417 531 395" />
+      <path d="M186 453Q213 497 264 517M428 556Q390 566 337 551M452 198Q464 208 494 208" />
+    </g>
+    <g class="metal">
+      <path d="M439 392C483 331 675 35 712 65C746 92 553 324 482 422Z" />
+      <path d="M444 384L487 414L447 466L410 439ZM438 394L479 424M431 404L472 434M418 428L454 455" />
+      <path d="M411 438Q368 434 365 487Q363 524 331 540C401 541 454 516 447 466Z" />
+    </g>
+    <g class="fine metal trim">
+      <path
+        d="M468 370Q546 253 691 88M475 396Q554 315 687 118M420 448Q389 456 384 492Q379 513 357 529M434 462Q423 502 379 519M400 525Q437 501 439 478"
+      />
+    </g>
+    <g class="paint-1 detail">
+      <path d="M169 417a36 32 -25 1 0 65 -30a36 32 -25 1 0 -65 30Z" />
+      <path d="M176 414a29 25 -25 1 0 53 -25a29 25 -25 1 0 -53 25Z" />
+      <path d="M183 411q-9-16 14-23q26-9 24 9q-3 20-28 20q-12-4-3-14t19-4q9 7-5 11" />
+    </g>
+    <g class="paint-2 detail">
+      <path d="M173 295a36 32 -25 1 0 65 -30a36 32 -25 1 0 -65 30Z" />
+      <path d="M180 292a29 25 -25 1 0 53 -25a29 25 -25 1 0 -53 25Z" />
+      <path d="M187 289q-9-16 14-23q26-9 24 9q-3 20-28 20q-12-4-3-14t19-4q9 7-5 11" />
+    </g>
+    <g class="paint-3 trim">
+      <path d="M254 200a36 32 -25 1 0 65 -30a36 32 -25 1 0 -65 30Z" />
+      <path d="M261 197a29 25 -25 1 0 53 -25a29 25 -25 1 0 -53 25Z" />
+      <path d="M268 194q-9-16 14-23q26-9 24 9q-3 20-28 20q-12-4-3-14t19-4q9 7-5 11" />
+    </g>
+    <g class="paint-4 trim">
+      <path d="M373 162a36 32 -25 1 0 65 -30a36 32 -25 1 0 -65 30Z" />
+      <path d="M380 159a29 25 -25 1 0 53 -25a29 25 -25 1 0 -53 25Z" />
+      <path d="M387 156q-9-16 14-23q26-9 24 9q-3 20-28 20q-12-4-3-14t19-4q9 7-5 11" />
+    </g>
+    <g class="paint-5 finish">
+      <path d="M493 187a36 32 -25 1 0 65 -30a36 32 -25 1 0 -65 30Z" />
+      <path d="M500 184a29 25 -25 1 0 53 -25a29 25 -25 1 0 -53 25Z" />
+      <path d="M507 181q-9-16 14-23q26-9 24 9q-3 20-28 20q-12-4-3-14t19-4q9 7-5 11" />
+    </g>
+    <g class="paint-6 finish">
+      <path d="M287 517a36 32 -25 1 0 65 -30a36 32 -25 1 0 -65 30Z" />
+      <path d="M294 514a29 25 -25 1 0 53 -25a29 25 -25 1 0 -53 25Z" />
+      <path d="M301 511q-9-16 14-23q26-9 24 9q-3 20-28 20q-12-4-3-14t19-4q9 7-5 11" />
+    </g>
+    <g class="trail paint-1">
+      <path d="M56 477C216 380 325 652 525 586S677 316 753 312" />
+    </g>
+    <g class="trail paint-2">
+      <path d="M59 489C226 395 325 644 525 577S667 324 750 325" />
+    </g>
+    <g class="trail paint-3">
+      <path d="M62 501C236 410 325 636 525 568S657 332 747 338" />
+    </g>
+    <g class="trail paint-4">
+      <path d="M65 513C246 425 325 628 525 559S647 340 744 351" />
+    </g>
+    <g class="trail paint-5">
+      <path d="M68 525C256 440 325 620 525 550S637 348 741 364" />
+    </g>
+    <g class="trail paint-6">
+      <path d="M71 537C266 455 325 612 525 541S627 356 738 377" />
+    </g>
+  </g>
+</svg>
