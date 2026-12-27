@@ -1,5 +1,4 @@
 ---
-title: Home
 icon: material/home
 landing: true
 hide:
